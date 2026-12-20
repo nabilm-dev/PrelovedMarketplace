@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Models;
+
+use App\Core\BaseModel;
+
+class Toko extends BaseModel
+{
+
+    public function findByUserId(int $userId): ?array
+    {
+        $stmt = $this->db->prepare('SELECT * FROM toko WHERE user_id = ? LIMIT 1');
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public function findById(int $idToko): ?array
+    {
+        $stmt = $this->db->prepare('SELECT * FROM toko WHERE id_toko = ? LIMIT 1');
+        $stmt->execute([$idToko]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public function getPendingVerification(): array
+    {
+        return $this->db->query(
+            "SELECT t.*, u.nama AS nama_user, u.email
+             FROM toko t
+             INNER JOIN users u ON u.id_user = t.user_id
+             WHERE t.status_verifikasi = 'menunggu'
+             ORDER BY t.created_at ASC"
+        )->fetchAll();
+    }
+
+    public function approve(int $idToko, int $userId, int $adminId): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->db->prepare(
+                "UPDATE toko SET status_verifikasi = 'terverifikasi', alasan_tolak = NULL, diverifikasi_oleh = ?, diverifikasi_at = NOW() WHERE id_toko = ?"
+            )->execute([$adminId, $idToko]);
+
+            $this->db->prepare("UPDATE users SET role = 'seller' WHERE id_user = ? AND role = 'buyer'")
+                ->execute([$userId]);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    public function reject(int $idToko, string $alasan, int $adminId): void
+    {
+        $this->db->prepare(
+            "UPDATE toko SET status_verifikasi = 'ditolak', alasan_tolak = ?, diverifikasi_oleh = ?, diverifikasi_at = NOW() WHERE id_toko = ?"
+        )->execute([$alasan, $adminId, $idToko]);
+    }
+
+    public function registerOrUpdate(int $userId, array $data, bool $isUpdate): void
+    {
+        if ($isUpdate) {
+            $sql = "UPDATE toko SET
+                        nama_toko = ?, slug = ?, deskripsi = ?,
+                        logo = COALESCE(?, logo), foto_ktp = COALESCE(?, foto_ktp),
+                        provinsi = ?, kota = ?, alamat_pickup = ?, no_hp = ?,
+                        bank = ?, no_rekening = ?, nama_rekening = ?,
+                        status_verifikasi = 'menunggu', alasan_tolak = NULL,
+                        diverifikasi_oleh = NULL, diverifikasi_at = NULL
+                    WHERE user_id = ?";
+            $this->db->prepare($sql)->execute([
+                $data['nama_toko'],
+                $data['slug'],
+                $data['deskripsi'],
+                $data['logo'],
+                $data['foto_ktp'],
+                $data['provinsi'],
+                $data['kota'],
+                $data['alamat_pickup'],
+                $data['no_hp'],
+                $data['bank'],
+                $data['no_rekening'],
+                $data['nama_rekening'],
+                $userId,
+            ]);
+            return;
+        }
+
+        $sql = "INSERT INTO toko
+                    (user_id, nama_toko, slug, deskripsi, logo, foto_ktp,
+                     provinsi, kota, alamat_pickup, no_hp, bank, no_rekening, nama_rekening, status_verifikasi)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu')";
+        $this->db->prepare($sql)->execute([
+            $userId,
+            $data['nama_toko'],
+            $data['slug'],
+            $data['deskripsi'],
+            $data['logo'],
+            $data['foto_ktp'],
+            $data['provinsi'],
+            $data['kota'],
+            $data['alamat_pickup'],
+            $data['no_hp'],
+            $data['bank'],
+            $data['no_rekening'],
+            $data['nama_rekening'],
+        ]);
+    }
+
+    public function updateRatingStats(int $idToko, float $avgRating, int $count): void
+    {
+        $this->db->prepare('UPDATE toko SET rating = ?, jumlah_ulasan = ? WHERE id_toko = ?')
+            ->execute([$avgRating, $count, $idToko]);
+    }
+}
