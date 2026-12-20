@@ -3,6 +3,7 @@
 ## File
 
 - `database/database.sql` — schema lengkap + data awal (19 tabel, 3 akun demo, 1 toko terverifikasi, 8 kategori).
+- `docs/diagrams/Class Diagram/Class Diagram - NRHK.png` — referensi Class Diagram yang dipetakan ke tabel database.
 
 ---
 
