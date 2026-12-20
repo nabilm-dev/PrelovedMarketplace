@@ -19,6 +19,7 @@ composer.phar
 
 *.tmp
 *.bak
+*.drawio.bkp
 *.swp
 
 public/uploads/*
