@@ -1,0 +1,21 @@
+RewriteEngine On
+
+# Cegah eksekusi skrip di dalam folder uploads
+RewriteRule ^uploads/.*\.(?:php|phtml|phar|php[0-9]|sh|cgi|pl|py)$ - [F,L,NC]
+
+# Kalau file/folder ada, layani langsung (CSS, gambar, upload).
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Semua request lain masuk ke front controller.
+RewriteRule ^ index.php [L,QSA]
+
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>

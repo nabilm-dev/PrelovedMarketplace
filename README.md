@@ -1,0 +1,84 @@
+# Narahika Preloved Store
+
+Marketplace barang preloved berbasis **PHP 8.3 (MVC Native)** dengan sistem **Rekening Bersama (Escrow)** untuk **Pembeli (Buyer)**, **Penjual (Seller)**, dan **Admin**.
+
+---
+
+## Struktur Proyek
+
+```text
+app/
+  Controllers/     Logika per fitur (Admin, Auth, Chat, Dashboard, Home, Keranjang, Pembayaran, Produk, Profil, Seller)
+  Core/            Database (PDO singleton)
+  Helpers/         helpers.php (CSRF, flash, upload, view, url), data.php (ongkir, kurir, provinsi, QRIS SVG)
+  Models/          User, Produk, Toko, Pesanan, Keranjang, Wishlist, Retur, Ulasan, Chat, PenarikanSaldo, Notifikasi
+  Services/        AuthService
+database/          database.sql (schema lengkap + data awal)
+public/            Document root: index.php (front controller) + assets/ + uploads/
+views/             Tampilan per halaman, dirender lewat view()
+.env.example       Contoh konfigurasi environment
+```
+
+Semua request masuk ke `public/index.php`, dicocokkan dengan tabel `$routes`, diproses oleh Controller & Model, lalu ditampilkan melalui View.
+
+---
+
+## Cara Menjalankan (Lokal / Laragon)
+
+1. **Siapkan Environment:**
+   Salin `.env.example` menjadi `.env`, lalu sesuaikan kredensial MySQL (`DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
+2. **Import Database:**
+   Import `database/database.sql` (panduan lengkap ada di `DATABASE.md`).
+3. **Jalankan Server:**
+   - **Laragon (Apache):** Arahkan document root ke `public/`, atau buka `http://localhost/FP-NARAHIKA/`.
+   - **Tanpa Apache (PHP Built-in Server, PHP >= 8.3):**
+     ```powershell
+     & "C:\laragon\bin\php\php-8.3.37-Win32-vs16-x64\php.exe" -S 127.0.0.1:8100 -t public
+     ```
+
+---
+
+## Panduan Penggunaan Web (Alur 3 Aktor)
+
+1. **Pembeli (Buyer)**
+   - Jelajahi katalog di `/`, gunakan pencarian, filter kategori/kondisi (`Like New`, `Good Condition`, `Minus`), dan urutkan harga.
+   - Simpan barang ke `/wishlist` atau ajukan tawaran harga di `/chat` (tersedia pilihan cepat, tombol `+`/`−`, dan input Rupiah manual).
+   - Tambahkan ke `/keranjang` (atau **Beli Harga Nego**), isi alamat & pilih kurir di `/keranjang/checkout`, konfirmasi ringkasan, lalu pilih metode bayar (`QRIS`, `E-Wallet`, `Rekening Bersama`, `COD`, atau `Saldo Narahika`) di `/pembayaran`.
+   - Setelah barang dikirim penjual, konfirmasi **Barang Diterima** di `/pembayaran/status` untuk meneruskan dana escrow ke penjual, lalu beri rating di `/profil/rating`. Jika barang bermasalah, ajukan retur dari halaman status pesanan.
+
+2. **Penjual (Seller)**
+   - Ajukan pendaftaran toko di `/seller/daftar` (mengunggah foto toko & KTP) hingga diverifikasi Admin.
+   - Posting barang di `/produk/posting` (mendukung *drag & drop* 1–8 foto, atur urutan sampul, dan crop), serta edit/hapus barang dari `/profil/penjual`.
+   - Balas pesan & terima/tolak tawaran nego di `/chat`, isi **Nomor Resi** saat mengirim pesanan di `/pembayaran/status`, dan tarik saldo hasil penjualan di `/seller/saldo`.
+
+3. **Admin**
+   - Kelola verifikasi pengajuan toko baru, validasi barang baru sebelum tampil di katalog, serta proses pengajuan retur/sengketa (refund ke Saldo Narahika pembeli) di `/admin`.
+
+---
+
+## Rute Utama
+
+| URL | Halaman / Fungsi |
+|---|---|
+| `/` | Katalog produk + filter & pencarian |
+| `/login`, `/register`, `/forgot-password`, `/reset-password` | Autentikasi & reset password |
+| `/produk/detail?id=1` | Detail produk |
+| `/produk/posting`, `/produk/edit?id=1` | Posting & edit barang (Seller) |
+| `/wishlist`, `/keranjang` | Wishlist & keranjang belanja |
+| `/keranjang/checkout` → `/keranjang/ringkasan` | Alamat, ongkir, & ringkasan pesanan |
+| `/pembayaran` → `/pembayaran/status` | Pilih metode bayar, instruksi, & lacak/retur pesanan |
+| `/profil/pembeli`, `/profil/penjual`, `/profil/edit`, `/profil/riwayat`, `/profil/rating` | Profil, riwayat transaksi, & ulasan |
+| `/seller/daftar`, `/seller/saldo` | Pendaftaran toko & penarikan saldo |
+| `/chat` | Pesan & negosiasi harga |
+| `/admin` | Panel verifikasi toko, validasi produk, & sengketa retur |
+
+Aksi `POST` memakai awalan `/aksi/...` (wishlist, keranjang, checkout, bayar, status-pesanan, retur, chat, produk/hapus, jadi-penjual, tarik-saldo, admin).
+
+---
+
+## Catatan Deploy ke Hosting
+
+1. Gunakan **PHP 8.3** (minimal `>= 8.3`) dengan ekstensi `pdo_mysql`, `fileinfo`, `mbstring`, dan `curl` aktif.
+2. Arahkan *Document Root* domain ke folder `public/` (proteksi `.env`, `database/`, `app/`, `views/`, dan `public/uploads/` sudah diatur di `.htaccess`).
+3. Pada `.env` server, ubah `APP_DEBUG=false`, isi `APP_URL` dengan domain produksi, dan sesuaikan kredensial database hosting.
+4. Jangan upload `ngrok.exe` ke server, dan segera ganti password akun `admin@example.com` setelah online.

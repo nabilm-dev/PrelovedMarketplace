@@ -1,0 +1,20 @@
+Options -Indexes
+
+# Blokir akses langsung ke file sensitif jika docroot belum diarahkan ke public/
+<FilesMatch "(^\.env|^\.git|composer\.(json|lock)$|\.(sql|md|log|exe)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+RewriteEngine On
+
+# Blokir akses langsung ke direktori internal aplikasi
+RewriteRule ^(app|views|database|vendor|\.git)(/|$) - [F,L]
+
+# Arahkan semua request lain ke folder public/ (docroot aplikasi).
+RewriteRule ^(?!public/)(.*)$ public/$1 [L]
