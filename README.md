@@ -73,12 +73,3 @@ Semua request masuk ke `public/index.php`, dicocokkan dengan tabel `$routes`, di
 | `/admin` | Panel verifikasi toko, validasi produk, & sengketa retur |
 
 Aksi `POST` memakai awalan `/aksi/...` (wishlist, keranjang, checkout, bayar, status-pesanan, retur, chat, produk/hapus, jadi-penjual, tarik-saldo, admin).
-
----
-
-## Catatan Deploy ke Hosting
-
-1. Gunakan **PHP 8.3** (minimal `>= 8.3`) dengan ekstensi `pdo_mysql`, `fileinfo`, `mbstring`, dan `curl` aktif.
-2. Arahkan *Document Root* domain ke folder `public/` (proteksi `.env`, `database/`, `app/`, `views/`, dan `public/uploads/` sudah diatur di `.htaccess`).
-3. Pada `.env` server, ubah `APP_DEBUG=false`, isi `APP_URL` dengan domain produksi, dan sesuaikan kredensial database hosting.
-4. Jangan upload `ngrok.exe` ke server, dan segera ganti password akun `admin@example.com` setelah online.
