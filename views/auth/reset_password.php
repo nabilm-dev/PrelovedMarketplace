@@ -1,0 +1,79 @@
+<?php
+$token  = $token ?? '';
+$valid  = $valid ?? false;
+$error  = $_SESSION['flash_error'] ?? '';
+$sukses = $_SESSION['flash_success'] ?? '';
+unset($_SESSION['flash_error'], $_SESSION['flash_success']);
+?>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    if (localStorage.getItem('nrhk-theme') === 'dark' || (!('nrhk-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>" />
+  <title>Atur Ulang Sandi - Narahika</title>
+</head>
+<body class="auth-page">
+  <div class="auth-topbar">
+    <a class="merek" href="<?= e(url('/')) ?>">
+      <svg class="merek-svg" style="width:36px;height:36px;" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M42 24C42 15 58 15 58 24C58 30 50 32 50 37" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M50 37L23 51C17 54 15 61 17 72C19 82 29 85 41 82C52 79 64 68 64 58C64 50 55 48 50 55C45 48 36 50 36 58C36 65 41 71 46 75" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M50 37L77 51C83 54 85 61 83 72C81 82 71 85 59 82C56 81 54 80 52 79" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="merek-text">
+        <span class="merek-title" style="font-size:17px;">NARAHIKA</span>
+        <span class="merek-sub">PRELOVED MARKETPLACE</span>
+      </span>
+    </a>
+    <a class="btn btn-outline btn-sm" href="<?= e(url('login')) ?>">Kembali ke Masuk</a>
+  </div>
+
+  <main>
+    <div class="kotak-auth">
+      <h2>Atur Ulang Sandi</h2>
+
+      <?php if ($error !== ''): ?>
+        <p class="pesan pesan-error"><?= e($error) ?></p>
+      <?php endif; ?>
+      <?php if ($sukses !== ''): ?>
+        <p class="pesan pesan-sukses"><?= e($sukses) ?></p>
+      <?php endif; ?>
+
+      <?php if (!$valid): ?>
+        <p class="auth-sub">Tautan reset password tidak valid atau sudah kedaluwarsa.</p>
+        <p class="kaki">
+          <a href="<?= e(url('forgot-password')) ?>">Minta tautan reset baru</a>
+        </p>
+      <?php else: ?>
+        <p class="auth-sub">Masukkan password baru untuk akun kamu (minimal 8 karakter).</p>
+
+        <form action="<?= e(url('reset-password/submit')) ?>" method="POST">
+          <?= csrf_field() ?>
+          <input type="hidden" name="token" value="<?= e($token) ?>" />
+
+          <div class="kolom">
+            <label for="password">Password Baru</label>
+            <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required />
+          </div>
+
+          <div class="kolom">
+            <label for="password_confirm">Konfirmasi Password Baru</label>
+            <input type="password" id="password_confirm" name="password_confirm" minlength="8" autocomplete="new-password" required />
+          </div>
+
+          <button type="submit">Simpan Password Baru</button>
+        </form>
+      <?php endif; ?>
+    </div>
+  </main>
+</body>
+</html>
