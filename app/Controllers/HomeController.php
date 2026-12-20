@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\Keranjang;
+use App\Models\Produk;
+use App\Models\Wishlist;
+
+class HomeController
+{
+    public function index(): void
+    {
+        $produkModel    = new Produk();
+        $keranjangModel = new Keranjang();
+        $wishlistModel  = new Wishlist();
+
+        $q        = trim((string) ($_GET['q'] ?? ''));
+        $kategori = (string) ($_GET['kategori'] ?? '');
+        $urutan   = (string) ($_GET['urutan'] ?? 'terbaru');
+
+        if (!in_array($kategori, $produkModel->kategori(), true)) {
+            $kategori = '';
+        }
+
+        $daftarUrutan = [
+            'terbaru'  => 'Terbaru',
+            'termurah' => 'Termurah',
+            'termahal' => 'Termahal',
+            'rating'   => 'Rating Tertinggi',
+            'nama'     => 'Nama A-Z',
+        ];
+        if (!array_key_exists($urutan, $daftarUrutan)) {
+            $urutan = 'terbaru';
+        }
+
+        $filter = [
+            'q'         => $q,
+            'kategori'  => $kategori,
+            'kondisi'   => '',
+            'ukuran'    => '',
+            'harga_min' => '',
+            'harga_max' => '',
+        ];
+
+        $semuaProduk = $produkModel->all();
+        $activeIds   = array_column($semuaProduk, 'id');
+
+        // [DAA] Pipeline Linear Search / Filtering O(n) dilanjutkan Quick Sort O(n log n)
+        $tStart      = hrtime(true);
+        $terfilter   = $produkModel->filter($semuaProduk, $filter);
+        $hasil       = $produkModel->sort($terfilter, $urutan);
+        $durasiMs    = round((hrtime(true) - $tStart) / 1_000_000, 3);
+        $arahUrutan  = $produkModel->sortDirection($urutan);
+
+        // [DAA] Array Slicing / Pagination O(k): ambil subset produk untuk halaman aktif
+        $perHalaman   = 6;
+        $totalHasil   = count($hasil);
+        $totalHalaman = max(1, (int) ceil($totalHasil / $perHalaman));
+        $halaman      = min(max(1, (int) ($_GET['hal'] ?? 1)), $totalHalaman);
+        $produkTampil = array_slice($hasil, ($halaman - 1) * $perHalaman, $perHalaman);
+
+        $sudahLogin    = is_logged_in();
+        $adalahPenjual = $sudahLogin && is_role('seller');
+        $namaDepan     = $sudahLogin ? explode(' ', (string) ($_SESSION['nama'] ?? 'Akun'))[0] : '';
+        $adaCari       = $q !== '' || $kategori !== '';
+
+        view('home.index', [
+            'q'               => $q,
+            'kategori'        => $kategori,
+            'urutan'          => $urutan,
+            'arahUrutan'      => $arahUrutan,
+            'durasiMs'        => $durasiMs,
+            'daftarUrutan'    => $daftarUrutan,
+            'daftarKategori'  => $produkModel->kategori(),
+            'produkTampil'    => $produkTampil,
+            'totalHasil'      => $totalHasil,
+            'totalHalaman'    => $totalHalaman,
+            'halaman'         => $halaman,
+            'sudahLogin'      => $sudahLogin,
+            'adalahPenjual'   => $adalahPenjual,
+            'namaDepan'       => $namaDepan,
+            'adaCari'         => $adaCari,
+            'jumlahWishlist'  => $wishlistModel->count($activeIds),
+            'jumlahKeranjang' => $keranjangModel->jumlahQty($activeIds),
+        ]);
+    }
+}

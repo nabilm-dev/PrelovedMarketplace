@@ -1,0 +1,354 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\Keranjang;
+use App\Models\Produk;
+use App\Models\Toko;
+use App\Models\User;
+use App\Models\Wishlist;
+
+class ProdukController
+{
+    public function index(): void
+    {
+        redirect('/');
+    }
+
+    public function detail(): void
+    {
+        $produkModel = new Produk();
+        $semuaProduk = $produkModel->all();
+        $activeIds   = array_column($semuaProduk, 'id');
+
+        view('produk.detail', [
+            'title'           => 'Detail Produk',
+            'semuaProduk'     => $semuaProduk,
+            'jumlahWishlist'  => (new Wishlist())->count($activeIds),
+            'jumlahKeranjang' => (new Keranjang())->jumlahQty($activeIds),
+        ]);
+    }
+
+    public function wishlist(): void
+    {
+        $produkModel = new Produk();
+        $semuaProduk = $produkModel->all();
+        $activeIds   = array_column($semuaProduk, 'id');
+
+        view('produk.wishlist', [
+            'title'           => 'Wishlist',
+            'semuaProduk'     => $semuaProduk,
+            'jumlahWishlist'  => (new Wishlist())->count($activeIds),
+            'jumlahKeranjang' => (new Keranjang())->jumlahQty($activeIds),
+        ]);
+    }
+
+    public function posting(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->simpanPosting();
+            return;
+        }
+
+        $produkModel = new Produk();
+        view('produk.posting', [
+            'title'          => 'Posting Barang',
+            'daftarKategori' => $produkModel->kategori(),
+            'daftarUkuran'   => $produkModel->ukuran(),
+        ]);
+    }
+
+    private function simpanPosting(): void
+    {
+        require_role('seller');
+
+        if (!verify_csrf()) {
+            $_SESSION['flash_error'] = 'Sesi kedaluwarsa. Muat ulang halaman dan coba lagi.';
+            redirect('/produk/posting');
+        }
+
+        $userId      = (int) $_SESSION['user_id'];
+        $produkModel = new Produk();
+        $kategoriMap = $produkModel->kategoriMap();
+        $toko        = (new Toko())->findByUserId($userId);
+
+        if (!$toko || $toko['status_verifikasi'] !== 'terverifikasi') {
+            $_SESSION['flash_error'] = 'Toko kamu belum terverifikasi.';
+            redirect('/produk/posting');
+        }
+
+        $old     = [];
+        $kembali = function (string $pesan) use (&$old): void {
+            $_SESSION['flash_error'] = $pesan;
+            $_SESSION['flash_old']   = $old;
+            redirect('/produk/posting');
+        };
+
+        $payload = $this->validasiInputProduk(
+            $produkModel,
+            $kategoriMap,
+            $kembali,
+            $old,
+            (string) ($toko['provinsi'] ?? ''),
+            (string) ($toko['kota'] ?? '')
+        );
+
+        // Validasi dan upload 1-8 foto
+        $filesRaw = $_FILES['foto'] ?? null;
+        $fotoList = [];
+        if (is_array($filesRaw) && isset($filesRaw['name']) && is_array($filesRaw['name'])) {
+            $jumlah = count($filesRaw['name']);
+            for ($i = 0; $i < $jumlah; $i++) {
+                if (($filesRaw['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                    continue;
+                }
+                $fotoList[] = [
+                    'name'     => $filesRaw['name'][$i],
+                    'type'     => $filesRaw['type'][$i],
+                    'tmp_name' => $filesRaw['tmp_name'][$i],
+                    'error'    => $filesRaw['error'][$i],
+                    'size'     => $filesRaw['size'][$i],
+                ];
+            }
+        }
+
+        if (count($fotoList) < 1 || count($fotoList) > 8) {
+            $kembali('Unggah 1 sampai 8 foto barang.');
+        }
+
+        $uploadedPaths = [];
+        try {
+            foreach ($fotoList as $f) {
+                $path = upload_gambar($f, 'produk', 5 * 1024 * 1024);
+                if ($path !== null) {
+                    $uploadedPaths[] = $path;
+                }
+            }
+        } catch (\RuntimeException $e) {
+            foreach ($uploadedPaths as $p) {
+                if (is_file(BASE_PATH . '/public/' . $p)) {
+                    @unlink(BASE_PATH . '/public/' . $p);
+                }
+            }
+            $kembali($e->getMessage());
+        }
+
+        try {
+            $produkModel->createListing($payload + [
+                'toko_id' => (int) $toko['id_toko'],
+                'user_id' => $userId,
+            ], $uploadedPaths);
+
+            foreach ((new User())->getActiveAdminIds() as $adminId) {
+                simpan_notifikasi(
+                    $adminId,
+                    'Validasi Barang Baru',
+                    "Produk \"{$payload['judul']}\" menunggu validasi admin.",
+                    '/admin'
+                );
+            }
+
+            $_SESSION['flash_success'] = 'Barang berhasil diunggah dan menunggu validasi admin.';
+            redirect('/produk/posting');
+        } catch (\Throwable $e) {
+            foreach ($uploadedPaths as $p) {
+                if (is_file(BASE_PATH . '/public/' . $p)) {
+                    @unlink(BASE_PATH . '/public/' . $p);
+                }
+            }
+            error_log('ProdukController::simpanPosting error: ' . $e->getMessage());
+            $kembali('Gagal menyimpan barang. Silakan coba lagi.');
+        }
+    }
+
+    public function wishlistAction(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('/');
+        }
+
+        if (!verify_csrf()) {
+            $_SESSION['flash_error'] = 'Sesi kedaluwarsa. Coba lagi.';
+            redirect('/');
+        }
+
+        $aksi   = (string) ($_POST['aksi'] ?? '');
+        $id     = (int) ($_POST['id'] ?? 0);
+        $produk = $id > 0 ? (new Produk())->find($id) : null;
+
+        if ($produk !== null) {
+            if ($aksi === 'wishlist') {
+                (new Wishlist())->toggle($id);
+            } elseif ($aksi === 'cart' || $aksi === 'buy_now') {
+                if (is_logged_in() && (int) $produk['user_id'] === (int) $_SESSION['user_id']) {
+                    $_SESSION['flash_error'] = 'Kamu tidak bisa membeli produk milikmu sendiri.';
+                } else {
+                    (new Keranjang())->tambah($id, (int) ($_POST['qty'] ?? 1));
+                    if ($aksi === 'buy_now') {
+                        redirect('/keranjang/checkout');
+                    }
+                }
+            }
+        }
+
+        $kembali = $_SERVER['HTTP_REFERER'] ?? '';
+        $host    = parse_url($kembali, PHP_URL_HOST);
+
+        if ($kembali === '' || ($host !== null && $host !== ($_SERVER['HTTP_HOST'] ?? ''))) {
+            redirect('/');
+        }
+
+        redirect($kembali);
+    }
+
+    public function edit(): void
+    {
+        require_role('seller');
+
+        $userId      = (int) $_SESSION['user_id'];
+        $produkId    = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+        $produkModel = new Produk();
+        $produk      = $produkId > 0 ? $produkModel->findOwnedByUser($produkId, $userId) : null;
+
+        if (!$produk) {
+            $_SESSION['flash_error'] = 'Produk tidak ditemukan atau bukan milik tokomu.';
+            redirect('/profil/penjual');
+        }
+
+        if ($produk['status'] === 'terjual') {
+            $_SESSION['flash_error'] = 'Produk yang sudah terjual tidak dapat diedit.';
+            redirect('/profil/penjual');
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->simpanEdit($produkModel, $produk, $userId);
+            return;
+        }
+
+        view('produk.edit', [
+            'title'          => 'Edit Barang',
+            'produk'         => $produk,
+            'daftarKategori' => $produkModel->kategori(),
+            'daftarUkuran'   => $produkModel->ukuran(),
+        ]);
+    }
+
+    private function simpanEdit(Produk $produkModel, array $produk, int $userId): void
+    {
+        if (!verify_csrf()) {
+            $_SESSION['flash_error'] = 'Sesi kedaluwarsa. Muat ulang halaman dan coba lagi.';
+            redirect('/produk/edit?id=' . (int) $produk['id_produk']);
+        }
+
+        $produkId    = (int) $produk['id_produk'];
+        $kategoriMap = $produkModel->kategoriMap();
+        $old         = [];
+        $kembali     = function (string $pesan) use ($produkId): void {
+            $_SESSION['flash_error'] = $pesan;
+            redirect('/produk/edit?id=' . $produkId);
+        };
+
+        $payload = $this->validasiInputProduk(
+            $produkModel,
+            $kategoriMap,
+            $kembali,
+            $old,
+            (string) ($produk['provinsi'] ?? 'Jawa Barat'),
+            (string) ($produk['kota'] ?? '')
+        );
+
+        $produkModel->updateListing($produkId, $userId, $payload);
+
+        $_SESSION['flash_success'] = 'Data barang berhasil diperbarui.';
+        redirect('/profil/penjual');
+    }
+
+    /**
+     * Validasi dan normalisasi input produk untuk form posting & edit.
+     */
+    private function validasiInputProduk(
+        Produk $produkModel,
+        array $kategoriMap,
+        callable $kembali,
+        array &$old,
+        string $fallbackProvinsi = 'Jawa Barat',
+        string $fallbackKota = ''
+    ): array {
+        $judul     = trim((string) ($_POST['judul'] ?? ''));
+        $kategori  = trim((string) ($_POST['kategori'] ?? ''));
+        $ukuran    = trim((string) ($_POST['ukuran'] ?? ''));
+        $berat     = (int) ($_POST['berat'] ?? 0);
+        $kondisi   = trim((string) ($_POST['kondisi'] ?? ''));
+        $deskripsi = trim((string) ($_POST['deskripsi'] ?? ''));
+        $harga     = (int) ($_POST['harga'] ?? 0);
+        $bisaNego  = isset($_POST['bisa_nego']) ? 1 : 0;
+        $lokasi    = trim((string) ($_POST['lokasi'] ?? ''));
+        $metode    = trim((string) ($_POST['metode'] ?? ''));
+
+        $old = compact('judul', 'kategori', 'ukuran', 'berat', 'kondisi', 'deskripsi', 'harga', 'bisaNego', 'lokasi', 'metode');
+
+        if (mb_strlen($judul) < 3 || mb_strlen($judul) > 150) {
+            $kembali('Judul barang harus 3-150 karakter.');
+        }
+        if (!isset($kategoriMap[$kategori])) {
+            $kembali('Pilih kategori yang valid.');
+        }
+        if (!in_array($ukuran, $produkModel->ukuran(), true)) {
+            $kembali('Pilih ukuran yang valid.');
+        }
+        if ($berat < 1 || $berat > 50000) {
+            $kembali('Berat barang harus antara 1 - 50.000 gram.');
+        }
+        if (!in_array($kondisi, ['like_new', 'bekas_baik', 'ada_minus'], true)) {
+            $kembali('Pilih kondisi barang.');
+        }
+        if (mb_strlen($deskripsi) < 5 || mb_strlen($deskripsi) > 2000) {
+            $kembali('Deskripsi barang harus 5-2000 karakter.');
+        }
+        if ($harga < 1000) {
+            $kembali('Harga minimal Rp1.000.');
+        }
+        if (mb_strlen($lokasi) < 3 || mb_strlen($lokasi) > 150) {
+            $kembali('Lokasi barang wajib diisi (minimal 3 karakter).');
+        }
+        if (!in_array($metode, ['kirim', 'cod', 'keduanya'], true)) {
+            $kembali('Pilih metode penyerahan.');
+        }
+
+        $bagian   = array_map('trim', explode(',', $lokasi));
+        $provinsi = count($bagian) > 1 ? array_pop($bagian) : $fallbackProvinsi;
+        $kota     = $bagian ? implode(', ', $bagian) : ($fallbackKota !== '' ? $fallbackKota : $lokasi);
+
+        return [
+            'kategori_id' => $kategoriMap[$kategori],
+            'judul'       => $judul,
+            'ukuran'      => $ukuran,
+            'kondisi'     => $kondisi,
+            'harga'       => $harga,
+            'berat_gram'  => $berat,
+            'lokasi'      => $lokasi,
+            'provinsi'    => $provinsi ?: 'Jawa Barat',
+            'kota'        => $kota ?: $lokasi,
+            'bisa_nego'   => $bisaNego,
+            'metode'      => $metode,
+            'deskripsi'   => $deskripsi,
+        ];
+    }
+
+    public function hapusAction(): void
+    {
+        require_role('seller');
+        require_post_csrf('/profil/penjual');
+
+        $userId   = (int) $_SESSION['user_id'];
+        $produkId = (int) ($_POST['id_produk'] ?? 0);
+
+        if ($produkId > 0 && (new Produk())->softDeleteOwned($produkId, $userId)) {
+            $_SESSION['flash_success'] = 'Barang berhasil dihapus dari toko.';
+        } else {
+            $_SESSION['flash_error'] = 'Barang tidak dapat dihapus (tidak ditemukan atau sudah terjual).';
+        }
+
+        redirect('/profil/penjual');
+    }
+}
