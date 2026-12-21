@@ -59,12 +59,13 @@ require dirname(__DIR__) . '/partials/header.php';
           </div>
 
           <div class="form-group mb-0">
-            <label for="no_hp">Nomor HP Terdaftar</label>
+            <label for="no_hp">Nomor HP Akun E-Wallet</label>
             <input type="tel" id="no_hp" name="no_hp" placeholder="081234567890" pattern="[0-9+ ]{9,15}" maxlength="15" required />
+            <small style="display:block;margin-top:6px;">Masukkan nomor HP yang terhubung dengan akun GoPay / OVO / DANA / ShopeePay kamu.</small>
           </div>
 
           <div class="row-actions">
-            <button type="submit" class="btn-lg">Bayar Sekarang (Simulasi)</button>
+            <button type="submit" class="btn-lg">Cek Status Pembayaran</button>
             <a class="btn btn-outline btn-lg" href="<?= e(url('pembayaran')) ?>">Ganti Metode</a>
           </div>
         </form>

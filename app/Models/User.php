@@ -78,6 +78,21 @@ class User extends BaseModel
         return $row ?: null;
     }
 
+    public function saveAddress(int $userId, array $data): void
+    {
+        $this->db->prepare(
+            'UPDATE users SET no_hp = ?, alamat = ?, provinsi = ?, kota = ?, kecamatan = ?, kode_pos = ? WHERE id_user = ?'
+        )->execute([
+            $data['no_hp'],
+            $data['alamat'],
+            $data['provinsi'],
+            $data['kota'],
+            $data['kecamatan'],
+            $data['kode_pos'],
+            $userId,
+        ]);
+    }
+
     public function getSaldo(int $userId): int
     {
         $stmt = $this->db->prepare('SELECT saldo FROM users WHERE id_user = ? LIMIT 1');

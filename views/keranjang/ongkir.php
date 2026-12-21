@@ -41,7 +41,7 @@ require dirname(__DIR__) . '/partials/header.php';
     <div class="page-head">
       <div>
         <h1>Cek Ongkos Kirim</h1>
-        <p>Perkiraan biaya pengiriman sebelum checkout (simulasi tarif ekspedisi).</p>
+        <p>Perkiraan biaya pengiriman sebelum checkout berdasarkan jarak &amp; berat paket.</p>
       </div>
       <a class="btn btn-outline" href="<?= e(url('keranjang/checkout')) ?>">Kembali ke Checkout</a>
     </div>

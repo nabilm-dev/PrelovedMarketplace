@@ -47,45 +47,72 @@ require dirname(__DIR__) . '/partials/header.php';
 
         <div class="stack">
           <section class="panel">
-            <h3>Alamat Pengiriman</h3>
-            <div class="grid-2">
-              <div class="form-group">
-                <label for="nama">Nama Penerima</label>
-                <input type="text" id="nama" name="nama" value="<?= e($data['nama']) ?>" maxlength="100" required />
+            <div class="seller-sec-head" style="margin-bottom:<?= $tahap === 'kirim' && count($errors) === 0 ? '10px' : '14px' ?>;">
+              <div>
+                <h3 style="margin:0;">Alamat Pengiriman</h3>
+                <?php if ($tahap === 'kirim' && count($errors) === 0): ?>
+                  <small>Apakah alamat pengiriman ini sudah sesuai?</small>
+                <?php endif; ?>
               </div>
-              <div class="form-group">
-                <label for="no_hp">Nomor HP</label>
-                <input type="tel" id="no_hp" name="no_hp" value="<?= e($data['no_hp']) ?>" placeholder="081234567890" pattern="[0-9+ ]{9,15}" required />
-              </div>
+              <?php if ($tahap === 'kirim' && count($errors) === 0): ?>
+                <button type="button" id="btn-ubah-alamat" class="btn btn-outline btn-sm">Ubah Alamat</button>
+              <?php endif; ?>
             </div>
 
-            <div class="form-group">
-              <label for="alamat">Alamat Lengkap</label>
-              <textarea id="alamat" name="alamat" rows="3" maxlength="255" placeholder="Jalan, nomor rumah, RT/RW" required><?= e($data['alamat']) ?></textarea>
-            </div>
+            <?php if ($tahap === 'kirim' && count($errors) === 0): ?>
+              <div id="alamat-ringkas" class="panel-soft" style="padding:12px 14px;margin-bottom:12px;">
+                <strong style="display:block;margin-bottom:2px;"><?= e($data['nama']) ?> &middot; <?= e($data['no_hp']) ?></strong>
+                <small style="display:block;line-height:1.5;color:var(--text-soft);">
+                  <?= e($data['alamat']) ?>, Kec. <?= e($data['kecamatan']) ?>, <?= e($data['kota']) ?>, <?= e($data['provinsi']) ?><?= $data['kode_pos'] !== '' ? ' ' . e($data['kode_pos']) : '' ?>
+                </small>
+              </div>
+            <?php endif; ?>
 
-            <div class="grid-2">
-              <div class="form-group">
-                <label for="provinsi">Provinsi</label>
-                <select id="provinsi" name="provinsi" required>
-                  <option value="">-- Pilih Provinsi --</option>
-                  <?php foreach ($daftarProvinsi as $provinsi): ?>
-                    <option value="<?= e($provinsi) ?>" <?= $data['provinsi'] === $provinsi ? 'selected' : '' ?>><?= e($provinsi) ?></option>
-                  <?php endforeach; ?>
-                </select>
+            <div id="checkout-address-fields" style="<?= ($tahap === 'kirim' && count($errors) === 0) ? 'display:none;' : '' ?>">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="nama">Nama Penerima</label>
+                  <input type="text" id="nama" name="nama" value="<?= e($data['nama']) ?>" maxlength="100" required />
+                </div>
+                <div class="form-group">
+                  <label for="no_hp">Nomor HP</label>
+                  <input type="tel" id="no_hp" name="no_hp" value="<?= e($data['no_hp']) ?>" placeholder="081234567890" pattern="[0-9+ ]{9,15}" required />
+                </div>
               </div>
+
               <div class="form-group">
-                <label for="kota">Kota / Kabupaten</label>
-                <input type="text" id="kota" name="kota" value="<?= e($data['kota']) ?>" maxlength="100" required />
+                <label for="alamat">Alamat Lengkap</label>
+                <textarea id="alamat" name="alamat" rows="3" maxlength="255" placeholder="Jalan, nomor rumah, RT/RW" required><?= e($data['alamat']) ?></textarea>
               </div>
-              <div class="form-group">
-                <label for="kecamatan">Kecamatan</label>
-                <input type="text" id="kecamatan" name="kecamatan" value="<?= e($data['kecamatan']) ?>" maxlength="100" required />
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="provinsi">Provinsi</label>
+                  <select id="provinsi" name="provinsi" required>
+                    <option value="">-- Pilih Provinsi --</option>
+                    <?php foreach ($daftarProvinsi as $provinsi): ?>
+                      <option value="<?= e($provinsi) ?>" <?= $data['provinsi'] === $provinsi ? 'selected' : '' ?>><?= e($provinsi) ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="kota">Kota / Kabupaten</label>
+                  <input type="text" id="kota" name="kota" value="<?= e($data['kota']) ?>" maxlength="100" required />
+                </div>
+                <div class="form-group">
+                  <label for="kecamatan">Kecamatan</label>
+                  <input type="text" id="kecamatan" name="kecamatan" value="<?= e($data['kecamatan']) ?>" maxlength="100" required />
+                </div>
+                <div class="form-group">
+                  <label for="kode_pos">Kode Pos</label>
+                  <input type="text" id="kode_pos" name="kode_pos" value="<?= e($data['kode_pos']) ?>" pattern="[0-9]{5}" maxlength="5" />
+                </div>
               </div>
-              <div class="form-group">
-                <label for="kode_pos">Kode Pos</label>
-                <input type="text" id="kode_pos" name="kode_pos" value="<?= e($data['kode_pos']) ?>" pattern="[0-9]{5}" maxlength="5" />
-              </div>
+
+              <label style="display:inline-flex;align-items:center;gap:8px;font-weight:500;margin-bottom:14px;">
+                <input type="checkbox" name="simpan_alamat" value="1" checked />
+                Simpan sebagai alamat utama profil (agar tidak perlu isi ulang nanti)
+              </label>
             </div>
 
             <div class="form-group mb-0">
@@ -94,6 +121,25 @@ require dirname(__DIR__) . '/partials/header.php';
               <small class="mt-12" style="display:block;">Asal pengiriman: <strong><?= e($asalProvinsi !== '' ? $asalProvinsi : 'belum diketahui') ?></strong> &middot; Total berat <?= $berat ?> g</small>
             </div>
           </section>
+
+          <?php if ($tahap === 'kirim' && count($errors) === 0): ?>
+            <script>
+              (function () {
+                var btn = document.getElementById('btn-ubah-alamat');
+                var box = document.getElementById('checkout-address-fields');
+                var ringkas = document.getElementById('alamat-ringkas');
+                var aksiInput = document.querySelector('input[name="aksi"]');
+                if (!btn || !box) return;
+                btn.addEventListener('click', function () {
+                  var hidden = box.style.display === 'none';
+                  box.style.display = hidden ? 'block' : 'none';
+                  if (ringkas) ringkas.style.display = hidden ? 'none' : 'block';
+                  btn.textContent = hidden ? 'Tutup Form Alamat' : 'Ubah Alamat';
+                  if (aksiInput) aksiInput.value = hidden ? 'hitung' : 'buat';
+                });
+              })();
+            </script>
+          <?php endif; ?>
 
           <?php if ($tahap === 'kirim'): ?>
             <section class="panel">

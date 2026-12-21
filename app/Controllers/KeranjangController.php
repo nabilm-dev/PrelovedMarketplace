@@ -91,6 +91,8 @@ class KeranjangController
         if (isset($_GET['pilih'])) {
             $pilihIds = array_values(array_filter(array_map('intval', explode(',', (string) $_GET['pilih']))));
             $_SESSION['checkout_pilih'] = $pilihIds;
+        } elseif ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            unset($_SESSION['checkout_pilih']);
         }
         $pilihIds = is_array($_SESSION['checkout_pilih'] ?? null) ? $_SESSION['checkout_pilih'] : [];
 
@@ -145,6 +147,17 @@ class KeranjangController
         $tahap     = 'alamat';
         $opsiKurir = [];
 
+        $alamatProfilLengkap = $data['nama'] !== ''
+            && preg_match('/^[0-9+ ]{9,15}$/', $data['no_hp']) === 1
+            && mb_strlen($data['alamat']) >= 10
+            && in_array($data['provinsi'], $daftarProvinsi, true)
+            && $data['kota'] !== ''
+            && $data['kecamatan'] !== '';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'GET' && $alamatProfilLengkap) {
+            $tahap = 'kirim';
+        }
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!verify_csrf()) {
                 $errors[] = 'Sesi kedaluwarsa. Muat ulang halaman dan coba lagi.';
@@ -187,6 +200,9 @@ class KeranjangController
             }
 
             if ($aksi === 'hitung' && count($errors) === 0) {
+                if (!$alamatProfilLengkap || isset($_POST['simpan_alamat'])) {
+                    (new User())->saveAddress((int) $_SESSION['user_id'], $data);
+                }
                 $tahap = 'kirim';
             }
 
@@ -194,6 +210,9 @@ class KeranjangController
                 if (count($errors) > 0) {
                     $tahap = 'alamat';
                 } else {
+                    if (!$alamatProfilLengkap || isset($_POST['simpan_alamat'])) {
+                        (new User())->saveAddress((int) $_SESSION['user_id'], $data);
+                    }
                     $ongkir = hitungOngkir($asalProvinsi, $data['provinsi'], $berat, $data['kurir']);
 
                     $_SESSION['checkout'] = [

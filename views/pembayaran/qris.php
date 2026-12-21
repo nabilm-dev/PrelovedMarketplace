@@ -70,7 +70,7 @@ require dirname(__DIR__) . '/partials/header.php';
               <?= csrf_field() ?>
               <input type="hidden" name="aksi" value="bayar" />
               <input type="hidden" name="metode" value="qris" />
-              <button type="submit" class="btn-lg">Saya Sudah Bayar (Simulasi)</button>
+              <button type="submit" class="btn-lg">Cek Status Pembayaran</button>
             </form>
             <a class="btn btn-outline btn-lg" href="<?= e(url('pembayaran')) ?>">Ganti Metode</a>
           </div>
