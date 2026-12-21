@@ -15,6 +15,7 @@
   --brand-dark: #0052cc;
   --brand-light: #29a8ff;
   --brand-soft: #f0f7ff;
+  --brand-line: #bfdbfe;
 
   --accent: #f59e0b;
   --accent-soft: #fef3c7;
@@ -45,6 +46,7 @@
 }
 
 html.dark {
+  color-scheme: dark;
   --bg: #020617;
   --surface: #0f172a;
   --surface-2: #1e293b;
@@ -59,6 +61,7 @@ html.dark {
   --brand: #0077ff;
   --brand-dark: #29a8ff;
   --brand-soft: rgba(56, 189, 248, 0.14);
+  --brand-line: rgba(56, 189, 248, 0.35);
 
   --danger-soft: rgba(225, 29, 72, 0.15);
   --danger-line: rgba(225, 29, 72, 0.35);
@@ -548,7 +551,7 @@ html.dark .theme-toggle .icon-moon { display: none; }
   gap: 6px;
   background: var(--brand-soft);
   color: var(--brand);
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--brand-line);
   padding: 8px 14px;
   border-radius: 12px;
   font-size: 12.5px;
@@ -559,6 +562,10 @@ html.dark .theme-toggle .icon-moon { display: none; }
 .btn-jual-cta:hover {
   background: #dbeafe;
   color: var(--brand-dark);
+}
+
+html.dark .btn-jual-cta:hover {
+  background: rgba(56, 189, 248, 0.24);
 }
 
 .ikon-nav {
@@ -666,7 +673,22 @@ html.dark .hero {
 }
 
 html.dark .tombol-utama {
+  background: var(--brand);
+  color: #fff;
+}
+
+html.dark .tombol-utama:hover {
+  background: var(--brand-dark);
+  color: #fff;
+}
+
+html.dark .hero .tombol-utama {
   background: #fff;
+  color: #0b2240;
+}
+
+html.dark .hero .tombol-utama:hover {
+  background: #eff6ff;
   color: #0b2240;
 }
 
@@ -903,7 +925,7 @@ button[type="button"]:hover,
 .badge-brand {
   background: var(--brand-soft);
   color: var(--brand);
-  border-color: #bfdbfe;
+  border-color: var(--brand-line);
 }
 
 .badge-ok {
@@ -950,7 +972,7 @@ button[type="button"]:hover,
 
 .pesan-info {
   background: var(--brand-soft);
-  border-color: #bfdbfe;
+  border-color: var(--brand-line);
   color: var(--brand-dark);
 }
 
@@ -994,6 +1016,32 @@ textarea:focus {
   outline: none;
   border-color: var(--brand);
   box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.14);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus,
+select:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset !important;
+  box-shadow: 0 0 0 1000px var(--surface) inset !important;
+  -webkit-text-fill-color: var(--text) !important;
+  caret-color: var(--text);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+input:-webkit-autofill:focus,
+select:-webkit-autofill:focus,
+textarea:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset, 0 0 0 3px rgba(0, 119, 255, 0.14) !important;
+  box-shadow: 0 0 0 1000px var(--surface) inset, 0 0 0 3px rgba(0, 119, 255, 0.14) !important;
 }
 
 textarea {
@@ -1319,6 +1367,12 @@ tbody tr:hover {
   color: var(--text-soft);
   font-size: 16px;
   box-shadow: var(--shadow-xs);
+}
+
+html.dark .kartu-wishlist button {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: var(--line-strong);
+  color: var(--text-soft);
 }
 
 .kartu-wishlist button.disimpan,
@@ -2321,4 +2375,176 @@ footer.situs {
 .kartu-toko-aksi {
   margin-top: auto;
   padding-top: 4px;
+}
+
+/* Halaman Detail Toko ala Shopee */
+.toko-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.toko-banner-profil {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.toko-banner-avatar,
+.toko-banner-inisial {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.toko-banner-avatar {
+  object-fit: cover;
+  border: 2px solid var(--brand-line);
+}
+
+.toko-banner-inisial {
+  background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+  color: #fff;
+  font-size: 28px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toko-banner-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toko-banner-info h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+}
+
+.toko-verified-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--ok-soft);
+  color: var(--ok);
+  border: 1px solid var(--ok-line);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.toko-banner-loc {
+  margin: 4px 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.toko-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toko-banner-desc {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  color: var(--text-soft);
+  line-height: 1.55;
+}
+
+.toko-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.toko-stat-item {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.toko-stat-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.toko-stat-val {
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.toko-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+
+.toko-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toko-tab {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  transition: all var(--transition);
+}
+
+.toko-tab:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.toko-tab.aktif {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.toko-filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.toko-filter-form input[type="search"] {
+  flex: 1 1 240px;
+}
+
+.toko-filter-form select {
+  width: auto;
+  min-width: 165px;
+}
+
+@media (max-width: 860px) {
+  .toko-banner {
+    grid-template-columns: 1fr;
+  }
 }

@@ -31,6 +31,8 @@ class ProdukController
 
     public function wishlist(): void
     {
+        require_login();
+
         $produkModel = new Produk();
         $semuaProduk = $produkModel->all();
         $activeIds   = array_column($semuaProduk, 'id');
@@ -163,6 +165,8 @@ class ProdukController
 
     public function wishlistAction(): void
     {
+        require_login();
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirect('/');
         }
