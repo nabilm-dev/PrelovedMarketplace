@@ -59,6 +59,43 @@ class ChatController
         ]);
     }
 
+    /**
+     * Endpoint polling JSON untuk memperbarui daftar pesan chat secara berkala tanpa refresh.
+     */
+    public function poll(): void
+    {
+        require_login();
+        header('Content-Type: application/json; charset=utf-8');
+
+        $userId = (int) ($_SESSION['user_id'] ?? 0);
+        $lawan  = (int) ($_GET['user'] ?? 0);
+        if ($lawan <= 0 || $lawan === $userId) {
+            echo json_encode(['ok' => false]);
+            exit;
+        }
+
+        $chatModel = new Chat();
+        $penerima  = $chatModel->findActiveUser($lawan);
+        if ($penerima === null) {
+            echo json_encode(['ok' => false]);
+            exit;
+        }
+
+        $chatModel->markRead($lawan, $userId);
+        $pesanChat = $chatModel->getConversation($userId, $lawan);
+
+        ob_start();
+        require BASE_PATH . '/views/chat/_messages.php';
+        $html = (string) ob_get_clean();
+
+        echo json_encode([
+            'ok'   => true,
+            'hash' => md5($html),
+            'html' => $html,
+        ]);
+        exit;
+    }
+
     public function kirim(): void
     {
         require_login();

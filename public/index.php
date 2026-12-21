@@ -120,6 +120,7 @@ $routes = [
     'seller/daftar'           => [\App\Controllers\SellerController::class, 'daftar'],
     'seller/saldo'            => [\App\Controllers\SellerController::class, 'saldo'],
     'chat'                    => [\App\Controllers\ChatController::class, 'index'],
+    'chat/poll'               => [\App\Controllers\ChatController::class, 'poll'],
 
     'admin'                       => [\App\Controllers\AdminController::class, 'index'],
     'aksi/admin/seller'           => [\App\Controllers\AdminController::class, 'verifikasiSeller'],
