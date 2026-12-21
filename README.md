@@ -85,7 +85,9 @@ Aksi `POST` memakai awalan `/aksi/...` (wishlist, keranjang, checkout, bayar, st
 
 ## Tim / Kontributor
 
-- [@nabilm-dev](https://github.com/nabilm-dev) — Nabil Maliqi Ramadhan
-- [@KakaMuhamadDahlan](https://github.com/KakaMuhamadDahlan) — Kaka Muhamad Dahlan
-- [@rafifdhllh99](https://github.com/rafifdhllh99) — Muhamad Rafi Fadhillah
-- [@hildanhendawan](https://github.com/hildanhendawan) — Hildan Hendawan
+| Nama | GitHub | Bagian / Mata Kuliah |
+|---|---|---|
+| Nabil Maliqi Ramadhan | [@nabilm-dev](https://github.com/nabilm-dev) | Front-End & Back-End (Pemweb & PBO) |
+| Kaka Muhamad Dahlan | [@KakaMuhamadDahlan](https://github.com/KakaMuhamadDahlan) | Diagram (Analisis & Desain Berorientasi Objek) |
+| Muhamad Rafi Fadhillah | [@rafifdhllh99](https://github.com/rafifdhllh99) | Database (Basis Data) |
+| Hildan Hendawan | [@hildanhendawan](https://github.com/hildanhendawan) | Diagram (Analisis & Desain Berorientasi Objek) |
