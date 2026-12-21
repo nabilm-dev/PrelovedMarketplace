@@ -71,19 +71,102 @@ $currentPath          = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) 
           </span>
         </a>
 
-        <form action="<?= e(url('/')) ?>" method="GET" class="cari-nav" role="search">
-          <?php if ($kategoriHeader !== ''): ?>
-            <input type="hidden" name="kategori" value="<?= e($kategoriHeader) ?>" />
+        <?php
+          $sedangDiDetailToko = (bool) preg_match('#/toko/detail/?$#', $currentPath) && !empty($toko['id_toko']);
+          $sedangCariToko     = !$sedangDiDetailToko && (bool) preg_match('#/toko/?$#', $currentPath);
+          $searchAction       = $sedangDiDetailToko ? url('toko/detail') : ($sedangCariToko ? url('toko') : url('/'));
+          $tipeAktif          = $sedangDiDetailToko ? 'toko_ini' : ($sedangCariToko ? 'toko' : 'barang');
+          $labelTipeAktif     = $sedangDiDetailToko ? 'Di Toko Ini' : ($sedangCariToko ? 'Toko' : 'Barang');
+          $searchPlaceholder  = $sedangDiDetailToko
+              ? 'Cari produk di ' . (string) ($toko['nama_toko'] ?? 'toko ini') . '...'
+              : ($sedangCariToko ? 'Cari nama toko, kota, atau provinsi...' : 'Cari iPhone seken, kamera mirrorless, sneakers...');
+        ?>
+        <form action="<?= e($searchAction) ?>" method="GET" class="cari-nav" role="search" id="form-cari-nav">
+          <div class="cari-tipe-wrap" id="cari-tipe-wrap">
+            <button type="button" class="cari-tipe-btn" id="cari-tipe-btn" aria-haspopup="listbox" aria-expanded="false">
+              <span id="cari-tipe-label"><?= e($labelTipeAktif) ?></span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="cari-tipe-menu" id="cari-tipe-menu" role="listbox" style="display:none;">
+              <?php if ($sedangDiDetailToko): ?>
+                <button type="button" class="cari-tipe-opt <?= $tipeAktif === 'toko_ini' ? 'aktif' : '' ?>" data-value="toko_ini" data-label="Di Toko Ini">Di Toko Ini</button>
+              <?php endif; ?>
+              <button type="button" class="cari-tipe-opt <?= $tipeAktif === 'barang' ? 'aktif' : '' ?>" data-value="barang" data-label="Barang">Barang</button>
+              <button type="button" class="cari-tipe-opt <?= $tipeAktif === 'toko' ? 'aktif' : '' ?>" data-value="toko" data-label="Toko">Toko</button>
+            </div>
+          </div>
+          <?php if ($sedangDiDetailToko): ?>
+            <input type="hidden" name="id" id="cari-toko-id" value="<?= (int) $toko['id_toko'] ?>" />
           <?php endif; ?>
-          <input type="search" name="q" value="<?= e($qHeader) ?>"
-            placeholder="Cari iPhone seken, kamera mirrorless, sneakers original..." maxlength="100" aria-label="Cari barang" />
-          <button type="submit">
+          <?php if ($kategoriHeader !== '' && !$sedangCariToko): ?>
+            <input type="hidden" name="kategori" id="cari-kategori-hidden" value="<?= e($kategoriHeader) ?>" />
+          <?php endif; ?>
+          <input type="search" name="q" id="cari-input-nav" value="<?= e($qHeader) ?>"
+            placeholder="<?= e($searchPlaceholder) ?>"
+            maxlength="100" aria-label="Kata kunci pencarian" />
+          <button type="submit" class="cari-submit-btn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
             </svg>
             <span>Cari</span>
           </button>
         </form>
+        <script>
+          (function () {
+            var wrap = document.getElementById('cari-tipe-wrap');
+            var btn = document.getElementById('cari-tipe-btn');
+            var menu = document.getElementById('cari-tipe-menu');
+            var label = document.getElementById('cari-tipe-label');
+            var form = document.getElementById('form-cari-nav');
+            var input = document.getElementById('cari-input-nav');
+            if (!wrap || !btn || !menu || !label || !form || !input) return;
+
+            function closeMenu() {
+              menu.style.display = 'none';
+              btn.setAttribute('aria-expanded', 'false');
+            }
+
+            btn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var open = menu.style.display === 'flex';
+              menu.style.display = open ? 'none' : 'flex';
+              btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+            });
+
+            document.addEventListener('click', function (e) {
+              if (!wrap.contains(e.target)) closeMenu();
+            });
+
+            menu.querySelectorAll('.cari-tipe-opt').forEach(function (opt) {
+              opt.addEventListener('click', function () {
+                var val = this.getAttribute('data-value');
+                label.textContent = this.getAttribute('data-label');
+                menu.querySelectorAll('.cari-tipe-opt').forEach(function (o) { o.classList.remove('aktif'); });
+                this.classList.add('aktif');
+                closeMenu();
+
+                var kat = document.getElementById('cari-kategori-hidden');
+                var tokoId = document.getElementById('cari-toko-id');
+                if (val === 'toko_ini') {
+                  form.action = <?= json_encode(url('toko/detail')) ?>;
+                  input.placeholder = <?= json_encode($sedangDiDetailToko ? ('Cari produk di ' . (string) ($toko['nama_toko'] ?? 'toko ini') . '...') : 'Cari di toko ini...') ?>;
+                  if (tokoId) tokoId.disabled = false;
+                  if (kat) kat.disabled = false;
+                } else if (val === 'toko') {
+                  form.action = <?= json_encode(url('toko')) ?>;
+                  input.placeholder = 'Cari nama toko, kota, atau provinsi...';
+                  if (tokoId) tokoId.disabled = true;
+                  if (kat) kat.disabled = true;
+                } else {
+                  form.action = <?= json_encode(url('/')) ?>;
+                  input.placeholder = 'Cari iPhone seken, kamera mirrorless, sneakers...';
+                  if (tokoId) tokoId.disabled = true;
+                  if (kat) kat.disabled = false;
+                }
+              });
+            });
+          })();
+        </script>
 
         <div class="aksi-nav">
           <?php if ($adalahPenjual): ?>

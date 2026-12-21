@@ -32,7 +32,7 @@ require dirname(__DIR__) . '/partials/header.php';
           <div class="toko-banner-info">
             <div class="toko-banner-title-row">
               <h1><?= e($namaToko) ?></h1>
-              <span class="toko-verified-pill">&#10003; Terverifikasi</span>
+              <span class="toko-verified-pill">Terverifikasi</span>
             </div>
             <p class="toko-banner-loc"><?= e($lokasi !== '' ? $lokasi : 'Indonesia') ?></p>
             <div class="toko-banner-actions">
@@ -82,20 +82,24 @@ require dirname(__DIR__) . '/partials/header.php';
         <?php endforeach; ?>
       </div>
 
-      <form action="<?= e(url('toko/detail')) ?>" method="GET" class="toko-filter-form">
+      <form action="<?= e(url('toko/detail')) ?>" method="GET" class="toko-filter-form" style="justify-content:space-between;">
         <input type="hidden" name="id" value="<?= $idToko ?>" />
         <?php if ($kategori !== ''): ?>
           <input type="hidden" name="kategori" value="<?= e($kategori) ?>" />
         <?php endif; ?>
-        <input type="search" name="q" value="<?= e($q) ?>" placeholder="Cari produk di <?= e($namaToko) ?>..." maxlength="100" aria-label="Cari di toko" />
-        <select name="urutan" aria-label="Urutkan produk" onchange="this.form.submit()">
-          <?php foreach ($daftarUrutan as $kode => $label): ?>
-            <option value="<?= e($kode) ?>" <?= $urutan === $kode ? 'selected' : '' ?>><?= e($label) ?></option>
-          <?php endforeach; ?>
-        </select>
-        <button type="submit" class="btn btn-primary">Cari</button>
+        <?php if ($q !== ''): ?>
+          <input type="hidden" name="q" value="<?= e($q) ?>" />
+        <?php endif; ?>
+        <div class="row-actions">
+          <label for="toko-urutan" class="mb-0" style="font-size:13px;color:var(--muted);font-weight:600;">Urutkan:</label>
+          <select id="toko-urutan" name="urutan" aria-label="Urutkan produk" onchange="this.form.submit()">
+            <?php foreach ($daftarUrutan as $kode => $label): ?>
+              <option value="<?= e($kode) ?>" <?= $urutan === $kode ? 'selected' : '' ?>><?= e($label) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
         <?php if ($q !== '' || $kategori !== ''): ?>
-          <a class="btn btn-outline" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Reset</a>
+          <a class="btn btn-outline btn-sm" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Reset Filter</a>
         <?php endif; ?>
       </form>
     </section>

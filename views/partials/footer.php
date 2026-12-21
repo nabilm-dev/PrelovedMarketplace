@@ -86,6 +86,98 @@
         }
       });
     })();
+
+    (function () {
+      var selects = document.querySelectorAll('select:not([data-native-select])');
+      if (!selects.length) return;
+
+      function closeAll(except) {
+        document.querySelectorAll('.nrk-select-wrap.open').forEach(function (w) {
+          if (w !== except) {
+            w.classList.remove('open');
+            var b = w.querySelector('.nrk-select-btn');
+            if (b) b.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      selects.forEach(function (sel) {
+        if (sel.dataset.nrkUpgraded === '1') return;
+        sel.dataset.nrkUpgraded = '1';
+
+        var wrap = document.createElement('div');
+        wrap.className = 'nrk-select-wrap';
+        sel.parentNode.insertBefore(wrap, sel);
+        wrap.appendChild(sel);
+        sel.classList.add('nrk-select-native');
+        sel.tabIndex = -1;
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nrk-select-btn';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+
+        var labelSpan = document.createElement('span');
+        var selectedOpt = sel.options[sel.selectedIndex];
+        labelSpan.textContent = selectedOpt ? selectedOpt.textContent : '';
+        btn.appendChild(labelSpan);
+
+        btn.insertAdjacentHTML('beforeend', '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m6 9 6 6 6-6"/></svg>');
+
+        var menu = document.createElement('div');
+        menu.className = 'nrk-select-menu';
+        menu.setAttribute('role', 'listbox');
+
+        Array.prototype.forEach.call(sel.options, function (opt) {
+          var item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'nrk-select-opt' + (opt.selected ? ' aktif' : '');
+          item.textContent = opt.textContent;
+          item.setAttribute('data-value', opt.value);
+          if (opt.disabled) item.disabled = true;
+
+          item.addEventListener('click', function () {
+            if (opt.disabled) return;
+            sel.value = opt.value;
+            labelSpan.textContent = opt.textContent;
+            menu.querySelectorAll('.nrk-select-opt').forEach(function (o) {
+              o.classList.remove('aktif');
+            });
+            item.classList.add('aktif');
+            wrap.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+
+          menu.appendChild(item);
+        });
+
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var wasOpen = wrap.classList.contains('open');
+          closeAll(wrap);
+          if (wasOpen) {
+            wrap.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+          } else {
+            wrap.classList.add('open');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+
+        wrap.appendChild(btn);
+        wrap.appendChild(menu);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('.nrk-select-wrap')) closeAll(null);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAll(null);
+      });
+    })();
   </script>
 </body>
 

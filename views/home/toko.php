@@ -13,17 +13,13 @@ require dirname(__DIR__) . '/partials/header.php';
           &middot; <small class="text-muted"><?= e(number_format((float) $durasiMs, 3)) ?> ms</small>
         </p>
       </div>
-      <a class="tombol-sekunder" href="<?= e(url('/')) ?>">&larr; Kembali ke Katalog</a>
+      <div class="row-actions">
+        <?php if ($qToko !== ''): ?>
+          <a class="btn btn-outline" href="<?= e(url('toko')) ?>">Reset Pencarian</a>
+        <?php endif; ?>
+        <a class="tombol-sekunder" href="<?= e(url('/')) ?>">&larr; Kembali ke Katalog</a>
+      </div>
     </div>
-
-    <form action="<?= e(url('toko')) ?>" method="GET" class="cari-toko-bar">
-      <input type="search" name="q" value="<?= e($qToko) ?>"
-        placeholder="Cari nama toko, kota, atau provinsi..." maxlength="100" aria-label="Cari toko" />
-      <button type="submit" class="tombol-utama">Cari Toko</button>
-      <?php if ($qToko !== ''): ?>
-        <a class="tombol-sekunder" href="<?= e(url('toko')) ?>">Reset</a>
-      <?php endif; ?>
-    </form>
 
     <?php if (empty($tokoList)): ?>
       <section class="kosong">

@@ -44,6 +44,7 @@ class ProfilController
         $toko             = null;
         $produkToko       = [];
         $ulasanPembeli    = [];
+        $pesananPenjual   = [];
         $transaksiSelesai = 0;
 
         if ($tokoIdParam > 0) {
@@ -54,8 +55,12 @@ class ProfilController
 
         if ($toko !== null) {
             $produkToko       = (new Produk())->getByTokoId((int) $toko['id_toko']);
-            $transaksiSelesai = (new Pesanan())->countCompletedByToko((int) $toko['id_toko']);
+            $pesananModel     = new Pesanan();
+            $transaksiSelesai = $pesananModel->countCompletedByToko((int) $toko['id_toko']);
             $ulasanPembeli    = (new Ulasan())->getBySeller((int) $toko['user_id']);
+            if ($sudahLogin && (int) $toko['user_id'] === $userId) {
+                $pesananPenjual = $pesananModel->getHistory((int) $toko['user_id'], 'penjual');
+            }
         }
 
         view('profil.penjual', [
@@ -63,6 +68,7 @@ class ProfilController
             'toko'             => $toko,
             'produkToko'       => $produkToko,
             'ulasanPembeli'    => $ulasanPembeli,
+            'pesananPenjual'   => $pesananPenjual,
             'transaksiSelesai' => $transaksiSelesai,
         ]);
     }
