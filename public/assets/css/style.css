@@ -2255,10 +2255,11 @@ footer.situs {
 .cari-toko-bar input[type="search"] {
   flex: 1 1 260px;
   padding: 11px 14px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--line-strong);
   border-radius: 10px;
   font-size: 14px;
-  background: #ffffff;
+  background: var(--surface);
+  color: var(--text);
 }
 .grid-toko {
   display: grid;
@@ -2266,13 +2267,14 @@ footer.situs {
   gap: 16px;
 }
 .kartu-toko {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  box-shadow: var(--shadow-xs);
 }
 .kartu-toko-atas {
   display: flex;
@@ -2288,10 +2290,10 @@ footer.situs {
 }
 .toko-avatar-img {
   object-fit: cover;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
 }
 .toko-avatar-inisial {
-  background: #111827;
+  background: var(--brand);
   color: #ffffff;
   font-weight: 700;
   font-size: 20px;
@@ -2302,17 +2304,18 @@ footer.situs {
 .toko-meta h3 {
   margin: 0 0 2px;
   font-size: 16px;
+  color: var(--text);
 }
 .toko-lokasi,
 .toko-rating {
   margin: 0;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--muted);
 }
 .toko-deskripsi {
   margin: 0;
   font-size: 13.5px;
-  color: #374151;
+  color: var(--text-soft);
   line-height: 1.5;
 }
 .kartu-toko-aksi {
