@@ -80,3 +80,4 @@ Aksi `POST` memakai awalan `/aksi/...` (wishlist, keranjang, checkout, bayar, st
 
 - [@nabilm-dev](https://github.com/nabilm-dev) — Nabil Maliqi Ramadhan
 - [@KakaMuhamadDahlan](https://github.com/KakaMuhamadDahlan) — Kaka Muhamad Dahlan
+- [@rafifdhllh99](https://github.com/rafifdhllh99) — Muhamad Rafi Fadhillah
