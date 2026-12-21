@@ -349,6 +349,98 @@
         });
       });
     })();
+
+    (function () {
+      function updateBadge(linkId, count) {
+        var link = document.getElementById(linkId);
+        if (!link) return;
+        var badge = link.querySelector('.lencana');
+        if (count > 0) {
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'lencana';
+            link.appendChild(badge);
+          }
+          badge.textContent = String(count);
+          badge.classList.remove('nrk-pop');
+          void badge.offsetWidth;
+          badge.classList.add('nrk-pop');
+        } else if (badge) {
+          badge.remove();
+        }
+      }
+
+      document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form || !form.getAttribute) return;
+        var action = form.getAttribute('action') || '';
+        if (action.indexOf('aksi/wishlist') === -1) return;
+
+        var aksiInput = form.querySelector('input[name="aksi"]');
+        var aksi = aksiInput ? aksiInput.value : '';
+        if (aksi !== 'wishlist' && aksi !== 'cart') return;
+
+        e.preventDefault();
+        var btn = form.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
+
+        fetch(action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'X-Requested-With': 'fetch' },
+          credentials: 'same-origin'
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data) return;
+            if (data.redirect) {
+              window.location.href = data.redirect;
+              return;
+            }
+            if (!data.ok) {
+              if (data.error) alert(data.error);
+              return;
+            }
+
+            updateBadge('nav-wishlist-link', data.jumlahWishlist || 0);
+            updateBadge('nav-keranjang-link', data.jumlahKeranjang || 0);
+
+            if (aksi === 'wishlist' && btn) {
+              btn.classList.toggle('disimpan', !!data.disimpan);
+              btn.innerHTML = data.disimpan ? '&#9829;' : '&#9825;';
+              var label = data.disimpan ? 'Hapus dari wishlist' : 'Simpan ke wishlist';
+              btn.setAttribute('aria-label', label);
+              btn.setAttribute('title', label);
+              btn.classList.remove('nrk-pop');
+              void btn.offsetWidth;
+              btn.classList.add('nrk-pop');
+
+              if (!data.disimpan && window.location.pathname.indexOf('/wishlist') !== -1) {
+                var card = form.closest('.kartu');
+                if (card) {
+                  card.classList.add('nrk-card-removing');
+                  setTimeout(function () {
+                    card.remove();
+                    if (!document.querySelector('.grid-produk .kartu')) {
+                      window.location.reload();
+                    }
+                  }, 220);
+                }
+              }
+            } else if (aksi === 'cart' && btn) {
+              btn.classList.remove('nrk-pop');
+              void btn.offsetWidth;
+              btn.classList.add('nrk-pop');
+            }
+          })
+          .catch(function () {
+            form.submit();
+          })
+          .finally(function () {
+            if (btn) btn.disabled = false;
+          });
+      });
+    })();
   </script>
   <?php require __DIR__ . '/password_toggle.php'; ?>
 </body>

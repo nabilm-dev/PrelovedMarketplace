@@ -86,7 +86,31 @@ class KeranjangController
 
         $semuaProduk = daftarProduk();
         $activeIds   = array_column($semuaProduk, 'id');
-        $isi         = keranjangIsi($semuaProduk);
+        $isiSemua    = keranjangIsi($semuaProduk);
+
+        if (isset($_GET['pilih'])) {
+            $pilihIds = array_values(array_filter(array_map('intval', explode(',', (string) $_GET['pilih']))));
+            $_SESSION['checkout_pilih'] = $pilihIds;
+        }
+        $pilihIds = is_array($_SESSION['checkout_pilih'] ?? null) ? $_SESSION['checkout_pilih'] : [];
+
+        $isi = $pilihIds
+            ? array_values(array_filter($isiSemua, fn(array $b): bool => in_array((int) $b['produk']['id'], $pilihIds, true)))
+            : $isiSemua;
+
+        if (!$isi && $isiSemua) {
+            $isi = $isiSemua;
+        }
+
+        $tokoIdsCheckout = array_unique(array_map(
+            fn(array $b): int => (int) ($b['produk']['toko_id'] ?? 0),
+            $isi
+        ));
+        if (count($tokoIdsCheckout) > 1) {
+            $_SESSION['flash_error'] = 'Checkout hanya bisa dilakukan untuk 1 toko per transaksi karena asal pengiriman dan beratnya berbeda. Silakan pilih barang dari satu toko saja.';
+            redirect('/keranjang');
+        }
+
         $jumlahItem  = keranjangJumlahItem($isi);
         $subtotal    = keranjangSubtotal($isi);
         $berat       = keranjangBerat($isi);
@@ -188,7 +212,11 @@ class KeranjangController
                         'metode_bayar'  => 'qris',
                     ];
 
-                    keranjangKosongkan();
+                    $keranjangModel = new Keranjang();
+                    foreach ($isi as $bCheckout) {
+                        $keranjangModel->hapus((int) $bCheckout['produk']['id']);
+                    }
+                    unset($_SESSION['checkout_pilih']);
                     redirect('/keranjang/ringkasan');
                 }
             }

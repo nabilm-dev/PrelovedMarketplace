@@ -165,6 +165,17 @@ class ProdukController
 
     public function wishlistAction(): void
     {
+        $isAjax = (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch')
+            || str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+
+        if ($isAjax && !is_logged_in()) {
+            $_SESSION['flash_error'] = 'Silakan masuk terlebih dahulu.';
+            header('Content-Type: application/json; charset=utf-8');
+            http_response_code(401);
+            echo json_encode(['ok' => false, 'redirect' => url('login')]);
+            exit;
+        }
+
         require_login();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -172,20 +183,30 @@ class ProdukController
         }
 
         if (!verify_csrf()) {
+            if ($isAjax) {
+                header('Content-Type: application/json; charset=utf-8');
+                http_response_code(419);
+                echo json_encode(['ok' => false, 'error' => 'Sesi kedaluwarsa. Muat ulang halaman.']);
+                exit;
+            }
             $_SESSION['flash_error'] = 'Sesi kedaluwarsa. Coba lagi.';
             redirect('/');
         }
 
-        $aksi   = (string) ($_POST['aksi'] ?? '');
-        $id     = (int) ($_POST['id'] ?? 0);
-        $produk = $id > 0 ? (new Produk())->find($id) : null;
+        $aksi     = (string) ($_POST['aksi'] ?? '');
+        $id       = (int) ($_POST['id'] ?? 0);
+        $produk   = $id > 0 ? (new Produk())->find($id) : null;
+        $errorMsg = '';
 
         if ($produk !== null) {
             if ($aksi === 'wishlist') {
                 (new Wishlist())->toggle($id);
             } elseif ($aksi === 'cart' || $aksi === 'buy_now') {
                 if (is_logged_in() && (int) $produk['user_id'] === (int) $_SESSION['user_id']) {
-                    $_SESSION['flash_error'] = 'Kamu tidak bisa membeli produk milikmu sendiri.';
+                    $errorMsg = 'Kamu tidak bisa membeli produk milikmu sendiri.';
+                    if (!$isAjax) {
+                        $_SESSION['flash_error'] = $errorMsg;
+                    }
                 } else {
                     (new Keranjang())->tambah($id, (int) ($_POST['qty'] ?? 1));
                     if ($aksi === 'buy_now') {
@@ -193,6 +214,21 @@ class ProdukController
                     }
                 }
             }
+        }
+
+        if ($isAjax) {
+            $activeIds = array_column((new Produk())->all(), 'id');
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'ok'              => $errorMsg === '',
+                'aksi'            => $aksi,
+                'id'              => $id,
+                'disimpan'        => (new Wishlist())->has($id),
+                'jumlahWishlist'  => (new Wishlist())->count($activeIds),
+                'jumlahKeranjang' => (new Keranjang())->jumlahQty($activeIds),
+                'error'           => $errorMsg,
+            ]);
+            exit;
         }
 
         $kembali = $_SERVER['HTTP_REFERER'] ?? '';
