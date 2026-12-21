@@ -1,0 +1,199 @@
+<?php
+$namaToko  = (string) ($toko['nama_toko'] ?? 'Toko');
+$inisial   = strtoupper(substr($namaToko, 0, 1));
+$lokasi    = trim(($toko['kota'] ?? '') . (!empty($toko['provinsi']) ? ', ' . $toko['provinsi'] : ''));
+$rating    = number_format((float) ($toko['rating'] ?? 0), 1);
+$ulasan    = (int) ($toko['jumlah_ulasan'] ?? 0);
+$idToko    = (int) ($toko['id_toko'] ?? 0);
+$ownerId   = (int) ($toko['user_id'] ?? 0);
+$gabung    = !empty($toko['created_at']) ? date('M Y', strtotime((string) $toko['created_at'])) : '-';
+
+$pageTitle = $namaToko . ' - Toko Resmi | Narahika Preloved Store';
+require dirname(__DIR__) . '/partials/header.php';
+?>
+
+  <main>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="<?= e(url('/')) ?>">Beranda</a>
+      <span>/</span>
+      <a href="<?= e(url('toko')) ?>">Direktori Toko</a>
+      <span>/</span>
+      <span><?= e($namaToko) ?></span>
+    </nav>
+
+    <section class="toko-banner">
+      <div class="toko-banner-left">
+        <div class="toko-banner-profil">
+          <?php if (!empty($toko['logo'])): ?>
+            <img class="toko-banner-avatar" src="<?= e(upload_url($toko['logo'])) ?>" alt="<?= e($namaToko) ?>" />
+          <?php else: ?>
+            <div class="toko-banner-inisial"><?= e($inisial) ?></div>
+          <?php endif; ?>
+          <div class="toko-banner-info">
+            <div class="toko-banner-title-row">
+              <h1><?= e($namaToko) ?></h1>
+              <span class="toko-verified-pill">&#10003; Terverifikasi</span>
+            </div>
+            <p class="toko-banner-loc"><?= e($lokasi !== '' ? $lokasi : 'Indonesia') ?></p>
+            <div class="toko-banner-actions">
+              <?php if (!$sudahLogin || (int) ($_SESSION['user_id'] ?? 0) !== $ownerId): ?>
+                <a class="btn btn-primary btn-sm" href="<?= e(url('chat', ['user' => $ownerId])) ?>">Chat Penjual</a>
+              <?php endif; ?>
+              <a class="btn btn-outline btn-sm" href="<?= e(url('profil/penjual', ['id' => $idToko])) ?>">Profil &amp; Ulasan</a>
+            </div>
+          </div>
+        </div>
+        <?php if (!empty($toko['deskripsi'])): ?>
+          <p class="toko-banner-desc"><?= e($toko['deskripsi']) ?></p>
+        <?php endif; ?>
+      </div>
+
+      <div class="toko-stats-grid">
+        <div class="toko-stat-item">
+          <span class="toko-stat-label">Produk Aktif</span>
+          <strong class="toko-stat-val"><?= count($produkTokoSemua) ?></strong>
+        </div>
+        <div class="toko-stat-item">
+          <span class="toko-stat-label">Penilaian</span>
+          <strong class="toko-stat-val">&#9733; <?= e($rating) ?> <small>(<?= $ulasan ?>)</small></strong>
+        </div>
+        <div class="toko-stat-item">
+          <span class="toko-stat-label">Kota Asal</span>
+          <strong class="toko-stat-val"><?= e((string) ($toko['kota'] ?: 'Indonesia')) ?></strong>
+        </div>
+        <div class="toko-stat-item">
+          <span class="toko-stat-label">Bergabung</span>
+          <strong class="toko-stat-val"><?= e($gabung) ?></strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="toko-toolbar">
+      <div class="toko-tabs" role="tablist" aria-label="Kategori toko">
+        <a class="toko-tab <?= $kategori === '' ? 'aktif' : '' ?>"
+           href="<?= e(url('toko/detail', array_filter(['id' => $idToko, 'q' => $q, 'urutan' => $urutan !== 'terbaru' ? $urutan : '']))) ?>">
+          Semua Produk (<?= count($produkTokoSemua) ?>)
+        </a>
+        <?php foreach ($kategoriToko as $kat): ?>
+          <a class="toko-tab <?= $kategori === $kat ? 'aktif' : '' ?>"
+             href="<?= e(url('toko/detail', array_filter(['id' => $idToko, 'kategori' => $kat, 'q' => $q, 'urutan' => $urutan !== 'terbaru' ? $urutan : '']))) ?>">
+            <?= e($kat) ?>
+          </a>
+        <?php endforeach; ?>
+      </div>
+
+      <form action="<?= e(url('toko/detail')) ?>" method="GET" class="toko-filter-form">
+        <input type="hidden" name="id" value="<?= $idToko ?>" />
+        <?php if ($kategori !== ''): ?>
+          <input type="hidden" name="kategori" value="<?= e($kategori) ?>" />
+        <?php endif; ?>
+        <input type="search" name="q" value="<?= e($q) ?>" placeholder="Cari produk di <?= e($namaToko) ?>..." maxlength="100" aria-label="Cari di toko" />
+        <select name="urutan" aria-label="Urutkan produk" onchange="this.form.submit()">
+          <?php foreach ($daftarUrutan as $kode => $label): ?>
+            <option value="<?= e($kode) ?>" <?= $urutan === $kode ? 'selected' : '' ?>><?= e($label) ?></option>
+          <?php endforeach; ?>
+        </select>
+        <button type="submit" class="btn btn-primary">Cari</button>
+        <?php if ($q !== '' || $kategori !== ''): ?>
+          <a class="btn btn-outline" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Reset</a>
+        <?php endif; ?>
+      </form>
+    </section>
+
+    <div class="kepala-hasil">
+      <div>
+        <h2>Etalase <?= e($namaToko) ?></h2>
+        <p>
+          Menampilkan <strong><?= count($produkTampil) ?></strong> produk
+          <?php if ($q !== ''): ?> untuk &ldquo;<?= e($q) ?>&rdquo;<?php endif; ?>
+          <?php if ($kategori !== ''): ?> dalam kategori <strong><?= e($kategori) ?></strong><?php endif; ?>
+          &middot; <small class="text-muted"><?= e(number_format((float) $durasiMs, 3)) ?> ms</small>
+        </p>
+      </div>
+    </div>
+
+    <?php if (empty($produkTampil)): ?>
+      <section class="kosong">
+        <h3>Belum Ada Produk yang Cocok</h3>
+        <p>
+          <?php if ($q !== '' || $kategori !== ''): ?>
+            Tidak ada produk di toko ini yang cocok dengan filter pencarianmu.
+          <?php else: ?>
+            Toko ini belum memiliki produk aktif di etalase saat ini.
+          <?php endif; ?>
+        </p>
+        <?php if ($q !== '' || $kategori !== ''): ?>
+          <a class="btn btn-primary" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Lihat Semua Produk Toko</a>
+        <?php else: ?>
+          <a class="btn btn-outline" href="<?= e(url('toko')) ?>">&larr; Cari Toko Lain</a>
+        <?php endif; ?>
+      </section>
+    <?php else: ?>
+      <div class="grid-produk">
+        <?php foreach ($produkTampil as $produk):
+          $id        = (int) $produk['id'];
+          $urlDetail = url('produk/detail', ['id' => $id]);
+          $disimpan  = adaDiWishlist($id);
+        ?>
+          <article class="kartu">
+            <div class="kartu-foto">
+              <a href="<?= e($urlDetail) ?>" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+                <?php if (!empty($produk['foto_utama'])): ?>
+                  <img src="<?= e(url($produk['foto_utama'])) ?>" alt="<?= e($produk['judul']) ?>" />
+                <?php else: ?>
+                  <span>Belum ada foto</span>
+                <?php endif; ?>
+              </a>
+              <span class="kartu-kondisi"><?= e($produk['kondisi']) ?></span>
+
+              <form class="kartu-wishlist" action="<?= e(url('aksi/wishlist')) ?>" method="POST">
+                <?= csrf_field() ?>
+                <input type="hidden" name="aksi" value="wishlist" />
+                <input type="hidden" name="id" value="<?= $id ?>" />
+                <button type="submit"
+                  class="<?= $disimpan ? 'disimpan' : '' ?>"
+                  aria-label="<?= $disimpan ? 'Hapus dari wishlist' : 'Simpan ke wishlist' ?>"
+                  title="<?= $disimpan ? 'Hapus dari wishlist' : 'Simpan ke wishlist' ?>">
+                  <?= $disimpan ? '&#9829;' : '&#9825;' ?>
+                </button>
+              </form>
+            </div>
+
+            <div class="kartu-isi">
+              <h3><a href="<?= e($urlDetail) ?>"><?= e($produk['judul']) ?></a></h3>
+
+              <p class="kartu-harga">
+                <?= rupiah((int) $produk['harga']) ?>
+                <?php if ($produk['bisa_nego']): ?><small>Nego</small><?php endif; ?>
+              </p>
+
+              <p class="kartu-meta">
+                <span>Uk. <?= e($produk['ukuran']) ?></span>
+                <span>&middot;</span>
+                <span><?= e($produk['lokasi']) ?></span>
+              </p>
+
+              <div class="kartu-aksi">
+                <a class="btn btn-outline btn-sm" href="<?= e($urlDetail) ?>">Detail</a>
+
+                <form action="<?= e(url('aksi/wishlist')) ?>" method="POST">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="aksi" value="cart" />
+                  <input type="hidden" name="id" value="<?= $id ?>" />
+                  <input type="hidden" name="qty" value="1" />
+                  <button type="submit" class="btn-sm" aria-label="Tambah ke keranjang" title="Tambah ke keranjang">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                      <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                    </svg>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+  </main>
+
+<?php require dirname(__DIR__) . '/partials/footer.php'; ?>

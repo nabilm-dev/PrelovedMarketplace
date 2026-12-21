@@ -61,8 +61,8 @@ require dirname(__DIR__) . '/partials/header.php';
             <?php endif; ?>
 
             <div class="kartu-toko-aksi">
-              <a class="tombol-utama" href="<?= e(url('/?q=' . urlencode((string) $t['nama_toko']))) ?>">
-                Lihat Produk Toko &rarr;
+              <a class="tombol-utama" href="<?= e(url('toko/detail', ['id' => (int) $t['id_toko']])) ?>">
+                Kunjungi Toko &rarr;
               </a>
             </div>
           </article>

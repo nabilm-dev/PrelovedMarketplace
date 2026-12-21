@@ -11,6 +11,8 @@ class KeranjangController
 {
     public function index(): void
     {
+        require_login();
+
         $semuaProduk = daftarProduk();
         $activeIds   = array_column($semuaProduk, 'id');
         $isi         = keranjangIsi($semuaProduk);
@@ -39,6 +41,8 @@ class KeranjangController
 
     public function action(): void
     {
+        require_login();
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirect('/keranjang');
         }
