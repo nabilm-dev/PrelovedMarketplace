@@ -79,7 +79,7 @@ class Chat extends BaseModel
         return $stmt->fetchAll();
     }
 
-    public function send(int $pengirimId, int $penerimaId, ?int $produkId, string $pesan, ?int $hargaTawaran = null, ?string $statusTawaran = null): void
+    public function send(int $pengirimId, int $penerimaId, ?int $produkId, string $pesan, ?int $hargaTawaran = null, ?string $statusTawaran = 'tidak_ada'): void
     {
         $stmt = $this->db->prepare(
             'INSERT INTO chat (pengirim_id, penerima_id, produk_id, pesan, harga_tawaran, status_tawaran)
@@ -91,7 +91,7 @@ class Chat extends BaseModel
             $produkId ?: null,
             $pesan,
             $hargaTawaran,
-            $statusTawaran,
+            $statusTawaran ?: 'tidak_ada',
         ]);
     }
 
