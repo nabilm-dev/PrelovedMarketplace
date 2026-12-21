@@ -2465,7 +2465,7 @@ footer.situs {
   padding-top: 4px;
 }
 
-/* Halaman Detail Toko ala Shopee */
+/* Halaman Profil & Etalase Toko */
 .toko-banner {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -2637,7 +2637,7 @@ footer.situs {
   }
 }
 
-/* Seller Centre Dashboard ala Shopee */
+/* Seller Centre Dashboard */
 .seller-hero {
   display: flex;
   flex-wrap: wrap;

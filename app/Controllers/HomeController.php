@@ -122,7 +122,7 @@ class HomeController
     }
 
     /**
-     * Halaman profil & katalog khusus satu toko (ala Shopee).
+     * Halaman profil & katalog khusus satu toko.
      */
     public function tokoDetail(): void
     {

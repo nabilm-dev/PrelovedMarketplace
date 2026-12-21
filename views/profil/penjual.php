@@ -64,7 +64,7 @@ require dirname(__DIR__) . '/partials/header.php';
         }
         $pesananTerbaru = array_slice($pesananPenjual, 0, 5);
       ?>
-        <!-- Seller Centre Header ala Shopee -->
+        <!-- Header Seller Centre -->
         <section class="seller-hero">
           <div class="seller-hero-left">
             <?php if (!empty($toko['logo'])): ?>
@@ -96,7 +96,7 @@ require dirname(__DIR__) . '/partials/header.php';
           </div>
         </section>
 
-        <!-- Yang Perlu Dilakukan (Shopee Seller To-Do) -->
+        <!-- Ringkasan Tugas Penjual -->
         <section class="panel" style="margin-bottom:18px;">
           <div class="seller-sec-head">
             <div>
