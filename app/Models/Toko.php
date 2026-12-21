@@ -114,4 +114,30 @@ class Toko extends BaseModel
         $this->db->prepare('UPDATE toko SET rating = ?, jumlah_ulasan = ? WHERE id_toko = ?')
             ->execute([$avgRating, $count, $idToko]);
     }
+
+    /**
+     * Cari daftar toko terverifikasi beserta jumlah produk aktifnya.
+     */
+    public function searchVerified(string $q = ''): array
+    {
+        $sql = "SELECT t.*, u.nama AS nama_pemilik,
+                       COUNT(p.id_produk) AS jumlah_produk
+                FROM toko t
+                INNER JOIN users u ON u.id_user = t.user_id
+                LEFT JOIN produk p ON p.toko_id = t.id_toko AND p.status = 'aktif'
+                WHERE t.status_verifikasi = 'terverifikasi'";
+        $params = [];
+
+        if ($q !== '') {
+            $like = '%' . $q . '%';
+            $sql .= " AND (t.nama_toko LIKE ? OR t.kota LIKE ? OR t.provinsi LIKE ? OR t.deskripsi LIKE ?)";
+            $params = [$like, $like, $like, $like];
+        }
+
+        $sql .= " GROUP BY t.id_toko ORDER BY t.rating DESC, jumlah_produk DESC, t.nama_toko ASC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
 }

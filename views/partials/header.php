@@ -45,6 +45,8 @@ $currentPath          = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) 
         <span class="utility-desc">Dana diteruskan ke penjual setelah barang seken kamu cek &amp; sesuai deskripsi.</span>
       </div>
       <div class="utility-links">
+        <a href="<?= e(url('toko')) ?>">Cari Toko</a>
+        <span>&bull;</span>
         <a href="<?= e(url('/')) ?>">Bantuan &amp; Panduan</a>
         <?php if ($adalahPenjual): ?>
           <span>&bull;</span>

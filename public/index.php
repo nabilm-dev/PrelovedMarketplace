@@ -78,6 +78,7 @@ sync_session_user();
 $routes = [
     ''                        => [\App\Controllers\HomeController::class, 'index'],
     'home'                    => [\App\Controllers\HomeController::class, 'index'],
+    'toko'                    => [\App\Controllers\HomeController::class, 'toko'],
 
     'login'                   => [\App\Controllers\AuthController::class, 'showLogin'],
     'login/submit'            => [\App\Controllers\AuthController::class, 'login'],
