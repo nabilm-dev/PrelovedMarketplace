@@ -90,6 +90,50 @@ Harus muncul **19 tabel**, **3 user**, **1 toko**, dan **8 kategori** (produk aw
 
 ---
 
+## Relasi Antar Tabel Utama
+
+Seluruh tabel menggunakan primary key berformat `id_<nama_tabel>` dan menjaga integritas referensi melalui *foreign key* sesuai `database/database.sql`:
+
+| Tabel | Kolom Foreign Key | Referensi | Kardinalitas | Perilaku `ON DELETE` |
+|---|---|---|---|---|
+| `toko` | `user_id` | `users(id_user)` | 1:1 (`UNIQUE`) | `CASCADE` |
+| `toko` | `diverifikasi_oleh` | `users(id_user)` | N:1 (nullable) | `SET NULL` |
+| `produk` | `toko_id` | `toko(id_toko)` | N:1 | `CASCADE` |
+| `produk` | `user_id` | `users(id_user)` | N:1 | `CASCADE` |
+| `produk` | `kategori_id` | `kategori(id_kategori)` | N:1 | `RESTRICT` |
+| `produk` | `divalidasi_oleh` | `users(id_user)` | N:1 (nullable) | `SET NULL` |
+| `produk_foto` | `produk_id` | `produk(id_produk)` | N:1 | `CASCADE` |
+| `keranjang` | `user_id`, `produk_id` | `users(id_user)`, `produk(id_produk)` | N:M (`UNIQUE` pasangan) | `CASCADE` |
+| `wishlist` | `user_id`, `produk_id` | `users(id_user)`, `produk(id_produk)` | N:M (`UNIQUE` pasangan) | `CASCADE` |
+| `pesanan` | `pembeli_id`, `penjual_id` | `users(id_user)` | N:1 | `RESTRICT` |
+| `pesanan` | `toko_id` | `toko(id_toko)` | N:1 (nullable) | `SET NULL` |
+| `pesanan_item` | `pesanan_id` | `pesanan(id_pesanan)` | N:1 | `CASCADE` |
+| `pesanan_item` | `produk_id` | `produk(id_produk)` | N:1 (nullable) | `SET NULL` |
+| `pembayaran` | `pesanan_id` | `pesanan(id_pesanan)` | N:1 | `CASCADE` |
+| `pengiriman` | `pesanan_id` | `pesanan(id_pesanan)` | 1:1 (`UNIQUE`) | `CASCADE` |
+| `pesanan_timeline` | `pesanan_id` | `pesanan(id_pesanan)` | N:1 | `CASCADE` |
+| `escrow_ledger` | `pesanan_id` | `pesanan(id_pesanan)` | N:1 | `CASCADE` |
+| `retur` | `pesanan_id` | `pesanan(id_pesanan)` | 1:1 (`UNIQUE`) | `CASCADE` |
+| `retur` | `pembeli_id`, `diproses_oleh` | `users(id_user)` | N:1 (`diproses_oleh` nullable) | `CASCADE` / `SET NULL` |
+| `ulasan` | `pesanan_id` | `pesanan(id_pesanan)` | N:1 (`UNIQUE` dgn `pembeli_id`) | `CASCADE` |
+| `ulasan` | `pembeli_id`, `penjual_id` | `users(id_user)` | N:1 | `CASCADE` |
+| `ulasan` | `produk_id` | `produk(id_produk)` | N:1 (nullable) | `SET NULL` |
+| `chat` | `pengirim_id`, `penerima_id` | `users(id_user)` | N:1 | `CASCADE` |
+| `chat` | `produk_id` | `produk(id_produk)` | N:1 (nullable) | `SET NULL` |
+| `laporan` | `pelapor_id` | `users(id_user)` | N:1 | `CASCADE` |
+| `penarikan_saldo` | `toko_id` | `toko(id_toko)` | N:1 | `CASCADE` |
+| `penarikan_saldo` | `diproses_oleh` | `users(id_user)` | N:1 (nullable) | `SET NULL` |
+| `notifikasi` | `user_id` | `users(id_user)` | N:1 | `CASCADE` |
+
+Ringkasan alur relasi inti:
+- **Pengguna & Toko:** satu `users` dapat memiliki paling banyak satu `toko` (`UNIQUE uq_toko_user`), dan admin memverifikasi toko melalui `diverifikasi_oleh`.
+- **Katalog Produk:** setiap `produk` terhubung ke `toko`, pemilik (`users`), dan satu `kategori` (`RESTRICT` agar kategori terpakai tidak terhapus), serta memiliki banyak `produk_foto`.
+- **Transaksi & Escrow:** `pesanan` menjadi pusat dari `pesanan_item`, `pembayaran`, `pengiriman` (1:1), `pesanan_timeline`, `escrow_ledger`, `retur` (1:1), dan `ulasan`. Relasi `produk_id` pada `pesanan_item` memakai `SET NULL` sehingga riwayat transaksi tetap aman meski produk dihapus.
+- **Keuangan Penjual:** `penarikan_saldo` mencatat pengajuan pencairan saldo dari `toko` dan admin pemroses melalui `diproses_oleh`.
+- **Interaksi & Moderasi:** `chat` menghubungkan dua `users` (dengan konteks `produk_id` opsional), `notifikasi` mengacu ke penerima (`users`), sedangkan `laporan` menyimpan referensi polimorfik (`tipe` + `target_id`) ke `produk`, `toko`, atau `pengguna` tanpa *foreign key* langsung.
+
+---
+
 ## Status Produk
 
 | Status | Arti |
