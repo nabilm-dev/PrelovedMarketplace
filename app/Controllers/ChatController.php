@@ -186,7 +186,9 @@ class ChatController
             $userId,
             (int) $chat['pengirim_id'],
             $chat['produk_id'] ? (int) $chat['produk_id'] : null,
-            $pesanBalas
+            $pesanBalas,
+            null,
+            'tidak_ada'
         );
 
         simpan_notifikasi(
