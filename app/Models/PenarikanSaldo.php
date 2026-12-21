@@ -10,10 +10,7 @@ use App\Core\BaseModel;
 class PenarikanSaldo extends BaseModel
 {
     /**
-     * Mengambil riwayat penarikan saldo milik satu toko dari yang terbaru.
-     *
-     * @param int $tokoId ID toko.
-     * @return array<int, array<string, mixed>>
+     * Ambil riwayat penarikan saldo milik satu toko dari yang terbaru.
      */
     public function getByToko(int $tokoId): array
     {
@@ -23,9 +20,7 @@ class PenarikanSaldo extends BaseModel
     }
 
     /**
-     * Mengambil daftar pengajuan penarikan saldo berstatus 'diajukan' untuk panel admin.
-     *
-     * @return array<int, array<string, mixed>>
+     * Ambil daftar pengajuan penarikan saldo berstatus 'diajukan' untuk panel admin.
      */
     public function getPending(): array
     {
@@ -40,10 +35,7 @@ class PenarikanSaldo extends BaseModel
     }
 
     /**
-     * Mencari satu data penarikan saldo beserta informasi pemilik dan nama toko.
-     *
-     * @param int $idPenarikan ID penarikan saldo.
-     * @return array<string, mixed>|null Data penarikan jika ditemukan, atau null.
+     * Cari data penarikan saldo beserta info toko dan pemiliknya.
      */
     public function findById(int $idPenarikan): ?array
     {
@@ -59,10 +51,7 @@ class PenarikanSaldo extends BaseModel
     }
 
     /**
-     * Menandai pengajuan penarikan saldo telah ditransfer oleh admin.
-     *
-     * @param int $idPenarikan ID penarikan saldo.
-     * @param int $adminId     ID admin yang memproses.
+     * Tandai pengajuan penarikan saldo sudah ditransfer oleh admin.
      */
     public function konfirmasiTransfer(int $idPenarikan, int $adminId): void
     {
@@ -74,12 +63,7 @@ class PenarikanSaldo extends BaseModel
     }
 
     /**
-     * Menolak pengajuan penarikan saldo dan mengembalikan nominalnya ke saldo toko secara atomik.
-     *
-     * @param array<string, mixed> $penarikan Data penarikan saldo (memuat id_penarikan_saldo, jumlah, toko_id).
-     * @param string               $catatan   Alasan penolakan dari admin.
-     * @param int                  $adminId   ID admin yang memproses.
-     * @throws \Throwable Jika transaksi database gagal.
+     * Tolak pengajuan penarikan saldo dan kembalikan nominalnya ke saldo toko.
      */
     public function tolakDanKembalikan(array $penarikan, string $catatan, int $adminId): void
     {
@@ -105,15 +89,7 @@ class PenarikanSaldo extends BaseModel
     }
 
     /**
-     * Memotong saldo toko dan membuat pengajuan penarikan baru berstatus 'diajukan'.
-     *
-     * @param int    $tokoId       ID toko yang mengajukan penarikan.
-     * @param int    $jumlah       Nominal penarikan saldo.
-     * @param string $bank         Nama bank tujuan (default 'BCA' jika kosong).
-     * @param string $noRekening   Nomor rekening tujuan.
-     * @param string $namaRekening Nama pemilik rekening tujuan.
-     * @throws \RuntimeException Jika saldo toko tidak mencukupi.
-     * @throws \Throwable        Jika transaksi database gagal.
+     * Potong saldo toko dan buat pengajuan penarikan baru berstatus 'diajukan'.
      */
     public function tarik(int $tokoId, int $jumlah, string $bank, string $noRekening, string $namaRekening): void
     {
