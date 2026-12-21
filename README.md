@@ -73,3 +73,10 @@ Semua request masuk ke `public/index.php`, dicocokkan dengan tabel `$routes`, di
 | `/admin` | Panel verifikasi toko, validasi produk, & sengketa retur |
 
 Aksi `POST` memakai awalan `/aksi/...` (wishlist, keranjang, checkout, bayar, status-pesanan, retur, chat, produk/hapus, jadi-penjual, tarik-saldo, admin).
+
+---
+
+## Tim / Kontributor
+
+- [@nabilm-dev](https://github.com/nabilm-dev) — Nabil Maliqi Ramadhan
+- [@KakaMuhamadDahlan](https://github.com/KakaMuhamadDahlan) — Kaka Muhamad Dahlan
