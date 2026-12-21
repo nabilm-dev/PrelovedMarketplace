@@ -57,7 +57,7 @@ Semua request masuk ke `public/index.php`, dicocokkan dengan tabel `$routes`, di
 ### Ringkasan Tahapan Status Pesanan (Escrow)
 
 1. **`diproses`**: Pesanan dibuat setelah pembayaran terverifikasi (dana non-COD ditahan di *escrow* Narahika) atau konfirmasi COD, menunggu penjual mengirim barang.
-2. **`dikirim`**: Penjual mengisi kurir & nomor resi melalui `/pembayaran/status`; pembeli menunggu paket tiba.
+2. **`dikirim`**: Penjual mengisi nomor resi melalui `/pembayaran/status`; pembeli menunggu paket tiba.
 3. **`selesai`**: Pembeli mengonfirmasi **Barang Diterima** — status pengiriman menjadi `diterima` dan dana *escrow* (dikurangi komisi platform 5%) diteruskan ke saldo toko penjual.
 4. **`dibatalkan`**: Pesanan dibatalkan; produk dikembalikan ke status `aktif` dan dana non-COD dikembalikan (*refund*) ke Saldo Narahika pembeli.
 
