@@ -91,7 +91,7 @@ require dirname(__DIR__) . '/partials/header.php';
                 </div>
               </div>
               <div class="row-actions" style="gap:8px;">
-                <a class="btn btn-outline btn-sm" href="<?= e(url('profil/penjual', ['id' => (int) $produk['toko_id']])) ?>">Lihat Profil Toko</a>
+                <a class="btn btn-outline btn-sm" href="<?= e(url('toko/detail', ['id' => (int) $produk['toko_id']])) ?>">Kunjungi Toko</a>
                 <?php if (!$sudahLogin || (int) $_SESSION['user_id'] !== (int) $produk['user_id']): ?>
                   <a class="btn btn-primary btn-sm" href="<?= e(url('chat', ['user' => (int) $produk['user_id'], 'produk' => (int) $produk['id']])) ?>">Chat Penjual</a>
                 <?php endif; ?>

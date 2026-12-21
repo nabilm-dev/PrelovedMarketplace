@@ -39,7 +39,6 @@ require dirname(__DIR__) . '/partials/header.php';
               <?php if (!$sudahLogin || (int) ($_SESSION['user_id'] ?? 0) !== $ownerId): ?>
                 <a class="btn btn-primary btn-sm" href="<?= e(url('chat', ['user' => $ownerId])) ?>">Chat Penjual</a>
               <?php endif; ?>
-              <a class="btn btn-outline btn-sm" href="<?= e(url('profil/penjual', ['id' => $idToko])) ?>">Profil &amp; Ulasan</a>
             </div>
           </div>
         </div>
@@ -62,8 +61,8 @@ require dirname(__DIR__) . '/partials/header.php';
           <strong class="toko-stat-val"><?= e((string) ($toko['kota'] ?: 'Indonesia')) ?></strong>
         </div>
         <div class="toko-stat-item">
-          <span class="toko-stat-label">Bergabung</span>
-          <strong class="toko-stat-val"><?= e($gabung) ?></strong>
+          <span class="toko-stat-label">Terjual &amp; Bergabung</span>
+          <strong class="toko-stat-val"><?= (int) ($transaksiSelesai ?? 0) ?> <small>&middot; <?= e($gabung) ?></small></strong>
         </div>
       </div>
     </section>
@@ -200,6 +199,32 @@ require dirname(__DIR__) . '/partials/header.php';
       </div>
     <?php endif; ?>
     </div>
+
+    <section class="panel" style="margin-top:24px;">
+      <h3>Ulasan Pembeli (<?= count($ulasanPembeli ?? []) ?>)</h3>
+      <?php if (empty($ulasanPembeli)): ?>
+        <p class="mb-0 text-muted"><em>Toko ini belum memiliki ulasan pembeli.</em></p>
+      <?php else: ?>
+        <div class="stack">
+          <?php foreach ($ulasanPembeli as $ulasan): ?>
+            <article class="panel-soft">
+              <div class="row-actions" style="justify-content:space-between;">
+                <strong><?= e($ulasan['pembeli']) ?></strong>
+                <small><?= e(date('d M Y', strtotime($ulasan['created_at']))) ?></small>
+              </div>
+              <p style="margin:4px 0;">
+                <span class="kartu-rating"><?= str_repeat('&#9733;', (int) $ulasan['rating']) ?><?= str_repeat('&#9734;', 5 - (int) $ulasan['rating']) ?></span>
+                <small>(<?= (int) $ulasan['rating'] ?>/5)</small>
+              </p>
+              <?php if (!empty($ulasan['produk'])): ?>
+                <p style="margin:0 0 4px;"><small>Produk: <?= e($ulasan['produk']) ?></small></p>
+              <?php endif; ?>
+              <p class="mb-0"><?= e($ulasan['komentar'] ?? '') ?></p>
+            </article>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+    </section>
 
     <script>
       (function () {

@@ -49,6 +49,9 @@ class ProfilController
 
         if ($tokoIdParam > 0) {
             $toko = $tokoModel->findById($tokoIdParam);
+            if ($toko !== null && (!$sudahLogin || (int) $toko['user_id'] !== $userId)) {
+                redirect('/toko/detail?id=' . $tokoIdParam);
+            }
         } elseif ($sudahLogin) {
             $toko = $tokoModel->findByUserId($userId);
         }

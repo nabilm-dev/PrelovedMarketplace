@@ -186,15 +186,19 @@ class HomeController
         $produkTampil = $produkModel->sort($terfilter, $urutan);
         $durasiMs     = round((hrtime(true) - $tStart) / 1_000_000, 3);
 
-        $sudahLogin    = is_logged_in();
-        $adalahPenjual = $sudahLogin && is_role('seller');
-        $namaDepan     = $sudahLogin ? explode(' ', (string) ($_SESSION['nama'] ?? 'Akun'))[0] : '';
+        $sudahLogin       = is_logged_in();
+        $adalahPenjual    = $sudahLogin && is_role('seller');
+        $namaDepan        = $sudahLogin ? explode(' ', (string) ($_SESSION['nama'] ?? 'Akun'))[0] : '';
+        $transaksiSelesai = (new \App\Models\Pesanan())->countCompletedByToko($idToko);
+        $ulasanPembeli    = (new \App\Models\Ulasan())->getBySeller((int) $toko['user_id']);
 
         view('home.toko_detail', [
             'toko'             => $toko,
             'produkTokoSemua'  => $produkTokoSemua,
             'produkTampil'     => $produkTampil,
             'kategoriToko'     => $kategoriToko,
+            'transaksiSelesai' => $transaksiSelesai,
+            'ulasanPembeli'    => $ulasanPembeli,
             'q'                => $q,
             'kategori'         => $kategori,
             'urutan'           => $urutan,
