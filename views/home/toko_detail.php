@@ -82,7 +82,7 @@ require dirname(__DIR__) . '/partials/header.php';
         <?php endforeach; ?>
       </div>
 
-      <form action="<?= e(url('toko/detail')) ?>" method="GET" class="toko-filter-form" style="justify-content:space-between;">
+      <form action="<?= e(url('toko/detail')) ?>" method="GET" class="toko-filter-form">
         <input type="hidden" name="id" value="<?= $idToko ?>" />
         <?php if ($kategori !== ''): ?>
           <input type="hidden" name="kategori" value="<?= e($kategori) ?>" />
@@ -90,7 +90,10 @@ require dirname(__DIR__) . '/partials/header.php';
         <?php if ($q !== ''): ?>
           <input type="hidden" name="q" value="<?= e($q) ?>" />
         <?php endif; ?>
-        <div class="row-actions">
+        <small class="text-muted" style="white-space:nowrap;">
+          <strong><?= count($produkTampil) ?></strong> produk<?php if ($q !== ''): ?> untuk &ldquo;<?= e($q) ?>&rdquo;<?php endif; ?>
+        </small>
+        <div class="row-actions" style="gap:8px;flex-wrap:nowrap;">
           <label for="toko-urutan" class="mb-0" style="font-size:13px;color:var(--muted);font-weight:600;">Urutkan:</label>
           <select id="toko-urutan" name="urutan" aria-label="Urutkan produk" onchange="this.form.submit()">
             <?php foreach ($daftarUrutan as $kode => $label): ?>
@@ -99,22 +102,10 @@ require dirname(__DIR__) . '/partials/header.php';
           </select>
         </div>
         <?php if ($q !== '' || $kategori !== ''): ?>
-          <a class="btn btn-outline btn-sm" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Reset Filter</a>
+          <a class="btn btn-outline btn-sm" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Reset</a>
         <?php endif; ?>
       </form>
     </section>
-
-    <div class="kepala-hasil">
-      <div>
-        <h2>Etalase <?= e($namaToko) ?></h2>
-        <p>
-          Menampilkan <strong><?= count($produkTampil) ?></strong> produk
-          <?php if ($q !== ''): ?> untuk &ldquo;<?= e($q) ?>&rdquo;<?php endif; ?>
-          <?php if ($kategori !== ''): ?> dalam kategori <strong><?= e($kategori) ?></strong><?php endif; ?>
-          &middot; <small class="text-muted"><?= e(number_format((float) $durasiMs, 3)) ?> ms</small>
-        </p>
-      </div>
-    </div>
 
     <?php if (empty($produkTampil)): ?>
       <section class="kosong">
