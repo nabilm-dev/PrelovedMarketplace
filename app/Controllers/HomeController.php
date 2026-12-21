@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\Keranjang;
 use App\Models\Produk;
+use App\Models\Toko;
 use App\Models\Wishlist;
 
 class HomeController
@@ -80,6 +81,39 @@ class HomeController
             'adalahPenjual'   => $adalahPenjual,
             'namaDepan'       => $namaDepan,
             'adaCari'         => $adaCari,
+            'jumlahWishlist'  => $wishlistModel->count($activeIds),
+            'jumlahKeranjang' => $keranjangModel->jumlahQty($activeIds),
+        ]);
+    }
+
+    /**
+     * Halaman pencarian dan direktori toko terverifikasi.
+     */
+    public function toko(): void
+    {
+        $produkModel    = new Produk();
+        $tokoModel      = new Toko();
+        $keranjangModel = new Keranjang();
+        $wishlistModel  = new Wishlist();
+
+        $qToko = trim((string) ($_GET['q'] ?? ''));
+
+        $tStart   = hrtime(true);
+        $tokoList = $tokoModel->searchVerified($qToko);
+        $durasiMs = round((hrtime(true) - $tStart) / 1_000_000, 3);
+
+        $activeIds     = array_column($produkModel->all(), 'id');
+        $sudahLogin    = is_logged_in();
+        $adalahPenjual = $sudahLogin && is_role('seller');
+        $namaDepan     = $sudahLogin ? explode(' ', (string) ($_SESSION['nama'] ?? 'Akun'))[0] : '';
+
+        view('home.toko', [
+            'qToko'           => $qToko,
+            'tokoList'        => $tokoList,
+            'durasiMs'        => $durasiMs,
+            'sudahLogin'      => $sudahLogin,
+            'adalahPenjual'   => $adalahPenjual,
+            'namaDepan'       => $namaDepan,
             'jumlahWishlist'  => $wishlistModel->count($activeIds),
             'jumlahKeranjang' => $keranjangModel->jumlahQty($activeIds),
         ]);
