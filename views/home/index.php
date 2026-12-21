@@ -17,7 +17,7 @@ require dirname(__DIR__) . '/partials/header.php';
         <div class="hero-actions">
           <a class="tombol-utama" href="#katalog">Jelajahi Katalog Sekarang</a>
           <?php if ($adalahPenjual): ?>
-            <a class="tombol-sekunder" href="<?= e(url('produk/posting')) ?>">Jual Barang Bekasmu &rarr;</a>
+            <a class="tombol-sekunder" href="<?= e(url('produk/posting')) ?>">Jual Barang Bekasmu</a>
           <?php endif; ?>
         </div>
       </div>
@@ -50,7 +50,7 @@ require dirname(__DIR__) . '/partials/header.php';
             <h3 style="margin:0;">Toko Terkait &ldquo;<?= e($q) ?>&rdquo; (<?= count($tokoCocok) ?>)</h3>
             <small>Klik kunjungi untuk melihat etalase khusus toko tersebut.</small>
           </div>
-          <a class="btn btn-outline btn-sm" href="<?= e(url('toko', ['q' => $q])) ?>">Lihat Semua Toko &rarr;</a>
+          <a class="btn btn-outline btn-sm" href="<?= e(url('toko', ['q' => $q])) ?>">Lihat Semua Toko</a>
         </div>
         <div class="grid-toko">
           <?php foreach (array_slice($tokoCocok, 0, 3) as $t):
@@ -72,7 +72,7 @@ require dirname(__DIR__) . '/partials/header.php';
                 </div>
               </div>
               <div class="kartu-toko-aksi">
-                <a class="tombol-utama" href="<?= e(url('toko/detail', ['id' => (int) $t['id_toko']])) ?>">Kunjungi Toko &rarr;</a>
+                <a class="tombol-utama" href="<?= e(url('toko/detail', ['id' => (int) $t['id_toko']])) ?>">Kunjungi Toko</a>
               </div>
             </article>
           <?php endforeach; ?>
@@ -80,6 +80,7 @@ require dirname(__DIR__) . '/partials/header.php';
       </section>
     <?php endif; ?>
 
+    <div id="katalog-live">
     <nav class="kategori-rail" aria-label="Kategori">
       <a class="kategori-item <?= $kategori === '' ? 'aktif' : '' ?>"
         href="<?= e(query_url(['kategori' => '', 'hal' => ''])) ?>">
@@ -225,6 +226,52 @@ require dirname(__DIR__) . '/partials/header.php';
         <?php endif; ?>
       </nav>
     <?php endif; ?>
+    </div>
+
+    <script>
+      (function () {
+        var live = document.getElementById('katalog-live');
+        if (!live || !window.fetch || !window.DOMParser) return;
+
+        function loadKatalog(href, push) {
+          live.style.opacity = '0.6';
+          fetch(href, { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+            .then(function (html) {
+              var doc = new DOMParser().parseFromString(html, 'text/html');
+              var nextLive = doc.getElementById('katalog-live');
+              if (!nextLive) {
+                window.location.href = href;
+                return;
+              }
+              live.innerHTML = nextLive.innerHTML;
+              if (push) history.pushState({ url: href }, '', href);
+              var katHidden = document.getElementById('cari-kategori-hidden');
+              var nextKatHidden = doc.getElementById('cari-kategori-hidden');
+              if (katHidden && nextKatHidden) katHidden.value = nextKatHidden.value;
+            })
+            .catch(function () {
+              window.location.href = href;
+            })
+            .finally(function () {
+              live.style.opacity = '';
+            });
+        }
+
+        live.addEventListener('click', function (e) {
+          var link = e.target.closest('.kategori-rail .kategori-item, .paginasi a');
+          if (!link) return;
+          var href = link.getAttribute('href');
+          if (!href) return;
+          e.preventDefault();
+          loadKatalog(href, true);
+        });
+
+        window.addEventListener('popstate', function () {
+          loadKatalog(window.location.href, false);
+        });
+      })();
+    </script>
 
     <div class="strip-info">
       <div class="strip-kartu">

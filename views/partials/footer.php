@@ -88,22 +88,13 @@
     })();
 
     (function () {
-      var selects = document.querySelectorAll('select:not([data-native-select])');
-      if (!selects.length) return;
+      function initNrkSelects() {
+        var selects = document.querySelectorAll('select:not([data-native-select])');
+        if (!selects.length) return;
 
-      function closeAll(except) {
-        document.querySelectorAll('.nrk-select-wrap.open').forEach(function (w) {
-          if (w !== except) {
-            w.classList.remove('open');
-            var b = w.querySelector('.nrk-select-btn');
-            if (b) b.setAttribute('aria-expanded', 'false');
-          }
-        });
-      }
-
-      selects.forEach(function (sel) {
-        if (sel.dataset.nrkUpgraded === '1') return;
-        sel.dataset.nrkUpgraded = '1';
+        selects.forEach(function (sel) {
+          if (sel.dataset.nrkUpgraded === '1') return;
+          sel.dataset.nrkUpgraded = '1';
 
         var wrap = document.createElement('div');
         wrap.className = 'nrk-select-wrap';
@@ -147,6 +138,8 @@
             item.classList.add('aktif');
             wrap.classList.remove('open');
             btn.setAttribute('aria-expanded', 'false');
+            var parentOnSelect = wrap.closest('.panel, section');
+            if (parentOnSelect) parentOnSelect.classList.remove('nrk-panel-top');
             sel.dispatchEvent(new Event('change', { bubbles: true }));
           });
 
@@ -157,18 +150,37 @@
           e.stopPropagation();
           var wasOpen = wrap.classList.contains('open');
           closeAll(wrap);
+          var parentPanel = wrap.closest('.panel, section');
           if (wasOpen) {
             wrap.classList.remove('open');
             btn.setAttribute('aria-expanded', 'false');
+            if (parentPanel) parentPanel.classList.remove('nrk-panel-top');
           } else {
             wrap.classList.add('open');
             btn.setAttribute('aria-expanded', 'true');
+            if (parentPanel) parentPanel.classList.add('nrk-panel-top');
           }
         });
 
-        wrap.appendChild(btn);
-        wrap.appendChild(menu);
-      });
+          wrap.appendChild(btn);
+          wrap.appendChild(menu);
+        });
+      }
+
+      function closeAll(except) {
+        document.querySelectorAll('.nrk-select-wrap.open').forEach(function (w) {
+          if (w !== except) {
+            w.classList.remove('open');
+            var b = w.querySelector('.nrk-select-btn');
+            if (b) b.setAttribute('aria-expanded', 'false');
+            var p = w.closest('.panel, section');
+            if (p) p.classList.remove('nrk-panel-top');
+          }
+        });
+      }
+
+      window.initNrkSelects = initNrkSelects;
+      initNrkSelects();
 
       document.addEventListener('click', function (e) {
         if (!e.target.closest('.nrk-select-wrap')) closeAll(null);
@@ -178,7 +190,167 @@
         if (e.key === 'Escape') closeAll(null);
       });
     })();
+
+    (function () {
+      window.addEventListener('pageshow', function () {
+        document.body.classList.remove('nrk-page-leaving');
+      });
+
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var link = e.target.closest('a[href]');
+        if (!link) return;
+        if (link.hasAttribute('download') || link.hasAttribute('data-lightbox')) return;
+        if (link.target && link.target !== '_self') return;
+        var href = link.getAttribute('href') || '';
+        if (href === '' || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
+        if (link.origin && link.origin !== window.location.origin) return;
+        if (link.closest('#katalog-live') || link.closest('#toko-etalase-live')) return;
+
+        e.preventDefault();
+        document.body.classList.add('nrk-page-leaving');
+        setTimeout(function () {
+          window.location.href = link.href;
+        }, 140);
+      });
+    })();
+
+    (function () {
+      var inputs = document.querySelectorAll('input[type="file"]:not(#foto):not([data-native-file])');
+      if (!inputs.length) return;
+
+      var uploadIcon = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>';
+
+      inputs.forEach(function (inp) {
+        if (inp.dataset.nrkDrop === '1') return;
+        inp.dataset.nrkDrop = '1';
+
+        var zone = document.createElement('div');
+        zone.className = 'nrk-dropzone';
+        zone.tabIndex = 0;
+        zone.setAttribute('role', 'button');
+        zone.setAttribute('aria-label', 'Area unggah gambar: tarik file, klik pilih, atau tempel gambar');
+
+        inp.parentNode.insertBefore(zone, inp);
+        zone.appendChild(inp);
+        inp.classList.add('nrk-dropzone-native');
+
+        var emptyBox = document.createElement('div');
+        emptyBox.className = 'nrk-dropzone-empty';
+        emptyBox.innerHTML =
+          '<span class="nrk-dropzone-icon">' + uploadIcon + '</span>' +
+          '<div class="nrk-dropzone-title" style="margin-top:6px;">Tarik &amp; lepas gambar di sini</div>' +
+          '<div class="nrk-dropzone-sub">atau klik untuk pilih file / tempel gambar (Ctrl+V)</div>';
+
+        var previewBox = document.createElement('div');
+        previewBox.className = 'nrk-dropzone-preview';
+        previewBox.innerHTML =
+          '<img class="nrk-dropzone-thumb" src="" alt="Preview" />' +
+          '<div class="nrk-dropzone-meta">' +
+            '<span class="nrk-dropzone-name"></span>' +
+            '<span class="nrk-dropzone-size"></span>' +
+          '</div>' +
+          '<button type="button" class="btn btn-outline btn-sm nrk-dropzone-clear">Hapus</button>';
+
+        zone.appendChild(emptyBox);
+        zone.appendChild(previewBox);
+
+        var thumb = previewBox.querySelector('.nrk-dropzone-thumb');
+        var nameEl = previewBox.querySelector('.nrk-dropzone-name');
+        var sizeEl = previewBox.querySelector('.nrk-dropzone-size');
+        var clearBtn = previewBox.querySelector('.nrk-dropzone-clear');
+
+        function renderFile(file) {
+          if (!file) {
+            zone.classList.remove('has-file');
+            thumb.src = '';
+            nameEl.textContent = '';
+            sizeEl.textContent = '';
+            return;
+          }
+          zone.classList.add('has-file');
+          nameEl.textContent = file.name || 'gambar.png';
+          sizeEl.textContent = file.size ? Math.max(1, Math.round(file.size / 1024)) + ' KB' : '';
+          if (file.type && file.type.indexOf('image/') === 0) {
+            var reader = new FileReader();
+            reader.onload = function (ev) { thumb.src = ev.target.result; };
+            reader.readAsDataURL(file);
+          }
+        }
+
+        function assignFiles(fileList) {
+          if (!fileList || !fileList.length || typeof DataTransfer === 'undefined') return;
+          var dt = new DataTransfer();
+          if (inp.multiple) {
+            Array.prototype.forEach.call(fileList, function (f) { dt.items.add(f); });
+          } else {
+            dt.items.add(fileList[0]);
+          }
+          inp.files = dt.files;
+          renderFile(inp.files[0]);
+        }
+
+        zone.addEventListener('click', function (e) {
+          if (e.target.closest('.nrk-dropzone-clear')) return;
+          inp.click();
+        });
+
+        zone.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            inp.click();
+          }
+        });
+
+        clearBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          inp.value = '';
+          renderFile(null);
+        });
+
+        inp.addEventListener('change', function () {
+          renderFile(inp.files && inp.files[0] ? inp.files[0] : null);
+        });
+
+        ['dragenter', 'dragover'].forEach(function (evt) {
+          zone.addEventListener(evt, function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            zone.classList.add('dragover');
+          });
+        });
+
+        ['dragleave', 'drop'].forEach(function (evt) {
+          zone.addEventListener(evt, function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            zone.classList.remove('dragover');
+          });
+        });
+
+        zone.addEventListener('drop', function (e) {
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+            assignFiles(e.dataTransfer.files);
+          }
+        });
+
+        zone.addEventListener('paste', function (e) {
+          var items = e.clipboardData && e.clipboardData.items;
+          if (!items) return;
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].type && items[i].type.indexOf('image/') === 0) {
+              var blob = items[i].getAsFile();
+              if (blob) {
+                assignFiles([blob]);
+                break;
+              }
+            }
+          }
+        });
+      });
+    })();
   </script>
+  <?php require __DIR__ . '/password_toggle.php'; ?>
 </body>
 
 </html>

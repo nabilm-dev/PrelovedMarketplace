@@ -134,7 +134,7 @@ require dirname(__DIR__) . '/partials/header.php';
                 <input type="hidden" name="id" value="<?= (int) $produk['id'] ?>" />
                 <input type="hidden" name="qty" value="1" />
                 <button type="submit" class="btn-outline btn-lg btn-block" <?= $sudahDiKeranjang ? 'disabled' : '' ?>>
-                  <?= $sudahDiKeranjang ? '&#10003; Di Keranjang' : '+ Keranjang' ?>
+                  <?= $sudahDiKeranjang ? 'Di Keranjang' : '+ Keranjang' ?>
                 </button>
               </form>
 

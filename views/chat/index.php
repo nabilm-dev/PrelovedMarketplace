@@ -134,11 +134,16 @@ require dirname(__DIR__) . '/partials/header.php';
             </a>
           <?php endif; ?>
 
-          <div id="chat-messages-box" class="chat-messages" data-poll-url="<?= e(url('chat/poll?user=' . (int) $penerima['id_user'])) ?>" style="flex:1;max-height:460px;border:none;border-radius:0;">
-            <?php require __DIR__ . '/_messages.php'; ?>
+          <?php
+          ob_start();
+          require __DIR__ . '/_messages.php';
+          $initialChatHtml = (string) ob_get_clean();
+          ?>
+          <div id="chat-messages-box" class="chat-messages" data-poll-url="<?= e(url('chat/poll?user=' . (int) $penerima['id_user'])) ?>" data-initial-hash="<?= e(md5($initialChatHtml)) ?>" style="flex:1;max-height:460px;border:none;border-radius:0;">
+            <?= $initialChatHtml ?>
           </div>
 
-          <form action="<?= e(url('aksi/chat')) ?>" method="POST" style="padding:12px 14px;background:var(--surface);border-top:1px solid var(--line);">
+          <form id="form-kirim-chat" action="<?= e(url('aksi/chat')) ?>" method="POST" style="padding:12px 14px;background:var(--surface);border-top:1px solid var(--line);">
             <?= csrf_field() ?>
             <input type="hidden" name="penerima_id" value="<?= (int) $penerima['id_user'] ?>" />
             <?php if ($produkTanya !== null): ?>
@@ -352,34 +357,72 @@ require dirname(__DIR__) . '/partials/header.php';
         }
       }
 
-      // Polling chat real-time tiap 3 detik saat tab aktif
-      var pollUrl = box ? box.getAttribute('data-poll-url') : '';
-      if (box && pollUrl) {
-        var lastHash = '';
-        var polling = false;
+      // Polling chat real-time tiap 2 detik saat tab aktif + kirim pesan tanpa refresh
+      var pollUrl = msgBox ? msgBox.getAttribute('data-poll-url') : '';
+      var lastHash = msgBox ? (msgBox.getAttribute('data-initial-hash') || '') : '';
+      var polling = false;
+
+      function pollNow() {
+        if (!msgBox || !pollUrl || polling) return;
+        polling = true;
+        fetch(pollUrl, { credentials: 'same-origin' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !data.ok) return;
+            if (data.hash !== lastHash) {
+              var dekatBawah = (msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight) < 80;
+              lastHash = data.hash;
+              msgBox.innerHTML = data.html;
+              if (dekatBawah) {
+                msgBox.scrollTop = msgBox.scrollHeight;
+              }
+            }
+          })
+          .catch(function () {})
+          .finally(function () { polling = false; });
+      }
+
+      if (msgBox && pollUrl) {
         setInterval(function () {
-          if (document.hidden || polling) return;
-          polling = true;
-          fetch(pollUrl, { credentials: 'same-origin' })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (data) {
-              if (!data || !data.ok) return;
-              if (lastHash === '') {
-                lastHash = data.hash;
-                return;
-              }
-              if (data.hash !== lastHash) {
-                var dekatBawah = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
-                lastHash = data.hash;
-                box.innerHTML = data.html;
-                if (dekatBawah) {
-                  box.scrollTop = box.scrollHeight;
-                }
-              }
+          if (!document.hidden) pollNow();
+        }, 2000);
+      }
+
+      var formKirim = document.getElementById('form-kirim-chat');
+      if (formKirim && msgBox && pollUrl) {
+        formKirim.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var inputPesan = formKirim.querySelector('input[name="pesan"]');
+          var inputNego = document.getElementById('input-harga-tawaran');
+          var textVal = inputPesan ? inputPesan.value.trim() : '';
+          var negoVal = inputNego ? parseInt(inputNego.value || '0', 10) : 0;
+          if (textVal === '' && negoVal <= 0) return;
+
+          var submitBtn = formKirim.querySelector('button[type="submit"]');
+          if (submitBtn) submitBtn.disabled = true;
+
+          fetch(formKirim.action, {
+            method: 'POST',
+            body: new FormData(formKirim),
+            credentials: 'same-origin'
+          })
+            .then(function () {
+              if (inputPesan) inputPesan.value = '';
+              if (inputNego) inputNego.value = '';
+              var inputTampil = document.getElementById('input-harga-tampil');
+              if (inputTampil) inputTampil.value = '';
+              document.querySelectorAll('.nego-chip.aktif').forEach(function (c) { c.classList.remove('aktif'); });
+              polling = false;
+              pollNow();
             })
-            .catch(function () {})
-            .finally(function () { polling = false; });
-        }, 3000);
+            .catch(function () {
+              formKirim.submit();
+            })
+            .finally(function () {
+              if (submitBtn) submitBtn.disabled = false;
+              if (inputPesan) inputPesan.focus();
+            });
+        });
       }
     })();
   </script>

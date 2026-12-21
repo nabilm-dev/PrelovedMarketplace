@@ -87,7 +87,7 @@ $currentPath          = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) 
               <span id="cari-tipe-label"><?= e($labelTipeAktif) ?></span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </button>
-            <div class="cari-tipe-menu" id="cari-tipe-menu" role="listbox" style="display:none;">
+            <div class="cari-tipe-menu" id="cari-tipe-menu" role="listbox">
               <?php if ($sedangDiDetailToko): ?>
                 <button type="button" class="cari-tipe-opt <?= $tipeAktif === 'toko_ini' ? 'aktif' : '' ?>" data-value="toko_ini" data-label="Di Toko Ini">Di Toko Ini</button>
               <?php endif; ?>
@@ -122,14 +122,14 @@ $currentPath          = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) 
             if (!wrap || !btn || !menu || !label || !form || !input) return;
 
             function closeMenu() {
-              menu.style.display = 'none';
+              menu.classList.remove('open');
               btn.setAttribute('aria-expanded', 'false');
             }
 
             btn.addEventListener('click', function (e) {
               e.stopPropagation();
-              var open = menu.style.display === 'flex';
-              menu.style.display = open ? 'none' : 'flex';
+              var open = menu.classList.contains('open');
+              menu.classList.toggle('open', !open);
               btn.setAttribute('aria-expanded', open ? 'false' : 'true');
             });
 

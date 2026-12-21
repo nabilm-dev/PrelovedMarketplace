@@ -34,12 +34,26 @@ class Toko extends BaseModel
         )->fetchAll();
     }
 
+    private function deleteKtpFile(int $idToko): void
+    {
+        $stmt = $this->db->prepare('SELECT foto_ktp FROM toko WHERE id_toko = ? LIMIT 1');
+        $stmt->execute([$idToko]);
+        $path = (string) ($stmt->fetchColumn() ?: '');
+        if ($path !== '' && str_starts_with($path, 'uploads/ktp/')) {
+            $full = BASE_PATH . '/public/' . $path;
+            if (is_file($full)) {
+                @unlink($full);
+            }
+        }
+    }
+
     public function approve(int $idToko, int $userId, int $adminId): void
     {
         $this->db->beginTransaction();
         try {
+            $this->deleteKtpFile($idToko);
             $this->db->prepare(
-                "UPDATE toko SET status_verifikasi = 'terverifikasi', alasan_tolak = NULL, diverifikasi_oleh = ?, diverifikasi_at = NOW() WHERE id_toko = ?"
+                "UPDATE toko SET status_verifikasi = 'terverifikasi', foto_ktp = NULL, alasan_tolak = NULL, diverifikasi_oleh = ?, diverifikasi_at = NOW() WHERE id_toko = ?"
             )->execute([$adminId, $idToko]);
 
             $this->db->prepare("UPDATE users SET role = 'seller' WHERE id_user = ? AND role = 'buyer'")
@@ -54,8 +68,9 @@ class Toko extends BaseModel
 
     public function reject(int $idToko, string $alasan, int $adminId): void
     {
+        $this->deleteKtpFile($idToko);
         $this->db->prepare(
-            "UPDATE toko SET status_verifikasi = 'ditolak', alasan_tolak = ?, diverifikasi_oleh = ?, diverifikasi_at = NOW() WHERE id_toko = ?"
+            "UPDATE toko SET status_verifikasi = 'ditolak', foto_ktp = NULL, alasan_tolak = ?, diverifikasi_oleh = ?, diverifikasi_at = NOW() WHERE id_toko = ?"
         )->execute([$alasan, $adminId, $idToko]);
     }
 

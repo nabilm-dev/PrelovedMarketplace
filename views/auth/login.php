@@ -39,8 +39,8 @@ unset($_SESSION["flash_error"], $_SESSION["flash_success"], $_SESSION["flash_ema
 
   <main>
     <div class="kotak-auth">
-      <h2>Selamat Datang Kembali</h2>
-      <p class="auth-sub">Masuk ke akun Narahika untuk mulai belanja atau kelola tokomu.</p>
+      <h2>Masuk ke Narahika</h2>
+      <p class="auth-sub">Masuk untuk lanjut belanja barang preloved atau pantau tokomu.</p>
 
       <?php if ($error !== ""): ?>
         <p class="pesan pesan-error"><?= htmlspecialchars($error) ?></p>
@@ -76,5 +76,6 @@ unset($_SESSION["flash_error"], $_SESSION["flash_success"], $_SESSION["flash_ema
       </p>
     </div>
   </main>
+  <?php require dirname(__DIR__) . '/partials/password_toggle.php'; ?>
 </body>
 </html>

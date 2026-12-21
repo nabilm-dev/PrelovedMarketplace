@@ -155,12 +155,7 @@ $path = trim($uri, '/');
 
 if (!isset($routes[$path])) {
     http_response_code(404);
-    $homeUrl = BASE_URL !== '' ? BASE_URL . '/' : '/';
-    echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>404</title>';
-    echo '<link rel="stylesheet" href="' . BASE_URL . '/assets/css/style.css"></head><body>';
-    echo '<main class="kosong"><h3>Halaman Tidak Ditemukan</h3>';
-    echo '<p>Alamat yang kamu buka tidak ada.</p><a href="' . $homeUrl . '"><button type="button">Kembali ke Beranda</button></a>';
-    echo '</main></body></html>';
+    view('errors.404', ['title' => 'Halaman Tidak Ditemukan']);
     exit;
 }
 

@@ -78,5 +78,6 @@ unset($_SESSION["flash_error"], $_SESSION["flash_nama"], $_SESSION["flash_email"
       </p>
     </div>
   </main>
+  <?php require dirname(__DIR__) . '/partials/password_toggle.php'; ?>
 </body>
 </html>

@@ -17,7 +17,7 @@ require dirname(__DIR__) . '/partials/header.php';
         <?php if ($qToko !== ''): ?>
           <a class="btn btn-outline" href="<?= e(url('toko')) ?>">Reset Pencarian</a>
         <?php endif; ?>
-        <a class="tombol-sekunder" href="<?= e(url('/')) ?>">&larr; Kembali ke Katalog</a>
+        <a class="tombol-sekunder" href="<?= e(url('/')) ?>">Kembali ke Katalog</a>
       </div>
     </div>
 
@@ -58,7 +58,7 @@ require dirname(__DIR__) . '/partials/header.php';
 
             <div class="kartu-toko-aksi">
               <a class="tombol-utama" href="<?= e(url('toko/detail', ['id' => (int) $t['id_toko']])) ?>">
-                Kunjungi Toko &rarr;
+                Kunjungi Toko
               </a>
             </div>
           </article>

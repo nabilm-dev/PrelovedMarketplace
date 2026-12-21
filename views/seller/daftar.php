@@ -10,7 +10,10 @@ $old    = $_SESSION['flash_old'] ?? [];
 unset($_SESSION['flash_error'], $_SESSION['flash_success'], $_SESSION['flash_old']);
 
 $status     = $toko['status_verifikasi'] ?? '';
-$daftarBank = ['BCA', 'BRI', 'BNI', 'Mandiri', 'CIMB Niaga', 'Permata', 'Lainnya'];
+$daftarBank = [
+    'BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga', 'Permata', 'SeaBank', 'Bank Jago', 'Blu by BCA',
+    'DANA', 'GoPay', 'OVO', 'ShopeePay',
+];
 
 $namaToko      = e($old['nama_toko'] ?? $toko['nama_toko'] ?? '');
 $deskripsiToko = e($old['deskripsi_toko'] ?? $toko['deskripsi'] ?? '');
@@ -63,13 +66,35 @@ require dirname(__DIR__) . '/partials/header.php';
         </div>
       <?php endif; ?>
 
-      <div class="panel-soft" style="margin-bottom:20px;">
-        <ol class="mb-0" style="color:var(--text-soft);font-size:14px;">
-          <li>Akun pembeli kamu tetap dipakai &ndash; tidak perlu daftar ulang.</li>
-          <li>Lengkapi profil toko dan rekening pencairan dana.</li>
-          <li>Verifikasi identitas (opsional) menambah kepercayaan pembeli.</li>
-          <li>Setelah disetujui admin, kamu langsung bisa memposting barang.</li>
-        </ol>
+      <div class="seller-steps-grid">
+        <div class="seller-step-card">
+          <span class="seller-step-num">1</span>
+          <div>
+            <strong>Pakai Akun Pembeli</strong>
+            <small>Tidak perlu daftar akun baru.</small>
+          </div>
+        </div>
+        <div class="seller-step-card">
+          <span class="seller-step-num">2</span>
+          <div>
+            <strong>Profil &amp; Rekening</strong>
+            <small>Lengkapi data toko dan rekening pencairan.</small>
+          </div>
+        </div>
+        <div class="seller-step-card">
+          <span class="seller-step-num">3</span>
+          <div>
+            <strong>Verifikasi KTP</strong>
+            <small>Wajib unggah foto KTP demi keamanan.</small>
+          </div>
+        </div>
+        <div class="seller-step-card">
+          <span class="seller-step-num">4</span>
+          <div>
+            <strong>Mulai Jualan</strong>
+            <small>Posting barang setelah disetujui admin.</small>
+          </div>
+        </div>
       </div>
 
       <form action="<?= e(url('aksi/jadi-penjual')) ?>" method="POST" enctype="multipart/form-data" class="stack">
@@ -106,38 +131,67 @@ require dirname(__DIR__) . '/partials/header.php';
               <input type="tel" id="no_hp" name="no_hp" value="<?= $noHp ?>" pattern="[0-9+ ]{9,15}" required />
             </div>
             <div class="form-group">
-              <label for="foto_ktp">Foto KTP (opsional)</label>
-              <input type="file" id="foto_ktp" name="foto_ktp" accept="image/jpeg, image/png, image/webp" />
+              <label for="foto_ktp">Foto KTP (Wajib)</label>
+              <input type="file" id="foto_ktp" name="foto_ktp" accept="image/jpeg, image/png, image/webp" <?= empty($toko['foto_ktp']) ? 'required' : '' ?> />
+            </div>
+          </div>
+          <div class="panel-soft" style="padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <div style="font-size:12.5px;color:var(--text-soft);line-height:1.5;">
+              <strong style="color:var(--navy);display:block;margin-bottom:2px;">Jaminan Privasi &amp; Keamanan KTP</strong>
+              Foto KTP hanya digunakan satu kali oleh admin untuk verifikasi identitas penjual dan mencegah akun palsu. File KTP akan <strong>otomatis dihapus permanen dari server</strong> segera setelah proses review selesai (disetujui maupun ditolak) dan tidak dibagikan ke pihak mana pun.
             </div>
           </div>
           <label style="display:inline-flex;align-items:center;gap:8px;font-weight:500;margin:0;">
-            <input type="checkbox" id="izin_ktp" name="izin_ktp" value="1" />
-            Saya setuju data KTP disimpan hanya untuk verifikasi.
+            <input type="checkbox" id="izin_ktp" name="izin_ktp" value="1" <?= empty($toko['foto_ktp']) ? 'required' : '' ?> />
+            Saya setuju mengunggah KTP untuk verifikasi satu kali (file otomatis dihapus setelah ditinjau admin).
           </label>
         </section>
 
         <section class="panel">
-          <h3>3. Rekening Pencairan</h3>
+          <h3>3. Rekening &amp; E-Wallet Pencairan</h3>
           <div class="grid-3">
             <div class="form-group mb-0">
-              <label for="bank">Bank</label>
+              <label for="bank">Bank / E-Wallet</label>
               <select id="bank" name="bank" required>
-                <option value="">-- Pilih Bank --</option>
+                <option value="">-- Pilih Bank / E-Wallet --</option>
                 <?php foreach ($daftarBank as $bank): ?>
                   <option value="<?= e($bank) ?>" <?= $bankTerpilih === $bank ? 'selected' : '' ?>><?= e($bank) ?></option>
                 <?php endforeach; ?>
               </select>
             </div>
             <div class="form-group mb-0">
-              <label for="no_rekening">Nomor Rekening</label>
-              <input type="text" id="no_rekening" name="no_rekening" value="<?= $noRekening ?>" pattern="[0-9]{6,20}" required />
+              <label for="no_rekening" id="label-no-rekening">Nomor Rekening</label>
+              <input type="text" id="no_rekening" name="no_rekening" value="<?= $noRekening ?>" pattern="[0-9]{6,20}" placeholder="Contoh: 1234567890" required />
             </div>
             <div class="form-group mb-0">
-              <label for="nama_rekening">Nama Pemilik Rekening</label>
-              <input type="text" id="nama_rekening" name="nama_rekening" value="<?= $namaRekening ?>" maxlength="100" required />
+              <label for="nama_rekening" id="label-nama-rekening">Nama Pemilik Rekening</label>
+              <input type="text" id="nama_rekening" name="nama_rekening" value="<?= $namaRekening ?>" maxlength="100" placeholder="Sesuai buku tabungan / akun" required />
             </div>
           </div>
         </section>
+
+        <script>
+          (function () {
+            var bankSel = document.getElementById('bank');
+            var lblNo = document.getElementById('label-no-rekening');
+            var inpNo = document.getElementById('no_rekening');
+            var lblNama = document.getElementById('label-nama-rekening');
+            if (!bankSel || !lblNo || !inpNo || !lblNama) return;
+
+            var ewallets = ['DANA', 'GoPay', 'OVO', 'ShopeePay'];
+            function syncPayoutLabels() {
+              var isEwallet = ewallets.indexOf(bankSel.value) !== -1;
+              lblNo.textContent = isEwallet ? 'Nomor HP / Akun E-Wallet' : 'Nomor Rekening';
+              inpNo.placeholder = isEwallet ? 'Contoh: 081234567890' : 'Contoh: 1234567890';
+              lblNama.textContent = isEwallet ? 'Nama Pemilik Akun' : 'Nama Pemilik Rekening';
+            }
+            bankSel.addEventListener('change', syncPayoutLabels);
+            syncPayoutLabels();
+          })();
+        </script>
 
         <div class="panel">
           <label style="display:inline-flex;align-items:center;gap:8px;font-weight:500;margin-bottom:14px;">

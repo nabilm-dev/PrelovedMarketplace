@@ -103,7 +103,7 @@ require dirname(__DIR__) . '/partials/header.php';
               <h3 style="margin-bottom:2px;">Yang Perlu Dilakukan</h3>
               <small>Pantau pesanan yang membutuhkan tindakanmu segera.</small>
             </div>
-            <a class="btn btn-outline btn-sm" href="<?= e(url('profil/riwayat', ['peran' => 'penjual'])) ?>">Semua Pesanan &rarr;</a>
+            <a class="btn btn-outline btn-sm" href="<?= e(url('profil/riwayat', ['peran' => 'penjual'])) ?>">Semua Pesanan</a>
           </div>
           <div class="seller-todo-grid">
             <a class="seller-todo-card <?= $hitungPesanan['dibayar'] > 0 ? 'highlight' : '' ?>" href="<?= e(url('profil/riwayat', ['peran' => 'penjual', 'status' => 'dibayar'])) ?>">
@@ -130,7 +130,7 @@ require dirname(__DIR__) . '/partials/header.php';
           <div class="seller-kpi-card">
             <span class="seller-kpi-label">Saldo Toko Tersedia</span>
             <strong class="seller-kpi-val" style="color:var(--brand);"><?= rupiah((int) ($toko['saldo'] ?? 0)) ?></strong>
-            <a class="seller-kpi-link" href="<?= e(url('seller/saldo')) ?>">Tarik Saldo &rarr;</a>
+            <a class="seller-kpi-link" href="<?= e(url('seller/saldo')) ?>">Tarik Saldo</a>
           </div>
           <div class="seller-kpi-card">
             <span class="seller-kpi-label">Produk Aktif</span>
@@ -214,7 +214,7 @@ require dirname(__DIR__) . '/partials/header.php';
 
             <div class="row-actions">
               <?php if ($toko['status_verifikasi'] === 'terverifikasi'): ?>
-                <a class="btn btn-primary btn-sm" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Kunjungi Etalase Toko &rarr;</a>
+                <a class="btn btn-primary btn-sm" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Kunjungi Etalase Toko</a>
               <?php endif; ?>
               <a class="btn btn-outline btn-sm" href="<?= e(url('chat', ['kepada' => (int) $toko['user_id']])) ?>">Chat Penjual</a>
             </div>

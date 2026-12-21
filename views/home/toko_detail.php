@@ -68,6 +68,7 @@ require dirname(__DIR__) . '/partials/header.php';
       </div>
     </section>
 
+    <div id="toko-etalase-live">
     <section class="toko-toolbar">
       <div class="toko-tabs" role="tablist" aria-label="Kategori toko">
         <a class="toko-tab <?= $kategori === '' ? 'aktif' : '' ?>"
@@ -129,7 +130,7 @@ require dirname(__DIR__) . '/partials/header.php';
         <?php if ($q !== '' || $kategori !== ''): ?>
           <a class="btn btn-primary" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Lihat Semua Produk Toko</a>
         <?php else: ?>
-          <a class="btn btn-outline" href="<?= e(url('toko')) ?>">&larr; Cari Toko Lain</a>
+          <a class="btn btn-outline" href="<?= e(url('toko')) ?>">Cari Toko Lain</a>
         <?php endif; ?>
       </section>
     <?php else: ?>
@@ -198,6 +199,50 @@ require dirname(__DIR__) . '/partials/header.php';
         <?php endforeach; ?>
       </div>
     <?php endif; ?>
+    </div>
+
+    <script>
+      (function () {
+        var live = document.getElementById('toko-etalase-live');
+        if (!live || !window.fetch || !window.DOMParser) return;
+
+        function loadEtalase(href, push) {
+          live.style.opacity = '0.6';
+          fetch(href, { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+            .then(function (html) {
+              var doc = new DOMParser().parseFromString(html, 'text/html');
+              var nextLive = doc.getElementById('toko-etalase-live');
+              if (!nextLive) {
+                window.location.href = href;
+                return;
+              }
+              live.innerHTML = nextLive.innerHTML;
+              if (push) history.pushState({ url: href }, '', href);
+              if (window.initNrkSelects) window.initNrkSelects();
+            })
+            .catch(function () {
+              window.location.href = href;
+            })
+            .finally(function () {
+              live.style.opacity = '';
+            });
+        }
+
+        live.addEventListener('click', function (e) {
+          var link = e.target.closest('.toko-tabs .toko-tab, .toko-filter-form a');
+          if (!link) return;
+          var href = link.getAttribute('href');
+          if (!href) return;
+          e.preventDefault();
+          loadEtalase(href, true);
+        });
+
+        window.addEventListener('popstate', function () {
+          loadEtalase(window.location.href, false);
+        });
+      })();
+    </script>
   </main>
 
 <?php require dirname(__DIR__) . '/partials/footer.php'; ?>

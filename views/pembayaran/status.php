@@ -54,7 +54,7 @@ require dirname(__DIR__) . '/partials/header.php';
             <?php foreach ($langkah as $i => $tahap): ?>
               <?php if ($i > 0): ?><span class="text-muted">&rarr;</span><?php endif; ?>
               <span class="badge <?= $i <= $posisiLangkah ? 'badge-ok' : '' ?>">
-                <?= $i <= $posisiLangkah ? '&#10003; ' : '' ?><?= e(statusPesananLabel($tahap)) ?>
+                <?= e(statusPesananLabel($tahap)) ?>
               </span>
             <?php endforeach; ?>
           </div>

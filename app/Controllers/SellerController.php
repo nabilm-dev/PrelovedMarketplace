@@ -72,7 +72,10 @@ class SellerController
             'nama_rekening'  => $namaRekening,
         ];
 
-        $daftarBank = ['BCA', 'BRI', 'BNI', 'Mandiri', 'CIMB Niaga', 'Permata', 'Lainnya'];
+        $daftarBank = [
+            'BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga', 'Permata', 'SeaBank', 'Bank Jago', 'Blu by BCA',
+            'DANA', 'GoPay', 'OVO', 'ShopeePay',
+        ];
 
         if (strlen($namaToko) < 2 || strlen($namaToko) > 100) {
             $this->kembali('Nama toko harus 2-100 karakter.', $old);
@@ -84,10 +87,10 @@ class SellerController
             $this->kembali('Nomor HP tidak valid (9-15 digit).', $old);
         }
         if (!in_array($bank, $daftarBank, true)) {
-            $this->kembali('Pilih bank pencairan yang benar.', $old);
+            $this->kembali('Pilih bank atau e-wallet pencairan yang benar.', $old);
         }
         if (!preg_match('/^[0-9]{6,20}$/', $noRekening)) {
-            $this->kembali('Nomor rekening harus 6-20 angka.', $old);
+            $this->kembali('Nomor rekening atau nomor HP e-wallet harus 6-20 angka.', $old);
         }
         if (strlen($namaRekening) < 2 || strlen($namaRekening) > 100) {
             $this->kembali('Nama pemilik rekening wajib diisi.', $old);
@@ -96,9 +99,13 @@ class SellerController
             $this->kembali('Kamu harus menyetujui syarat penjual.', $old);
         }
 
-        $adaKtp = ($_FILES['foto_ktp']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
-        if ($adaKtp && !isset($_POST['izin_ktp'])) {
-            $this->kembali('Centang izin penggunaan data KTP.', $old);
+        $adaKtp        = ($_FILES['foto_ktp']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+        $sudahPunyaKtp = !empty($toko['foto_ktp']);
+        if (!$adaKtp && !$sudahPunyaKtp) {
+            $this->kembali('Foto KTP wajib diunggah untuk verifikasi penjual.', $old);
+        }
+        if (($adaKtp || !$sudahPunyaKtp) && !isset($_POST['izin_ktp'])) {
+            $this->kembali('Centang persetujuan penggunaan data KTP untuk verifikasi.', $old);
         }
 
         $logo = null;
