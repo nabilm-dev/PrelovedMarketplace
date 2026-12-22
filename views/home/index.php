@@ -8,16 +8,15 @@ require dirname(__DIR__) . '/partials/header.php';
     <?php if (!$adaFilter): ?>
     <section class="hero">
       <div class="hero-isi">
-        <span class="hero-eyebrow">KURASI BARANG PRELOVED TERVERIFIKASI</span>
-        <h1>Beli Barang Seken Rasa Baru — 100% Aman Pakai Rekber Narahika</h1>
+        <span class="hero-eyebrow">NARAHIKA REKBER</span>
+        <h1>Tempat Jual Beli Preloved Terpercaya</h1>
         <p>
-          Temukan gadget, sneakers, pakaian, hingga perlengkapan hobi bekas berkualitas dengan foto asli,
-          grade kondisi transparan, dan garansi retur jika tidak sesuai.
+          Cek foto asli, nego harga langsung di chat, dan bayar aman pakai rekening bersama.
         </p>
         <div class="hero-actions">
-          <a class="tombol-utama" href="#katalog">Jelajahi Katalog Sekarang</a>
+          <a class="tombol-utama" href="#katalog">Jelajahi Katalog</a>
           <?php if ($adalahPenjual): ?>
-            <a class="tombol-sekunder" href="<?= e(url('produk/posting')) ?>">Jual Barang Bekasmu</a>
+            <a class="tombol-sekunder" href="<?= e(url('produk/posting')) ?>">Mulai Jualan</a>
           <?php endif; ?>
         </div>
       </div>
@@ -25,19 +24,19 @@ require dirname(__DIR__) . '/partials/header.php';
       <div class="hero-highlights">
         <div class="hero-card">
           <div class="hero-card-top">
-            <span>PROTEKSI BUYER</span>
-            <span>AKTIF</span>
+            <span>REKBER</span>
+            <span>AMAN</span>
           </div>
-          <strong>Cek Fisik 2x24 Jam</strong>
-          <span>Ajukan retur otomatis jika barang cacat tersembunyi atau tidak sesuai deskripsi.</span>
+          <strong>Bisa Retur 2x24 Jam</strong>
+          <span>Kalau barang tidak sesuai foto atau rusak, dana bisa dikembalikan.</span>
         </div>
         <div class="hero-card">
           <div class="hero-card-top">
-            <span>VALIDASI ADMIN</span>
-            <span>TERKURASI</span>
+            <span>CEK ADMIN</span>
+            <span>WAJIB</span>
           </div>
-          <strong>Penjual Terverifikasi</strong>
-          <span>Setiap toko dan produk dicek admin sebelum tampil di katalog utama.</span>
+          <strong>Penjual &amp; Barang Dicek</strong>
+          <span>Toko dan barang baru harus disetujui admin dulu sebelum tayang.</span>
         </div>
       </div>
     </section>
