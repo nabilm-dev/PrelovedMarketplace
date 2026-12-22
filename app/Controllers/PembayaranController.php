@@ -298,7 +298,7 @@ class PembayaranController
 
         $buktiPath = null;
         try {
-            $buktiPath = upload_gambar($_FILES['bukti_retur'] ?? [], 'retur', 5 * 1024 * 1024);
+            $buktiPath = upload_media_retur($_FILES['bukti_retur'] ?? [], 'retur');
         } catch (\RuntimeException $e) {
             $_SESSION['flash_error'] = $e->getMessage();
             redirect('/pembayaran/status?nomor=' . urlencode($nomor));
@@ -332,6 +332,111 @@ class PembayaranController
         );
 
         $_SESSION['flash_success'] = 'Pengajuan retur berhasil dikirim dan menunggu validasi admin.';
+        redirect('/pembayaran/status?nomor=' . urlencode($nomor));
+    }
+
+    /**
+     * Pembeli menginput kurir dan nomor resi pengiriman balik barang retur.
+     */
+    public function returKirimAction(): void
+    {
+        require_login();
+        require_post_csrf('/profil/riwayat');
+
+        $nomor   = trim((string) ($_POST['nomor'] ?? ''));
+        $kurir   = trim((string) ($_POST['kurir_retur'] ?? ''));
+        $resi    = trim((string) ($_POST['resi_retur'] ?? ''));
+        $userId  = (int) $_SESSION['user_id'];
+        $pesanan = $nomor !== '' ? (new Pesanan())->findByNomor($nomor) : null;
+
+        if ($pesanan === null || (int) $pesanan['pembeli_id'] !== $userId) {
+            $_SESSION['flash_error'] = 'Pesanan tidak ditemukan.';
+            redirect('/profil/riwayat');
+        }
+
+        if (($pesanan['retur_status'] ?? '') !== 'diproses') {
+            $_SESSION['flash_error'] = 'Status retur belum disetujui untuk pengiriman balik.';
+            redirect('/pembayaran/status?nomor=' . urlencode($nomor));
+        }
+
+        if ($kurir === '' || mb_strlen($resi) < 4) {
+            $_SESSION['flash_error'] = 'Nama kurir dan nomor resi retur wajib diisi (minimal 4 karakter).';
+            redirect('/pembayaran/status?nomor=' . urlencode($nomor));
+        }
+
+        (new Retur())->submitReturnShipping(
+            (int) $pesanan['retur_id'],
+            (int) $pesanan['id_pesanan'],
+            mb_substr($kurir, 0, 50),
+            mb_substr($resi, 0, 100)
+        );
+
+        simpan_notifikasi(
+            (int) $pesanan['penjual_id'],
+            'Barang Retur Dikirim Pembeli',
+            "Pembeli mengirim balik barang retur pesanan {$nomor} via {$kurir} (Resi: {$resi}). Konfirmasi setelah barang sampai.",
+            '/pembayaran/status?nomor=' . urlencode($nomor)
+        );
+        foreach ((new User())->getActiveAdminIds() as $adminId) {
+            simpan_notifikasi(
+                $adminId,
+                'Resi Retur Diinput Pembeli',
+                "Pembeli menginput resi retur {$resi} ({$kurir}) untuk pesanan {$nomor}.",
+                '/admin'
+            );
+        }
+
+        $_SESSION['flash_success'] = 'Resi pengiriman balik berhasil disimpan. Menunggu konfirmasi penerimaan oleh penjual.';
+        redirect('/pembayaran/status?nomor=' . urlencode($nomor));
+    }
+
+    /**
+     * Penjual (atau admin) mengonfirmasi barang retur sudah diterima kembali untuk mencairkan refund ke pembeli.
+     */
+    public function returTerimaAction(): void
+    {
+        require_login();
+        require_post_csrf('/profil/riwayat');
+
+        $nomor   = trim((string) ($_POST['nomor'] ?? ''));
+        $userId  = (int) $_SESSION['user_id'];
+        $pesanan = $nomor !== '' ? (new Pesanan())->findByNomor($nomor) : null;
+
+        if ($pesanan === null || ((int) $pesanan['penjual_id'] !== $userId && !is_role('admin'))) {
+            $_SESSION['flash_error'] = 'Akses ditolak.';
+            redirect('/profil/riwayat');
+        }
+
+        if (($pesanan['retur_status'] ?? '') !== 'diproses' || empty($pesanan['retur_resi'])) {
+            $_SESSION['flash_error'] = 'Barang retur belum berstatus dikirim balik oleh pembeli.';
+            redirect('/pembayaran/status?nomor=' . urlencode($nomor));
+        }
+
+        $returModel = new Retur();
+        $retur      = $returModel->findDetailById((int) $pesanan['retur_id']);
+        if ($retur === null) {
+            $_SESSION['flash_error'] = 'Data retur tidak ditemukan.';
+            redirect('/pembayaran/status?nomor=' . urlencode($nomor));
+        }
+
+        $returModel->approveAndRefund(
+            $retur,
+            (string) ($retur['catatan_admin'] ?: 'Barang retur telah diterima kembali.'),
+            (int) ($retur['diproses_oleh'] ?: $userId)
+        );
+
+        $pesanBuyer = $retur['metode_bayar'] !== 'cod'
+            ? "Barang retur pesanan {$nomor} sudah diterima penjual. Dana " . rupiah((int) $retur['total']) . ' dikembalikan ke Saldo Narahika kamu.'
+            : "Barang retur pesanan COD {$nomor} sudah diterima penjual. Silakan selesaikan pengembalian dana dengan penjual.";
+
+        simpan_notifikasi(
+            (int) $retur['pembeli_id'],
+            'Retur Selesai & Dana Dikembalikan',
+            $pesanBuyer,
+            '/pembayaran/status?nomor=' . urlencode($nomor)
+        );
+
+        $_SESSION['flash_success'] = 'Barang retur dikonfirmasi diterima. Dana escrow dikembalikan ke pembeli.';
         redirect('/pembayaran/status?nomor=' . urlencode($nomor));
     }
 }

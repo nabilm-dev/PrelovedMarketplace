@@ -186,6 +186,66 @@ function upload_gambar(array $file, string $folder, int $maxBytes = 2097152): ?s
 }
 
 /**
+ * Unggah bukti media retur berupa gambar (JPG/PNG/WEBP, maks 5 MB) atau video (MP4/WEBM/MOV, maks 25 MB).
+ */
+function upload_media_retur(array $file, string $folder = 'retur', int $maxImageBytes = 5242880, int $maxVideoBytes = 26214400): ?string
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        throw new \RuntimeException('Upload bukti gagal (pastikan ukuran file tidak melebihi batas server).');
+    }
+    if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+        throw new \RuntimeException('Sumber file upload tidak valid.');
+    }
+
+    $mime     = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    $imgMap   = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    $videoMap = ['video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov'];
+
+    if (isset($imgMap[$mime])) {
+        if (($file['size'] ?? 0) > $maxImageBytes) {
+            throw new \RuntimeException('Ukuran foto bukti maksimal 5 MB.');
+        }
+        if (@getimagesize($file['tmp_name']) === false) {
+            throw new \RuntimeException('File gambar tidak valid.');
+        }
+        $ext = $imgMap[$mime];
+    } elseif (isset($videoMap[$mime])) {
+        if (($file['size'] ?? 0) > $maxVideoBytes) {
+            throw new \RuntimeException('Ukuran video bukti maksimal 25 MB.');
+        }
+        $ext = $videoMap[$mime];
+    } else {
+        throw new \RuntimeException('Format bukti harus gambar (JPG, PNG, WEBP) atau video (MP4, WEBM, MOV).');
+    }
+
+    $dir = BASE_PATH . '/public/uploads/' . $folder;
+    if (!is_dir($dir)) {
+        mkdir($dir, 0775, true);
+    }
+
+    $nama = bin2hex(random_bytes(16)) . '.' . $ext;
+    if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $nama)) {
+        throw new \RuntimeException('Gagal menyimpan file bukti retur.');
+    }
+
+    return 'uploads/' . $folder . '/' . $nama;
+}
+
+/**
+ * Periksa apakah path media adalah file video.
+ */
+function is_video_path(?string $path): bool
+{
+    if (!$path) {
+        return false;
+    }
+    return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['mp4', 'webm', 'mov'], true);
+}
+
+/**
  * Render view beserta data layout bersama (jumlah wishlist/keranjang & kategori).
  */
 function view(string $viewPath, array $data = []): void

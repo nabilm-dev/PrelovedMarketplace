@@ -16,8 +16,8 @@ class Retur extends BaseModel
              FROM retur r
              INNER JOIN pesanan p ON p.id_pesanan = r.pesanan_id
              INNER JOIN users u   ON u.id_user = r.pembeli_id
-             WHERE r.status = 'diajukan'
-             ORDER BY r.created_at ASC"
+             WHERE r.status IN ('diajukan', 'diproses')
+             ORDER BY FIELD(r.status, 'diajukan', 'diproses'), r.created_at ASC"
         )->fetchAll();
     }
 
@@ -43,6 +43,53 @@ class Retur extends BaseModel
         )->execute([$pesananId, $pembeliId, $alasan, $deskripsi, $buktiPath]);
     }
 
+    /**
+     * Admin menyetujui pengajuan retur agar pembeli mengirim barang kembali ke penjual.
+     */
+    public function approveReturn(int $idRetur, int $pesananId, string $catatan, int $adminId): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->db->prepare(
+                "UPDATE retur SET status = 'diproses', catatan_admin = ?, diproses_oleh = ?, diproses_at = NOW()
+                 WHERE id_retur = ? AND status = 'diajukan'"
+            )->execute([$catatan, $adminId, $idRetur]);
+
+            $this->db->prepare("UPDATE pesanan SET status = 'retur' WHERE id_pesanan = ?")
+                ->execute([$pesananId]);
+
+            $this->db->prepare("INSERT INTO pesanan_timeline (pesanan_id, status, catatan) VALUES (?, 'retur', ?)")
+                ->execute([$pesananId, 'Retur disetujui admin. Menunggu pembeli mengirim barang kembali ke penjual.']);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * Pembeli menginput kurir dan nomor resi pengiriman balik barang retur.
+     */
+    public function submitReturnShipping(int $idRetur, int $pesananId, string $kurir, string $resi): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->db->prepare(
+                "UPDATE retur SET kurir_retur = ?, resi_retur = ?, dikirim_retur_at = NOW()
+                 WHERE id_retur = ? AND status = 'diproses'"
+            )->execute([$kurir, $resi, $idRetur]);
+
+            $this->db->prepare("INSERT INTO pesanan_timeline (pesanan_id, status, catatan) VALUES (?, 'retur', ?)")
+                ->execute([$pesananId, "Pembeli mengirim barang retur melalui {$kurir} (Resi: {$resi})."]);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
     public function approveAndRefund(array $retur, string $catatan, int $adminId): void
     {
         $this->db->beginTransaction();
@@ -55,7 +102,7 @@ class Retur extends BaseModel
                 ->execute([(int) $retur['pesanan_id']]);
 
             $this->db->prepare("INSERT INTO pesanan_timeline (pesanan_id, status, catatan) VALUES (?, 'retur', ?)")
-                ->execute([(int) $retur['pesanan_id'], 'Retur disetujui admin. Dana dikembalikan ke pembeli.']);
+                ->execute([(int) $retur['pesanan_id'], 'Barang retur diterima kembali. Dana dikembalikan ke pembeli.']);
 
             if ($retur['metode_bayar'] !== 'cod') {
                 if ($retur['status_pesanan'] === 'selesai' && !empty($retur['toko_id'])) {

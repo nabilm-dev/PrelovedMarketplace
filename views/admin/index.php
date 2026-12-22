@@ -174,9 +174,13 @@ require dirname(__DIR__) . '/partials/header.php';
                           </a>
                         <?php endif; ?>
                         <?php if (!empty($r['bukti_path'])): ?>
-                          <a href="<?= e(url($r['bukti_path'])) ?>" data-lightbox title="Foto Bukti Retur Pembeli">
-                            <img src="<?= e(url($r['bukti_path'])) ?>" alt="Bukti Retur" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:2px solid var(--danger);" />
-                          </a>
+                          <?php if (is_video_path($r['bukti_path'])): ?>
+                            <a href="<?= e(url($r['bukti_path'])) ?>" target="_blank" rel="noopener" class="badge badge-warn" style="align-self:center;">Video Bukti &#9654;</a>
+                          <?php else: ?>
+                            <a href="<?= e(url($r['bukti_path'])) ?>" data-lightbox title="Foto Bukti Retur Pembeli">
+                              <img src="<?= e(url($r['bukti_path'])) ?>" alt="Bukti Retur" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:2px solid var(--danger);" />
+                            </a>
+                          <?php endif; ?>
                         <?php endif; ?>
                         <?php if (empty($r['foto_barang']) && empty($r['bukti_path'])): ?>
                           <small class="text-muted">Tidak ada foto</small>
@@ -201,19 +205,33 @@ require dirname(__DIR__) . '/partials/header.php';
                     <td>
                       <div class="stack" style="gap:6px;">
                         <a class="btn btn-outline btn-sm" href="<?= e(url('pembayaran/status', ['nomor' => $r['nomor']])) ?>">Review Barang</a>
-                        <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST">
-                          <?= csrf_field() ?>
-                          <input type="hidden" name="retur_id" value="<?= (int) $r['id_retur'] ?>" />
-                          <input type="hidden" name="aksi" value="setujui" />
-                          <button type="submit" class="btn-sm">Setujui &amp; Refund</button>
-                        </form>
-                        <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST" class="row-actions" style="gap:6px;">
-                          <?= csrf_field() ?>
-                          <input type="hidden" name="retur_id" value="<?= (int) $r['id_retur'] ?>" />
-                          <input type="hidden" name="aksi" value="tolak" />
-                          <input type="text" name="catatan_admin" placeholder="Catatan penolakan" maxlength="200" style="width:140px;padding:5px 8px;font-size:12.5px;" />
-                          <button type="submit" class="btn-danger btn-sm">Tolak</button>
-                        </form>
+                        <?php if (($r['status'] ?? '') === 'diajukan'): ?>
+                          <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="retur_id" value="<?= (int) $r['id_retur'] ?>" />
+                            <input type="hidden" name="aksi" value="setujui" />
+                            <button type="submit" class="btn-sm">Setujui Pengembalian</button>
+                          </form>
+                          <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST" class="row-actions" style="gap:6px;">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="retur_id" value="<?= (int) $r['id_retur'] ?>" />
+                            <input type="hidden" name="aksi" value="tolak" />
+                            <input type="text" name="catatan_admin" placeholder="Catatan penolakan" maxlength="200" style="width:140px;padding:5px 8px;font-size:12.5px;" />
+                            <button type="submit" class="btn-danger btn-sm">Tolak</button>
+                          </form>
+                        <?php else: ?>
+                          <small class="text-muted">
+                            <?= !empty($r['resi_retur'])
+                                ? 'Resi balik: ' . e($r['kurir_retur'] ?? '-') . ' (' . e($r['resi_retur']) . ')'
+                                : 'Menunggu pembeli kirim balik' ?>
+                          </small>
+                          <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="retur_id" value="<?= (int) $r['id_retur'] ?>" />
+                            <input type="hidden" name="aksi" value="selesai_retur" />
+                            <button type="submit" class="btn-sm">Barang Diterima &amp; Refund</button>
+                          </form>
+                        <?php endif; ?>
                       </div>
                     </td>
                   </tr>

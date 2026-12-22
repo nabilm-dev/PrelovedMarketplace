@@ -232,11 +232,15 @@ class Pesanan
     {
         $row = $this->db()->fetch(
             "SELECT p.*,
+                    t.nama_toko, t.kota AS asal_kota, t.provinsi AS toko_provinsi,
+                    t.alamat_pickup AS toko_alamat, t.no_hp AS toko_hp,
                     pg.kurir, pg.no_resi, pg.status AS status_kirim, pg.tanggal_kirim, pg.tanggal_terima,
                     pb.status AS status_bayar, pb.status_escrow,
                     r.id_retur AS retur_id, r.status AS retur_status, r.alasan AS retur_alasan,
-                    r.deskripsi AS retur_deskripsi, r.bukti_path AS retur_bukti_path, r.catatan_admin AS retur_catatan_admin
+                    r.deskripsi AS retur_deskripsi, r.bukti_path AS retur_bukti_path, r.catatan_admin AS retur_catatan_admin,
+                    r.kurir_retur AS retur_kurir, r.resi_retur AS retur_resi, r.dikirim_retur_at AS retur_dikirim_at
              FROM pesanan p
+             LEFT JOIN toko t        ON t.id_toko = p.toko_id
              LEFT JOIN pengiriman pg ON pg.pesanan_id = p.id_pesanan
              LEFT JOIN pembayaran pb ON pb.pesanan_id = p.id_pesanan
              LEFT JOIN retur r       ON r.pesanan_id = p.id_pesanan
