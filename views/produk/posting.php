@@ -40,7 +40,7 @@ require dirname(__DIR__) . '/partials/header.php';
         <a class="btn btn-primary" href="<?= e(url('seller/daftar')) ?>">Buka Toko (Jadi Penjual)</a>
       </section>
     <?php else: ?>
-      <form action="<?= e(url('produk/posting')) ?>" method="POST" enctype="multipart/form-data" class="stack">
+      <form id="form-posting-produk" action="<?= e(url('produk/posting')) ?>" method="POST" enctype="multipart/form-data" class="stack">
         <?= csrf_field() ?>
 
         <section class="panel">
@@ -177,7 +177,7 @@ require dirname(__DIR__) . '/partials/header.php';
         </section>
 
         <div class="row-actions">
-          <button type="submit" name="aksi" value="posting" class="btn-lg">Posting Barang</button>
+          <button type="submit" id="btn-submit-posting" name="aksi" value="posting" class="btn-lg">Posting Barang</button>
           <a class="btn btn-outline btn-lg" href="<?= e(url('/')) ?>">Batal</a>
         </div>
       </form>
@@ -186,6 +186,16 @@ require dirname(__DIR__) . '/partials/header.php';
 
   <script>
     (function () {
+      var formPosting = document.getElementById('form-posting-produk');
+      var btnSubmitPosting = document.getElementById('btn-submit-posting');
+      if (formPosting && btnSubmitPosting) {
+        formPosting.addEventListener('submit', function () {
+          if (btnSubmitPosting.disabled) return false;
+          btnSubmitPosting.disabled = true;
+          btnSubmitPosting.textContent = 'Mengunggah...';
+        });
+      }
+
       var inputBerat = document.getElementById('berat');
       var selectKat = document.getElementById('kategori');
       var tombols = document.querySelectorAll('.preset-berat');

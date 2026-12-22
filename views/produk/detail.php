@@ -57,27 +57,35 @@ require dirname(__DIR__) . '/partials/header.php';
 
       <div class="detail-grid">
         <div class="stack" style="gap:12px;">
-          <div class="galeri-utama">
+          <div class="galeri-utama galeri-slider-wrap" id="galeri-slider-wrap">
             <?php if ($jumlahFoto > 0): ?>
-              <img src="<?= e(url($fotoList[$fotoAktif - 1])) ?>" alt="<?= e($produk['judul']) ?>" data-lightbox style="cursor:zoom-in;" title="Klik untuk perbesar" />
+              <div class="galeri-slider" id="galeri-slider">
+                <?php foreach ($fotoList as $idx => $fotoPath): ?>
+                  <div class="galeri-slide">
+                    <div class="galeri-slide-bg" style="background-image: url('<?= e(url($fotoPath)) ?>');" aria-hidden="true"></div>
+                    <img src="<?= e(url($fotoPath)) ?>" alt="<?= e($produk['judul']) ?> - Foto <?= $idx + 1 ?>" data-lightbox style="cursor:zoom-in;" title="Geser atau klik untuk perbesar" draggable="false" />
+                  </div>
+                <?php endforeach; ?>
+              </div>
+
+              <?php if ($jumlahFoto > 1): ?>
+                <button type="button" class="galeri-nav-btn galeri-prev" id="galeri-prev" aria-label="Foto sebelumnya">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="galeri-nav-btn galeri-next" id="galeri-next" aria-label="Foto berikutnya">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <div class="galeri-dots" id="galeri-dots">
+                  <?php for ($i = 0; $i < $jumlahFoto; $i++): ?>
+                    <button type="button" class="galeri-dot <?= $i === ($fotoAktif - 1) ? 'aktif' : '' ?>" data-slide-idx="<?= $i ?>" aria-label="Ke foto <?= $i + 1 ?>"></button>
+                  <?php endfor; ?>
+                </div>
+                <span class="galeri-counter" id="galeri-counter"><?= $fotoAktif ?> / <?= $jumlahFoto ?></span>
+              <?php endif; ?>
             <?php else: ?>
               <span class="text-muted">Belum ada foto produk</span>
             <?php endif; ?>
           </div>
-
-          <?php if ($jumlahFoto > 1): ?>
-            <div class="galeri-thumbs" style="margin-top:0;">
-              <?php for ($i = 1; $i <= $jumlahFoto; $i++): ?>
-                <?php if ($i === $fotoAktif): ?>
-                  <button type="button" class="btn btn-primary btn-sm" disabled>Foto <?= $i ?></button>
-                <?php else: ?>
-                  <a class="btn btn-outline btn-sm" href="<?= e(url('produk/detail', ['id' => (int) $produk['id'], 'foto' => $i])) ?>">
-                    Foto <?= $i ?>
-                  </a>
-                <?php endif; ?>
-              <?php endfor; ?>
-            </div>
-          <?php endif; ?>
         </div>
 
         <div class="stack">
@@ -186,5 +194,109 @@ require dirname(__DIR__) . '/partials/header.php';
       <?php endif; ?>
     <?php endif; ?>
   </main>
+
+  <?php if ($jumlahFoto > 1): ?>
+    <script>
+      (function () {
+        var slider = document.getElementById('galeri-slider');
+        var prevBtn = document.getElementById('galeri-prev');
+        var nextBtn = document.getElementById('galeri-next');
+        var dots = document.querySelectorAll('#galeri-dots .galeri-dot');
+        var counter = document.getElementById('galeri-counter');
+        if (!slider) return;
+
+        var total = <?= (int) $jumlahFoto ?>;
+        var current = <?= (int) ($fotoAktif - 1) ?>;
+
+        function goTo(idx, smooth) {
+          current = Math.max(0, Math.min(total - 1, idx));
+          if (smooth === false) {
+            slider.classList.add('is-dragging');
+          } else {
+            slider.classList.remove('is-dragging');
+          }
+          slider.style.transform = 'translateX(' + (-current * 100) + '%)';
+          if (smooth === false) {
+            void slider.offsetWidth;
+            slider.classList.remove('is-dragging');
+          }
+          syncUI();
+        }
+
+        function syncUI() {
+          dots.forEach(function (d, i) { d.classList.toggle('aktif', i === current); });
+          if (counter) counter.textContent = (current + 1) + ' / ' + total;
+          if (prevBtn) prevBtn.disabled = current === 0;
+          if (nextBtn) nextBtn.disabled = current === total - 1;
+        }
+
+        goTo(current, false);
+
+        if (prevBtn) prevBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          goTo(current - 1);
+        });
+        if (nextBtn) nextBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          goTo(current + 1);
+        });
+        dots.forEach(function (d) {
+          d.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            goTo(parseInt(d.getAttribute('data-slide-idx') || '0', 10));
+          });
+        });
+
+        var isDown = false, startX = 0, deltaX = 0, moved = false;
+        function startDrag(clientX) {
+          isDown = true;
+          moved = false;
+          startX = clientX;
+          deltaX = 0;
+          slider.classList.add('is-dragging');
+        }
+        function moveDrag(clientX) {
+          if (!isDown) return;
+          deltaX = clientX - startX;
+          if (Math.abs(deltaX) > 6) moved = true;
+          var pct = (deltaX / Math.max(1, slider.clientWidth)) * 100;
+          slider.style.transform = 'translateX(' + (-current * 100 + pct) + '%)';
+        }
+        function endDrag() {
+          if (!isDown) return;
+          isDown = false;
+          slider.classList.remove('is-dragging');
+          if (Math.abs(deltaX) > Math.min(60, slider.clientWidth * 0.18)) {
+            goTo(deltaX < 0 ? current + 1 : current - 1);
+          } else {
+            goTo(current);
+          }
+        }
+
+        slider.addEventListener('mousedown', function (e) { startDrag(e.pageX); });
+        window.addEventListener('mousemove', function (e) { moveDrag(e.pageX); });
+        window.addEventListener('mouseup', endDrag);
+
+        slider.addEventListener('touchstart', function (e) {
+          if (e.touches.length === 1) startDrag(e.touches[0].clientX);
+        }, { passive: true });
+        slider.addEventListener('touchmove', function (e) {
+          if (e.touches.length === 1) moveDrag(e.touches[0].clientX);
+        }, { passive: true });
+        slider.addEventListener('touchend', endDrag);
+
+        slider.addEventListener('click', function (e) {
+          if (moved) {
+            e.preventDefault();
+            e.stopPropagation();
+            moved = false;
+          }
+        }, true);
+      })();
+    </script>
+  <?php endif; ?>
 
 <?php require dirname(__DIR__) . '/partials/footer.php'; ?>

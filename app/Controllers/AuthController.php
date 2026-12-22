@@ -205,9 +205,6 @@ class AuthController
         redirect('/login');
     }
 
-    /**
-     * Langkah 1 login Google: buat state anti-CSRF lalu lempar ke Google.
-     */
     public function google(): void
     {
         $cfg = $this->googleConfig();
@@ -233,9 +230,6 @@ class AuthController
         exit;
     }
 
-    /**
-     * Langkah 2 login Google: tukar code jadi token, ambil profil, buat sesi.
-     */
     public function googleCallback(): void
     {
         $cfg = $this->googleConfig();

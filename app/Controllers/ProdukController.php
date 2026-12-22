@@ -135,6 +135,11 @@ class ProdukController
             $kembali($e->getMessage());
         }
 
+        if ($produkModel->hasRecentDuplicate((int) $toko['id_toko'], $payload['judul'], (int) $payload['harga'])) {
+            $_SESSION['flash_success'] = 'Barang berhasil diunggah dan menunggu validasi admin.';
+            redirect('/produk/posting');
+        }
+
         try {
             $produkModel->createListing($payload + [
                 'toko_id' => (int) $toko['id_toko'],
@@ -303,9 +308,6 @@ class ProdukController
         redirect('/profil/penjual');
     }
 
-    /**
-     * Validasi dan normalisasi input produk untuk form posting & edit.
-     */
     private function validasiInputProduk(
         Produk $produkModel,
         array $kategoriMap,

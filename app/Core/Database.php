@@ -5,10 +5,6 @@ namespace App\Core;
 use PDO;
 use PDOException;
 
-/**
- * [PBO/OOP] Design Pattern Singleton & Encapsulation:
- * Memastikan hanya ada satu instance koneksi PDO ($instance & $connection bersifat private).
- */
 class Database
 {
     private static ?Database $instance = null;

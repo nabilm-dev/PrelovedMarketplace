@@ -38,7 +38,7 @@ require dirname(__DIR__) . '/partials/header.php';
           <article class="kartu-toko">
             <div class="kartu-toko-atas">
               <?php if (!empty($t['logo'])): ?>
-                <img class="toko-avatar-img" src="<?= e(upload_url($t['logo'])) ?>" alt="<?= e($t['nama_toko']) ?>" />
+                <img class="toko-avatar-img" src="<?= e(url($t['logo'])) ?>" alt="<?= e($t['nama_toko']) ?>" />
               <?php else: ?>
                 <div class="toko-avatar-inisial"><?= e($inisial) ?></div>
               <?php endif; ?>

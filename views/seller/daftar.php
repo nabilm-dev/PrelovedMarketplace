@@ -108,8 +108,35 @@ require dirname(__DIR__) . '/partials/header.php';
               <input type="text" id="nama_toko" name="nama_toko" value="<?= $namaToko ?>" maxlength="100" required />
             </div>
             <div class="form-group">
-              <label for="lokasi_toko">Lokasi Toko</label>
-              <input type="text" id="lokasi_toko" name="lokasi_toko" value="<?= $lokasiToko ?>" placeholder="Contoh: Bandung, Jawa Barat" maxlength="150" required />
+              <label for="seller_provinsi">Provinsi</label>
+              <select id="seller_provinsi" name="provinsi" required>
+                <option value="">-- Pilih Provinsi --</option>
+                <?php foreach (daftarProvinsi() as $prov): ?>
+                  <option value="<?= e($prov) ?>" <?= (($old['provinsi'] ?? ($toko['provinsi'] ?? '')) === $prov) ? 'selected' : '' ?>><?= e($prov) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="seller_kota">Kota / Kabupaten</label>
+              <select id="seller_kota" name="kota" data-current="<?= e((string) ($old['kota'] ?? ($toko['kota'] ?? ''))) ?>" required>
+                <option value="">-- Pilih Kota / Kabupaten --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="seller_kecamatan">Kecamatan</label>
+              <select id="seller_kecamatan" name="kecamatan" data-current="<?= e((string) ($old['kecamatan'] ?? '')) ?>">
+                <option value="">-- Pilih Kecamatan --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="seller_kelurahan">Kelurahan / Desa</label>
+              <select id="seller_kelurahan" name="kelurahan">
+                <option value="">-- Pilih Kelurahan / Desa --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="alamat_pickup">Detail Alamat Toko / Pickup</label>
+              <input type="text" id="alamat_pickup" name="alamat_pickup" value="<?= e((string) ($old['alamat_pickup'] ?? ($toko['alamat_pickup'] ?? ''))) ?>" placeholder="Jalan, nomor rumah, RT/RW" maxlength="200" required />
             </div>
           </div>
           <div class="form-group">
@@ -206,5 +233,10 @@ require dirname(__DIR__) . '/partials/header.php';
       </form>
     <?php endif; ?>
   </main>
+
+  <script src="<?= e(url('assets/js/wilayah.js')) ?>?v=2"></script>
+  <script>
+    initWilayahDropdowns({ provId: 'seller_provinsi', kotaId: 'seller_kota', kecId: 'seller_kecamatan', kelId: 'seller_kelurahan' });
+  </script>
 
 <?php require dirname(__DIR__) . '/partials/footer.php'; ?>

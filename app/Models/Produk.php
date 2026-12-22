@@ -4,10 +4,6 @@ namespace App\Models;
 
 use App\Core\Database;
 
-/**
- * [PBO/OOP] Model Produk: membungkus query tabel `produk`, `kategori`, `toko`, dan `produk_foto`.
- * Menggunakan class constant (private const) dan encapsulation helper (private method).
- */
 class Produk
 {
     private const LABEL_KONDISI = [
@@ -27,9 +23,6 @@ class Produk
         return Database::getInstance();
     }
 
-    /**
-     * Produk yang sudah lolos validasi admin (status = aktif).
-     */
     public function all(): array
     {
         $rows = $this->db()->fetchAll(
@@ -48,9 +41,6 @@ class Produk
         return $this->attachPhotos($rows);
     }
 
-    /**
-     * Semua produk milik satu user (untuk profil penjual).
-     */
     public function milikUser(int $userId): array
     {
         $rows = $this->db()->fetchAll(
@@ -125,9 +115,6 @@ class Produk
         return ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'All Size'];
     }
 
-    /**
-     * [DAA] Linear Search / Filtering O(n): menelusuri setiap item produk untuk mencocokkan kata kunci (string matching) dan filter.
-     */
     public function filter(array $produk, array $filter): array
     {
         $q        = strtolower(trim((string) ($filter['q'] ?? '')));
@@ -168,10 +155,6 @@ class Produk
         return $hasil;
     }
 
-    /**
-     * [DAA] Quick Sort (Divide & Conquer) - Average O(n log n), Worst O(n^2).
-     * Mendukung pengurutan ASC (termurah, nama) dan DESC (termahal, rating, terbaru).
-     */
     public function sort(array $produk, string $urutan): array
     {
         return $this->quickSort(array_values($produk), $urutan);
@@ -223,9 +206,6 @@ class Produk
         };
     }
 
-    /**
-     * [DAA] Hashing / Lookup Map O(n + m): mengelompokkan foto ke associative array ($fotoMap) agar pemetaan foto O(1) per produk dan bebas N+1 query.
-     */
     private function attachPhotos(array $rows): array
     {
         if (empty($rows)) {
@@ -250,9 +230,6 @@ class Produk
         }, $rows);
     }
 
-    /**
-     * Ubah baris DB jadi bentuk yang dipakai view.
-     */
     private function bentuk(array $row): array
     {
         $fotoList = $row['foto_list'] ?? [];
@@ -309,6 +286,18 @@ class Produk
         }
 
         return ['produk' => $rows, 'fotoMap' => $fotoMap];
+    }
+
+    public function hasRecentDuplicate(int $tokoId, string $judul, int $harga): bool
+    {
+        $row = $this->db()->fetch(
+            "SELECT id_produk FROM produk
+             WHERE toko_id = ? AND judul = ? AND harga = ? AND status = 'menunggu'
+               AND created_at >= (NOW() - INTERVAL 30 SECOND)
+             LIMIT 1",
+            [$tokoId, $judul, $harga]
+        );
+        return $row !== null;
     }
 
     public function findBasic(int $idProduk): ?array
@@ -391,7 +380,8 @@ class Produk
     public function getByTokoId(int $tokoId): array
     {
         return $this->db()->fetchAll(
-            "SELECT p.id_produk, p.judul, p.ukuran, p.kondisi, p.harga, p.status, k.nama AS kategori
+            "SELECT p.id_produk, p.judul, p.ukuran, p.kondisi, p.harga, p.status, k.nama AS kategori,
+                    (SELECT pf.path FROM produk_foto pf WHERE pf.produk_id = p.id_produk ORDER BY pf.urutan ASC, pf.id_produk_foto ASC LIMIT 1) AS foto_utama
              FROM produk p
              INNER JOIN kategori k ON k.id_kategori = p.kategori_id
              WHERE p.toko_id = ? AND p.status IN ('aktif', 'terjual', 'menunggu')

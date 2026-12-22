@@ -2230,27 +2230,53 @@ button.google:hover {
   color: var(--muted);
 }
 
+.notif-dropdown-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+}
+
+.notif-dropdown-row:last-child {
+  border-bottom: none;
+}
+
+.notif-dropdown-row:hover {
+  background: var(--surface-2);
+}
+
+.notif-dropdown-row.unread {
+  background: var(--brand-soft);
+}
+
 .notif-dropdown-item {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
+  padding: 10px 8px 10px 14px;
   text-decoration: none;
   color: var(--text);
   font-size: 12.5px;
 }
 
-.notif-dropdown-item:last-child {
-  border-bottom: none;
+.notif-hapus-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0 12px;
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 
-.notif-dropdown-item:hover {
-  background: var(--surface-2);
-}
-
-.notif-dropdown-item.unread {
-  background: var(--brand-soft);
+.notif-hapus-btn:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .notif-dropdown-item span {
@@ -3340,6 +3366,137 @@ button:active,
   }
 }
 
+/* Simulasi Peta GPS Pengiriman */
+.nrk-gps-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nrk-gps-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nrk-gps-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.nrk-gps-meta small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.nrk-gps-meta strong {
+  display: block;
+  font-size: 13px;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.nrk-gps-progress-wrap {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.nrk-gps-progress-bar {
+  height: 100%;
+  background: var(--brand);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.nrk-tracking-map {
+  width: 100%;
+  height: 300px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  z-index: 1;
+}
+
+html.dark .nrk-tracking-map .leaflet-tile-pane {
+  filter: brightness(0.82) contrast(1.06);
+}
+
+.nrk-map-pin {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.nrk-map-pin.is-origin {
+  background: #2563eb;
+}
+
+.nrk-map-pin.is-hub {
+  background: #f59e0b;
+}
+
+.nrk-map-pin.is-dest {
+  background: #10b981;
+}
+
+.nrk-courier-pin {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nrk-courier-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--brand, #0d9488);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+}
+
+.nrk-courier-pulse {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.35);
+  animation: nrkGpsPulse 1.6s ease-out infinite;
+}
+
+@keyframes nrkGpsPulse {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+@media (max-width: 720px) {
+  .nrk-gps-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nrk-tracking-map {
+    height: 250px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -3348,4 +3505,181 @@ button:active,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Galeri Slider Foto Produk */
+.detail-grid > .stack:first-child {
+  align-self: start;
+}
+.galeri-slider-wrap {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  display: block;
+  flex: none;
+  height: 520px;
+  max-height: 560px;
+  min-height: 420px;
+}
+.galeri-slider {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.galeri-slider.is-dragging {
+  transition: none;
+  cursor: grabbing;
+}
+.galeri-slide {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+}
+.galeri-slide-bg {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(22px) brightness(0.62);
+  transform: scale(1.08);
+  z-index: 0;
+}
+.galeri-slider-wrap .galeri-slide img {
+  position: relative;
+  z-index: 1;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+}
+button.galeri-nav-btn,
+button.galeri-nav-btn:hover,
+button.galeri-nav-btn:active {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+}
+button.galeri-nav-btn:hover {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-50%) scale(1.06);
+  color: #ffffff;
+}
+button.galeri-nav-btn:active {
+  transform: translateY(-50%) scale(0.96);
+}
+button.galeri-nav-btn:disabled,
+button.galeri-nav-btn:disabled:hover {
+  opacity: 0.28;
+  cursor: default;
+  transform: translateY(-50%);
+  background: rgba(15, 23, 42, 0.38);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+.galeri-prev { left: 10px; }
+.galeri-next { right: 10px; }
+.galeri-dots {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.45);
+}
+button.galeri-dot,
+button.galeri-dot:hover,
+button.galeri-dot:active {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.48);
+  cursor: pointer;
+  transform: none;
+}
+button.galeri-dot.aktif,
+button.galeri-dot.aktif:hover {
+  background: #ffffff;
+  transform: scale(1.18);
+}
+.galeri-counter {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 10;
+}
+
+/* Avatar bulat klik langsung ganti foto */
+.avatar-upload-btn {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.avatar-upload-btn:hover {
+  transform: scale(1.03);
+}
+.avatar-cam-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.avatar-upload-btn:hover .avatar-cam-badge {
+  background: var(--brand);
+  color: #ffffff;
+  border-color: var(--brand);
+  transform: scale(1.12) rotate(-8deg);
 }

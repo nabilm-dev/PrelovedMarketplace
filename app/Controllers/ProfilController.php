@@ -16,15 +16,18 @@ class ProfilController
         $profil          = null;
         $stats           = ['total_beli' => 0, 'pesanan_aktif' => 0, 'total_ulasan' => 0, 'rating_diberi' => 0.0];
         $ulasanDiberikan = [];
+        $pesananTerbaru  = [];
 
         if ($sudahLogin) {
             $uid             = (int) $_SESSION['user_id'];
             $profil          = (new User())->getProfile($uid);
-            $pesananStats    = (new Pesanan())->getBuyerStats($uid);
+            $pesananModel    = new Pesanan();
+            $pesananStats    = $pesananModel->getBuyerStats($uid);
             $ulasanModel     = new Ulasan();
             $ulasanStats     = $ulasanModel->getStatsByBuyer($uid);
             $stats           = array_merge($pesananStats, $ulasanStats);
             $ulasanDiberikan = $ulasanModel->getByBuyer($uid, 10);
+            $pesananTerbaru  = array_slice($pesananModel->getHistory($uid, 'pembeli'), 0, 5);
         }
 
         view('profil.pembeli', [
@@ -32,6 +35,7 @@ class ProfilController
             'profil'          => $profil,
             'stats'           => $stats,
             'ulasanDiberikan' => $ulasanDiberikan,
+            'pesananTerbaru'  => $pesananTerbaru,
         ]);
     }
 
@@ -84,10 +88,12 @@ class ProfilController
         }
 
         $profil = is_logged_in() ? (new User())->getProfile((int) $_SESSION['user_id']) : null;
+        $toko   = is_logged_in() ? (new Toko())->findByUserId((int) $_SESSION['user_id']) : null;
 
         view('profil.edit', [
             'title'  => 'Edit Profil',
             'profil' => $profil,
+            'toko'   => $toko,
         ]);
     }
 
@@ -110,8 +116,15 @@ class ProfilController
         $provinsi  = trim((string) ($_POST['provinsi'] ?? ''));
         $kota      = trim((string) ($_POST['kota'] ?? ''));
         $kecamatan = trim((string) ($_POST['kecamatan'] ?? ''));
+        $kelurahan = trim((string) ($_POST['kelurahan'] ?? ''));
         $kodePos   = trim((string) ($_POST['kode_pos'] ?? ''));
         $bio       = trim((string) ($_POST['bio'] ?? ''));
+
+        if ($kelurahan !== '' && $alamat !== '' && stripos($alamat, $kelurahan) === false) {
+            $alamat = 'Kel./Desa ' . $kelurahan . ', ' . $alamat;
+        } elseif ($kelurahan !== '' && $alamat === '') {
+            $alamat = 'Kel./Desa ' . $kelurahan;
+        }
 
         if (mb_strlen($nama) < 2 || mb_strlen($nama) > 100) {
             $_SESSION['flash_error'] = 'Nama lengkap harus 2-100 karakter.';
@@ -165,6 +178,25 @@ class ProfilController
         $_SESSION['email']         = $email;
         $_SESSION['flash_success'] = 'Profil berhasil diperbarui.';
         redirect('/profil/edit');
+    }
+
+    public function updateFoto(): void
+    {
+        require_login();
+        require_post_csrf('/profil/pembeli');
+
+        $userId = (int) $_SESSION['user_id'];
+        try {
+            $foto = upload_gambar($_FILES['foto_profil'] ?? [], 'profil');
+            if ($foto !== null) {
+                (new User())->updateFoto($userId, $foto);
+                $_SESSION['flash_success'] = 'Foto profil berhasil diperbarui.';
+            }
+        } catch (\RuntimeException $e) {
+            $_SESSION['flash_error'] = $e->getMessage();
+        }
+
+        redirect('/profil/pembeli');
     }
 
     public function riwayat(): void
@@ -305,5 +337,28 @@ class ProfilController
         }
 
         redirect('/profil/rating');
+    }
+
+    public function hapusNotifikasi(): void
+    {
+        require_login();
+        require_post_csrf('/');
+
+        $userId  = (int) ($_SESSION['user_id'] ?? 0);
+        $idNotif = (int) ($_POST['id_notifikasi'] ?? 0);
+        $model   = new \App\Models\Notifikasi();
+        $ok      = $model->hapusUntukUser($idNotif, $userId);
+        $unread  = $model->countUnread($userId);
+
+        $isAjax = strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest'
+            || str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+
+        if ($isAjax) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => $ok, 'unread' => $unread]);
+            exit;
+        }
+
+        redirect('/');
     }
 }

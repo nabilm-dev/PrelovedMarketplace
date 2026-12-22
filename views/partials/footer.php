@@ -120,31 +120,42 @@
         menu.className = 'nrk-select-menu';
         menu.setAttribute('role', 'listbox');
 
-        Array.prototype.forEach.call(sel.options, function (opt) {
-          var item = document.createElement('button');
-          item.type = 'button';
-          item.className = 'nrk-select-opt' + (opt.selected ? ' aktif' : '');
-          item.textContent = opt.textContent;
-          item.setAttribute('data-value', opt.value);
-          if (opt.disabled) item.disabled = true;
+        function rebuildMenu() {
+          menu.innerHTML = '';
+          var selOpt = sel.options[sel.selectedIndex];
+          labelSpan.textContent = selOpt ? selOpt.textContent : '';
 
-          item.addEventListener('click', function () {
-            if (opt.disabled) return;
-            sel.value = opt.value;
-            labelSpan.textContent = opt.textContent;
-            menu.querySelectorAll('.nrk-select-opt').forEach(function (o) {
-              o.classList.remove('aktif');
+          Array.prototype.forEach.call(sel.options, function (opt) {
+            var item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'nrk-select-opt' + (opt.selected ? ' aktif' : '');
+            item.textContent = opt.textContent;
+            item.setAttribute('data-value', opt.value);
+            if (opt.disabled) item.disabled = true;
+
+            item.addEventListener('click', function () {
+              if (opt.disabled) return;
+              sel.value = opt.value;
+              labelSpan.textContent = opt.textContent;
+              menu.querySelectorAll('.nrk-select-opt').forEach(function (o) {
+                o.classList.remove('aktif');
+              });
+              item.classList.add('aktif');
+              wrap.classList.remove('open');
+              btn.setAttribute('aria-expanded', 'false');
+              var parentOnSelect = wrap.closest('.panel, section');
+              if (parentOnSelect) parentOnSelect.classList.remove('nrk-panel-top');
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
             });
-            item.classList.add('aktif');
-            wrap.classList.remove('open');
-            btn.setAttribute('aria-expanded', 'false');
-            var parentOnSelect = wrap.closest('.panel, section');
-            if (parentOnSelect) parentOnSelect.classList.remove('nrk-panel-top');
-            sel.dispatchEvent(new Event('change', { bubbles: true }));
-          });
 
-          menu.appendChild(item);
-        });
+            menu.appendChild(item);
+          });
+        }
+
+        rebuildMenu();
+        if (typeof MutationObserver !== 'undefined') {
+          new MutationObserver(rebuildMenu).observe(sel, { childList: true });
+        }
 
         btn.addEventListener('click', function (e) {
           e.stopPropagation();

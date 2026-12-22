@@ -80,11 +80,6 @@ require dirname(__DIR__) . '/partials/header.php';
                 </div>
               </div>
 
-              <div class="form-group">
-                <label for="alamat">Alamat Lengkap</label>
-                <textarea id="alamat" name="alamat" rows="3" maxlength="255" placeholder="Jalan, nomor rumah, RT/RW" required><?= e($data['alamat']) ?></textarea>
-              </div>
-
               <div class="grid-2">
                 <div class="form-group">
                   <label for="provinsi">Provinsi</label>
@@ -97,16 +92,40 @@ require dirname(__DIR__) . '/partials/header.php';
                 </div>
                 <div class="form-group">
                   <label for="kota">Kota / Kabupaten</label>
-                  <input type="text" id="kota" name="kota" value="<?= e($data['kota']) ?>" maxlength="100" required />
+                  <select id="kota" name="kota" data-current="<?= e($data['kota']) ?>" required>
+                    <option value=""><?= $data['kota'] !== '' ? e($data['kota']) : '-- Pilih Kota / Kabupaten --' ?></option>
+                    <?php if ($data['kota'] !== ''): ?>
+                      <option value="<?= e($data['kota']) ?>" selected><?= e($data['kota']) ?></option>
+                    <?php endif; ?>
+                  </select>
                 </div>
                 <div class="form-group">
                   <label for="kecamatan">Kecamatan</label>
-                  <input type="text" id="kecamatan" name="kecamatan" value="<?= e($data['kecamatan']) ?>" maxlength="100" required />
+                  <select id="kecamatan" name="kecamatan" data-current="<?= e($data['kecamatan']) ?>" required>
+                    <option value=""><?= $data['kecamatan'] !== '' ? e($data['kecamatan']) : '-- Pilih Kecamatan --' ?></option>
+                    <?php if ($data['kecamatan'] !== ''): ?>
+                      <option value="<?= e($data['kecamatan']) ?>" selected><?= e($data['kecamatan']) ?></option>
+                    <?php endif; ?>
+                  </select>
                 </div>
                 <div class="form-group">
-                  <label for="kode_pos">Kode Pos</label>
-                  <input type="text" id="kode_pos" name="kode_pos" value="<?= e($data['kode_pos']) ?>" pattern="[0-9]{5}" maxlength="5" />
+                  <label for="kelurahan">Kelurahan / Desa</label>
+                  <select id="kelurahan" name="kelurahan">
+                    <option value="">-- Pilih Kelurahan / Desa --</option>
+                  </select>
                 </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="kode_pos">Kode Pos</label>
+                  <input type="text" id="kode_pos" name="kode_pos" value="<?= e($data['kode_pos']) ?>" placeholder="Contoh: 40115" pattern="[0-9]{5}" maxlength="5" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="alamat">Detail Alamat (Jalan, Nomor Rumah, RT/RW, Patokan)</label>
+                <textarea id="alamat" name="alamat" rows="3" maxlength="255" placeholder="Contoh: Jl. Merdeka No. 12, RT 02/RW 05, dekat masjid" required><?= e($data['alamat']) ?></textarea>
               </div>
 
               <label style="display:inline-flex;align-items:center;gap:8px;font-weight:500;margin-bottom:14px;">
@@ -211,5 +230,22 @@ require dirname(__DIR__) . '/partials/header.php';
       </form>
     <?php endif; ?>
   </main>
+
+  <script src="<?= e(url('assets/js/wilayah.js')) ?>?v=2"></script>
+  <script>
+    (function () {
+      var btnUbah = document.getElementById('btn-ubah-alamat');
+      var fieldsBox = document.getElementById('checkout-address-fields');
+      var ringkas = document.getElementById('alamat-ringkas');
+      if (btnUbah && fieldsBox) {
+        btnUbah.addEventListener('click', function () {
+          fieldsBox.style.display = '';
+          if (ringkas) ringkas.style.display = 'none';
+          btnUbah.style.display = 'none';
+        });
+      }
+      initWilayahDropdowns({ provId: 'provinsi', kotaId: 'kota', kecId: 'kecamatan', kelId: 'kelurahan' });
+    })();
+  </script>
 
 <?php require dirname(__DIR__) . '/partials/footer.php'; ?>

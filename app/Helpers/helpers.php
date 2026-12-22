@@ -1,9 +1,5 @@
 <?php
 
-/**
- * Helper global untuk seluruh aplikasi.
- * Dimuat sekali dari public/index.php.
- */
 
 function e($value): string
 {
@@ -108,9 +104,6 @@ function validate_email(string $email): bool
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
-/**
- * Bangun URL dengan BASE_URL: url('produk/detail', ['id' => 3])
- */
 function url(string $path = '', array $params = []): string
 {
     $basePrefix = defined('BASE_URL') ? BASE_URL : '';
@@ -119,10 +112,6 @@ function url(string $path = '', array $params = []): string
     return $base . (!empty($params) ? '?' . http_build_query($params) : '');
 }
 
-/**
- * URL halaman saat ini dengan sebagian query diubah/dibuang.
- * Dipakai untuk filter dan pagination.
- */
 function query_url(array $perubahan = []): string
 {
     $params = array_filter(
@@ -185,9 +174,6 @@ function upload_gambar(array $file, string $folder, int $maxBytes = 2097152): ?s
     return 'uploads/' . $folder . '/' . $nama;
 }
 
-/**
- * Unggah bukti media retur berupa gambar (JPG/PNG/WEBP, maks 5 MB) atau video (MP4/WEBM/MOV, maks 25 MB).
- */
 function upload_media_retur(array $file, string $folder = 'retur', int $maxImageBytes = 5242880, int $maxVideoBytes = 26214400): ?string
 {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
@@ -234,9 +220,6 @@ function upload_media_retur(array $file, string $folder = 'retur', int $maxImage
     return 'uploads/' . $folder . '/' . $nama;
 }
 
-/**
- * Periksa apakah path media adalah file video.
- */
 function is_video_path(?string $path): bool
 {
     if (!$path) {
@@ -245,9 +228,6 @@ function is_video_path(?string $path): bool
     return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['mp4', 'webm', 'mov'], true);
 }
 
-/**
- * Render view beserta data layout bersama (jumlah wishlist/keranjang & kategori).
- */
 function view(string $viewPath, array $data = []): void
 {
     if (!isset($data['jumlahWishlist']) || !isset($data['jumlahKeranjang'])) {
@@ -287,10 +267,6 @@ function view(string $viewPath, array $data = []): void
     require $viewFile;
 }
 
-/**
- * Pembaca .env sederhana (tanpa composer) supaya proyek tetap jalan
- * walau `composer install` belum dijalankan.
- */
 function load_env(string $path): void
 {
     if (!is_file($path)) {

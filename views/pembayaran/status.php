@@ -72,14 +72,12 @@ require dirname(__DIR__) . '/partials/header.php';
         <div class="stack">
           <?php if ($pesanan['status'] !== 'dibatalkan'): ?>
             <?php $tracking = simulasiTrackingPengiriman($pesanan); ?>
-            <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
             <section class="panel nrk-gps-panel">
               <div class="nrk-gps-head">
                 <div>
-                  <h3 style="margin-bottom:2px;">Lacak Pengiriman (Simulasi GPS)</h3>
-                  <p id="nrk-gps-status-teks" class="mb-0" style="font-size:13px;color:var(--muted);"><?= e($tracking['status_teks']) ?></p>
+                  <h3 style="margin-bottom:2px;">Ringkasan Pengiriman</h3>
+                  <p class="mb-0" style="font-size:13px;color:var(--muted);"><?= e($tracking['status_teks']) ?></p>
                 </div>
-                <button type="button" id="nrk-gps-play" class="btn btn-outline btn-sm">Simulasikan Perjalanan</button>
               </div>
 
               <div class="nrk-gps-meta">
@@ -96,160 +94,15 @@ require dirname(__DIR__) . '/partials/header.php';
                   <strong><?= e($tracking['estimasi']) ?></strong>
                 </div>
                 <div>
-                  <small>Koordinat GPS</small>
-                  <strong id="nrk-gps-coords"><?= number_format($tracking['posisi']['lat'], 4) ?>, <?= number_format($tracking['posisi']['lng'], 4) ?></strong>
+                  <small>Alamat Penerima</small>
+                  <strong><?= e((string) ($pesanan['alamat_tujuan'] ?? '-')) ?></strong>
                 </div>
               </div>
 
               <div class="nrk-gps-progress-wrap" aria-label="Progres pengiriman">
-                <div id="nrk-gps-progress-bar" class="nrk-gps-progress-bar" style="width: <?= (int) $tracking['progress'] ?>%;"></div>
+                <div class="nrk-gps-progress-bar" style="width: <?= (int) $tracking['progress'] ?>%;"></div>
               </div>
-
-              <div id="nrk-tracking-map" class="nrk-tracking-map"></div>
             </section>
-
-            <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-            <script>
-              (function () {
-                var data = <?= json_encode($tracking, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
-                var mapEl = document.getElementById('nrk-tracking-map');
-                if (!mapEl) return;
-
-                if (typeof L === 'undefined') {
-                  mapEl.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);">Peta tidak dapat dimuat (periksa koneksi internet untuk memuat OpenStreetMap).</div>';
-                  return;
-                }
-
-                var waypoints = data.waypoints || [];
-                var latLngs = waypoints.map(function (w) { return [w.lat, w.lng]; });
-
-                var map = L.map(mapEl, { scrollWheelZoom: false });
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                  maxZoom: 18,
-                  attribution: '&copy; OpenStreetMap'
-                }).addTo(map);
-
-                if (latLngs.length >= 2) {
-                  map.fitBounds(latLngs, { padding: [36, 36] });
-                } else if (latLngs.length === 1) {
-                  map.setView(latLngs[0], 11);
-                }
-
-                // Garis rute penuh (putus-putus)
-                L.polyline(latLngs, {
-                  color: '#94a3b8',
-                  weight: 3,
-                  dashArray: '6, 8',
-                  opacity: 0.85
-                }).addTo(map);
-
-                // Garis progres ditempuh
-                var progressLine = L.polyline([], {
-                  color: '#0d9488',
-                  weight: 4,
-                  opacity: 0.95
-                }).addTo(map);
-
-                // Pin Asal, Hub, Tujuan
-                var makePin = function (cls, title) {
-                  return L.divIcon({
-                    className: 'nrk-map-pin-wrap',
-                    html: '<span class="nrk-map-pin ' + cls + '" title="' + title + '"></span>',
-                    iconSize: [14, 14],
-                    iconAnchor: [7, 7]
-                  });
-                };
-
-                waypoints.forEach(function (w, idx) {
-                  var cls = idx === 0 ? 'is-origin' : (idx === waypoints.length - 1 ? 'is-dest' : 'is-hub');
-                  var prefix = idx === 0 ? 'Asal: ' : (idx === waypoints.length - 1 ? 'Tujuan: ' : 'Transit: ');
-                  L.marker([w.lat, w.lng], { icon: makePin(cls, w.label) })
-                    .bindPopup('<strong>' + prefix + w.label + '</strong>')
-                    .addTo(map);
-                });
-
-                // Pin Kurir GPS (berdenyut)
-                var courierIcon = L.divIcon({
-                  className: 'nrk-courier-icon-wrap',
-                  html: '<div class="nrk-courier-pin"><span class="nrk-courier-pulse"></span><span class="nrk-courier-dot"></span></div>',
-                  iconSize: [24, 24],
-                  iconAnchor: [12, 12]
-                });
-                var courierMarker = L.marker([data.posisi.lat, data.posisi.lng], {
-                  icon: courierIcon,
-                  zIndexOffset: 500
-                }).addTo(map);
-
-                var coordsEl = document.getElementById('nrk-gps-coords');
-                var barEl = document.getElementById('nrk-gps-progress-bar');
-                var statusEl = document.getElementById('nrk-gps-status-teks');
-                var playBtn = document.getElementById('nrk-gps-play');
-
-                function interpolateAt(pct) {
-                  if (waypoints.length === 0) return { lat: data.posisi.lat, lng: data.posisi.lng, path: [] };
-                  if (waypoints.length === 1 || pct <= 0) {
-                    return { lat: waypoints[0].lat, lng: waypoints[0].lng, path: [[waypoints[0].lat, waypoints[0].lng]] };
-                  }
-                  if (pct >= 100) {
-                    var last = waypoints[waypoints.length - 1];
-                    return { lat: last.lat, lng: last.lng, path: latLngs.slice() };
-                  }
-                  var segs = waypoints.length - 1;
-                  var scaled = (pct / 100) * segs;
-                  var idx = Math.min(segs - 1, Math.floor(scaled));
-                  var t = scaled - idx;
-                  var p1 = waypoints[idx];
-                  var p2 = waypoints[idx + 1];
-                  var lat = p1.lat + (p2.lat - p1.lat) * t;
-                  var lng = p1.lng + (p2.lng - p1.lng) * t;
-                  var path = latLngs.slice(0, idx + 1);
-                  path.push([lat, lng]);
-                  return { lat: lat, lng: lng, path: path };
-                }
-
-                function renderProgress(pct, customText) {
-                  var pos = interpolateAt(pct);
-                  courierMarker.setLatLng([pos.lat, pos.lng]);
-                  progressLine.setLatLngs(pos.path);
-                  if (coordsEl) coordsEl.textContent = pos.lat.toFixed(4) + ', ' + pos.lng.toFixed(4);
-                  if (barEl) barEl.style.width = Math.round(pct) + '%';
-                  if (statusEl && customText) statusEl.textContent = customText;
-                }
-
-                renderProgress(data.progress, data.status_teks);
-
-                var animTimer = null;
-                if (playBtn) {
-                  playBtn.addEventListener('click', function () {
-                    if (animTimer) {
-                      cancelAnimationFrame(animTimer);
-                      animTimer = null;
-                      playBtn.textContent = 'Simulasikan Perjalanan';
-                      renderProgress(data.progress, data.status_teks);
-                      return;
-                    }
-                    playBtn.textContent = 'Reset Posisi';
-                    var start = performance.now();
-                    var duration = 6000;
-                    function step(now) {
-                      var p = Math.min(100, ((now - start) / duration) * 100);
-                      var msg = p < 30
-                        ? 'Simulasi: Paket berangkat dari ' + data.asal.label
-                        : (p < 80
-                          ? 'Simulasi: Paket melintasi jalur transit menuju ' + data.tujuan.label
-                          : (p < 100 ? 'Simulasi: Kurir ' + data.kurir_nama + ' mendekati tujuan' : 'Simulasi: Paket tiba di ' + data.tujuan.label));
-                      renderProgress(p, msg);
-                      if (p < 100) {
-                        animTimer = requestAnimationFrame(step);
-                      } else {
-                        animTimer = null;
-                      }
-                    }
-                    animTimer = requestAnimationFrame(step);
-                  });
-                }
-              })();
-            </script>
           <?php endif; ?>
 
           <section class="panel">

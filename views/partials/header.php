@@ -1,7 +1,4 @@
 <?php
-/**
- * Shared Header Partial — Narahika Preloved Marketplace
- */
 $sudahLogin    = isset($_SESSION['user_id']);
 $role          = $_SESSION['role'] ?? 'buyer';
 $adalahPenjual = $sudahLogin && $role === 'seller';
@@ -221,10 +218,13 @@ $currentPath          = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) 
                   <div class="notif-dropdown-empty">Belum ada notifikasi.</div>
                 <?php else: ?>
                   <?php foreach ($notifHeaderList as $nh): ?>
-                    <a href="<?= e(!empty($nh['link']) ? url($nh['link']) : $profilNotifUrl) ?>" class="notif-dropdown-item <?= empty($nh['dibaca']) ? 'unread' : '' ?>">
-                      <strong><?= e($nh['judul']) ?></strong>
-                      <span><?= e($nh['pesan']) ?></span>
-                    </a>
+                    <div class="notif-dropdown-row <?= empty($nh['dibaca']) ? 'unread' : '' ?>" data-notif-row>
+                      <a href="<?= e(!empty($nh['link']) ? url($nh['link']) : $profilNotifUrl) ?>" class="notif-dropdown-item">
+                        <strong><?= e($nh['judul']) ?></strong>
+                        <span><?= e($nh['pesan']) ?></span>
+                      </a>
+                      <button type="button" class="notif-hapus-btn" onclick="hapusNotif(event, <?= (int) $nh['id_notifikasi'] ?>, this)" aria-label="Hapus notifikasi" title="Hapus notifikasi">&times;</button>
+                    </div>
                   <?php endforeach; ?>
                 <?php endif; ?>
               </div>
@@ -274,4 +274,51 @@ $currentPath          = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) 
         menu.style.display = 'none';
       }
     });
+
+    function hapusNotif(e, idNotif, btn) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      var body = new URLSearchParams();
+      body.append('csrf_token', <?= json_encode(csrf_token()) ?>);
+      body.append('id_notifikasi', String(idNotif));
+
+      fetch(<?= json_encode(url('aksi/notifikasi/hapus')) ?>, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        },
+        body: body.toString()
+      })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.ok) return;
+        document.querySelectorAll('[data-notif-row]').forEach(function (row) {
+          var b = row.querySelector('.notif-hapus-btn');
+          if (b && b === btn) {
+            var parent = row.parentNode;
+            row.remove();
+            if (parent && !parent.querySelector('[data-notif-row]')) {
+              var empty = document.createElement('div');
+              empty.className = 'notif-dropdown-empty';
+              empty.textContent = 'Belum ada notifikasi.';
+              parent.appendChild(empty);
+            }
+          }
+        });
+        var badge = document.querySelector('#btn-notif-nav .lencana');
+        if (badge) {
+          if (data.unread > 0) {
+            badge.textContent = String(data.unread);
+          } else {
+            badge.remove();
+          }
+        }
+      })
+      .catch(function () {});
+    }
   </script>

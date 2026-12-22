@@ -25,7 +25,7 @@ require dirname(__DIR__) . '/partials/header.php';
       <div class="toko-banner-left">
         <div class="toko-banner-profil">
           <?php if (!empty($toko['logo'])): ?>
-            <img class="toko-banner-avatar" src="<?= e(upload_url($toko['logo'])) ?>" alt="<?= e($namaToko) ?>" />
+            <img class="toko-banner-avatar" src="<?= e(url($toko['logo'])) ?>" alt="<?= e($namaToko) ?>" />
           <?php else: ?>
             <div class="toko-banner-inisial"><?= e($inisial) ?></div>
           <?php endif; ?>

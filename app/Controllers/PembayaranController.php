@@ -64,9 +64,6 @@ class PembayaranController
         ]);
     }
 
-    /**
-     * Pilih metode bayar. Aksi: pilih (arahkan ke halaman metode / buat COD), batal.
-     */
     public function pilihMetode(): void
     {
         require_login();
@@ -129,9 +126,6 @@ class PembayaranController
         redirect('/pembayaran/' . $metode);
     }
 
-    /**
-     * Proses pembayaran (QRIS / e-wallet / transfer) dan pembatalan.
-     */
     public function bayar(): void
     {
         require_login();
@@ -204,9 +198,6 @@ class PembayaranController
         };
     }
 
-    /**
-     * Aksi status pesanan: kirim (seller) / terima (buyer) / batal.
-     */
     public function statusAction(): void
     {
         require_login();
@@ -259,9 +250,6 @@ class PembayaranController
         redirect('/pembayaran/status?nomor=' . urlencode($nomor));
     }
 
-    /**
-     * Pengajuan retur oleh pembeli.
-     */
     public function returAction(): void
     {
         require_login();
@@ -335,9 +323,6 @@ class PembayaranController
         redirect('/pembayaran/status?nomor=' . urlencode($nomor));
     }
 
-    /**
-     * Pembeli menginput kurir dan nomor resi pengiriman balik barang retur.
-     */
     public function returKirimAction(): void
     {
         require_login();
@@ -390,9 +375,6 @@ class PembayaranController
         redirect('/pembayaran/status?nomor=' . urlencode($nomor));
     }
 
-    /**
-     * Penjual (atau admin) mengonfirmasi barang retur sudah diterima kembali untuk mencairkan refund ke pembeli.
-     */
     public function returTerimaAction(): void
     {
         require_login();

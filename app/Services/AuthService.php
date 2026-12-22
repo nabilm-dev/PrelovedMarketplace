@@ -4,10 +4,6 @@ namespace App\Services;
 
 use App\Models\User;
 
-/**
- * [PBO/OOP] Service Layer & Composition:
- * AuthService mengomposisikan objek Model User ($this->users) untuk memisahkan logika autentikasi dari controller.
- */
 class AuthService
 {
     private User $users;

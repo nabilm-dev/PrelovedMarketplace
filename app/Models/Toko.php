@@ -130,9 +130,32 @@ class Toko extends BaseModel
             ->execute([$avgRating, $count, $idToko]);
     }
 
-    /**
-     * Cari daftar toko terverifikasi beserta jumlah produk aktifnya.
-     */
+    public function updateStoreInfo(int $idToko, array $data): void
+    {
+        $sql = "UPDATE toko SET
+                    nama_toko = ?, slug = ?, deskripsi = ?,
+                    logo = COALESCE(?, logo),
+                    provinsi = ?, kota = ?, alamat_pickup = ?, no_hp = ?
+                WHERE id_toko = ?";
+        $this->db->prepare($sql)->execute([
+            $data['nama_toko'],
+            $data['slug'],
+            $data['deskripsi'],
+            $data['logo'],
+            $data['provinsi'],
+            $data['kota'],
+            $data['alamat_pickup'],
+            $data['no_hp'],
+            $idToko,
+        ]);
+    }
+
+    public function updateLogo(int $idToko, string $logo): void
+    {
+        $this->db->prepare('UPDATE toko SET logo = ? WHERE id_toko = ?')
+            ->execute([$logo, $idToko]);
+    }
+
     public function searchVerified(string $q = ''): array
     {
         $sql = "SELECT t.*, u.nama AS nama_pemilik,

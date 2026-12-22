@@ -4,9 +4,6 @@ namespace App\Models;
 
 use App\Core\BaseModel;
 
-/**
- * [PBO/OOP] Inheritance & Encapsulation: mewarisi koneksi $db dari BaseModel untuk akses tabel `users`.
- */
 class User extends BaseModel
 {
 
@@ -130,6 +127,12 @@ class User extends BaseModel
             $data['foto'],
             $userId,
         ]);
+    }
+
+    public function updateFoto(int $userId, string $foto): void
+    {
+        $this->db->prepare('UPDATE users SET foto = ? WHERE id_user = ?')
+            ->execute([$foto, $userId]);
     }
 
     public function findActiveId(int $userId): bool

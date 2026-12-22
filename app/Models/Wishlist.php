@@ -2,9 +2,6 @@
 
 namespace App\Models;
 
-/**
- * Wishlist berbasis session: $_SESSION['wishlist'] = [id_produk, ...].
- */
 class Wishlist
 {
     private function sesi(): array

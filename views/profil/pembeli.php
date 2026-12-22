@@ -5,6 +5,7 @@ $adalahPenjual   = $sudahLogin && $role === 'seller';
 $profil          = $profil ?? null;
 $stats           = $stats ?? ['total_beli' => 0, 'pesanan_aktif' => 0, 'total_ulasan' => 0, 'rating_diberi' => 0.0];
 $ulasanDiberikan = $ulasanDiberikan ?? [];
+$pesananTerbaru  = $pesananTerbaru ?? [];
 
 $pageTitle = 'Profil Pembeli - Narahika Preloved Store';
 require dirname(__DIR__) . '/partials/header.php';
@@ -19,12 +20,25 @@ require dirname(__DIR__) . '/partials/header.php';
         <a class="btn btn-primary" href="<?= e(url('login')) ?>">Masuk / Daftar</a>
       </section>
     <?php else: ?>
+      <?php if (!empty($_SESSION['flash_error'])): ?>
+        <p class="pesan pesan-error"><?= e($_SESSION['flash_error']) ?></p>
+        <?php unset($_SESSION['flash_error']); ?>
+      <?php endif; ?>
+      <?php if (!empty($_SESSION['flash_success'])): ?>
+        <p class="pesan pesan-sukses"><?= e($_SESSION['flash_success']) ?></p>
+        <?php unset($_SESSION['flash_success']); ?>
+      <?php endif; ?>
       <section class="panel">
         <div class="page-head" style="margin-bottom:0;">
           <div class="row-actions" style="gap:16px;">
-            <?php if (!empty($profil['foto'])): ?>
-              <img src="<?= e(url($profil['foto'])) ?>" alt="Foto Profil" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--line);" />
-            <?php endif; ?>
+            <?php
+            $avatarAction  = url('aksi/profil/foto');
+            $avatarField   = 'foto_profil';
+            $avatarSrc     = !empty($profil['foto']) ? url($profil['foto']) : '';
+            $avatarInitial = mb_strtoupper(mb_substr((string) ($profil['nama'] ?? 'U'), 0, 1));
+            $avatarTitle   = 'Ganti Foto Profil';
+            require dirname(__DIR__) . '/partials/avatar_uploader.php';
+            ?>
             <div>
               <h1 style="font-size:1.65rem;margin-bottom:4px;"><?= e($profil['nama']) ?></h1>
               <p style="margin-bottom:4px;">
@@ -67,7 +81,73 @@ require dirname(__DIR__) . '/partials/header.php';
           <h3>Alamat Pengiriman Utama</h3>
           <a class="btn btn-outline btn-sm" href="<?= e(url('profil/edit')) ?>">Ubah Alamat</a>
         </div>
-        <p class="mb-0"><?= !empty($profil['alamat']) ? e($profil['alamat']) : '<em class="text-muted">Belum diatur.</em>' ?></p>
+        <?php if (!empty($profil['alamat'])): ?>
+          <p class="mb-0">
+            <strong><?= e($profil['nama']) ?></strong>
+            <?= !empty($profil['no_hp']) ? ' &middot; ' . e($profil['no_hp']) : '' ?><br />
+            <?= e($profil['alamat']) ?>
+            <?php
+            $wilayah = trim(implode(', ', array_filter([
+                !empty($profil['kecamatan']) ? 'Kec. ' . $profil['kecamatan'] : '',
+                $profil['kota'] ?? '',
+                $profil['provinsi'] ?? '',
+            ])));
+            ?>
+            <?php if ($wilayah !== ''): ?>
+              <br /><small class="text-muted"><?= e($wilayah) ?><?= !empty($profil['kode_pos']) ? ' ' . e($profil['kode_pos']) : '' ?></small>
+            <?php endif; ?>
+          </p>
+        <?php else: ?>
+          <p class="mb-0"><em class="text-muted">Belum diatur. Lengkapi alamat agar proses checkout lebih cepat.</em></p>
+        <?php endif; ?>
+      </section>
+
+      <section class="panel">
+        <div class="page-head" style="margin-bottom:14px;">
+          <div>
+            <h3 style="margin-bottom:2px;">Pesanan Terbaru &amp; Aktif</h3>
+            <small class="text-muted">Pantau pembayaran, resi pengiriman, dan konfirmasi penerimaan barang.</small>
+          </div>
+          <a class="btn btn-outline btn-sm" href="<?= e(url('profil/riwayat', ['peran' => 'pembeli'])) ?>">Semua Riwayat</a>
+        </div>
+
+        <?php if (count($pesananTerbaru) === 0): ?>
+          <p class="mb-0 text-muted"><em>Belum ada transaksi pembelian. <a href="<?= e(url('/')) ?>">Jelajahi katalog</a></em></p>
+        <?php else: ?>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>No. Pesanan</th><th>Barang</th><th>Penjual</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
+              </thead>
+              <tbody>
+                <?php foreach ($pesananTerbaru as $ps): ?>
+                  <tr>
+                    <td>
+                      <a href="<?= e(url('pembayaran/status', ['nomor' => $ps['nomor']])) ?>" style="font-weight:700;"><?= e($ps['nomor']) ?></a><br />
+                      <small class="text-muted"><?= e(date('d M Y', strtotime($ps['created_at']))) ?></small>
+                    </td>
+                    <td><?= e($ps['barang']) ?></td>
+                    <td><?= e($ps['lawan']) ?></td>
+                    <td><strong><?= rupiah((int) $ps['total']) ?></strong></td>
+                    <td>
+                      <span class="badge <?= $ps['status'] === 'selesai' ? 'badge-ok' : ($ps['status'] === 'retur' || $ps['status'] === 'dibatalkan' ? 'badge-warn' : 'badge-brand') ?>">
+                        <?= e(statusPesananLabel($ps['status'])) ?>
+                      </span>
+                    </td>
+                    <td>
+                      <div class="row-actions" style="gap:6px;">
+                        <a class="btn btn-outline btn-sm" href="<?= e(url('pembayaran/status', ['nomor' => $ps['nomor']])) ?>">Detail</a>
+                        <?php if ($ps['status'] === 'selesai' && empty($ps['sudah_ulas'])): ?>
+                          <a class="btn btn-primary btn-sm" href="<?= e(url('profil/rating', ['kode' => $ps['nomor']])) ?>">Beri Rating</a>
+                        <?php endif; ?>
+                      </div>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php endif; ?>
       </section>
 
       <section class="panel">

@@ -67,14 +67,17 @@ require dirname(__DIR__) . '/partials/header.php';
         <!-- Header Seller Centre -->
         <section class="seller-hero">
           <div class="seller-hero-left">
-            <?php if (!empty($toko['logo'])): ?>
-              <img class="toko-banner-avatar" src="<?= e(upload_url($toko['logo'])) ?>" alt="Logo <?= e($namaToko) ?>" />
-            <?php else: ?>
-              <div class="toko-banner-inisial"><?= e($inisial) ?></div>
-            <?php endif; ?>
+            <?php
+            $avatarAction  = url('aksi/toko/foto');
+            $avatarField   = 'foto_toko';
+            $avatarSrc     = !empty($toko['logo']) ? url($toko['logo']) : '';
+            $avatarInitial = $inisial;
+            $avatarTitle   = 'Ganti Foto Profil Toko';
+            require dirname(__DIR__) . '/partials/avatar_uploader.php';
+            ?>
             <div>
               <div class="toko-banner-title-row">
-                <h1>Seller Centre &middot; <?= e($namaToko) ?></h1>
+                <h1><?= e($namaToko) ?></h1>
                 <?php if ($toko['status_verifikasi'] === 'terverifikasi'): ?>
                   <span class="toko-verified-pill">Terverifikasi</span>
                 <?php else: ?>
@@ -177,8 +180,18 @@ require dirname(__DIR__) . '/partials/header.php';
           </section>
 
           <section class="panel mb-0">
-            <h3 style="margin-bottom:10px;">Informasi Toko &amp; Rekening</h3>
+            <div class="seller-sec-head">
+              <h3 style="margin:0;">Informasi Toko &amp; Rekening</h3>
+              <a class="btn btn-outline btn-sm" href="<?= e(url('seller/saldo')) ?>">Kelola Saldo</a>
+            </div>
             <p style="font-size:13.5px;margin-bottom:12px;"><?= !empty($toko['deskripsi']) ? e($toko['deskripsi']) : '<em class="text-muted">Belum ada deskripsi toko.</em>' ?></p>
+            <div class="panel-soft" style="padding:12px 14px;margin-bottom:10px;">
+              <small style="display:block;margin-bottom:4px;">Alamat Pickup &amp; Kontak</small>
+              <strong><?= e(!empty($toko['alamat_pickup']) ? $toko['alamat_pickup'] : ($lokasi !== '' ? $lokasi : '-')) ?></strong>
+              <?php if (!empty($toko['no_hp'])): ?>
+                <small style="display:block;">HP/WA: <?= e($toko['no_hp']) ?></small>
+              <?php endif; ?>
+            </div>
             <div class="panel-soft" style="padding:12px 14px;">
               <small style="display:block;margin-bottom:4px;">Rekening Pencairan</small>
               <strong><?= e($toko['bank'] ?? '-') ?> &middot; <?= e($toko['no_rekening'] ?? '-') ?></strong>
@@ -193,7 +206,7 @@ require dirname(__DIR__) . '/partials/header.php';
           <div class="page-head" style="margin-bottom:0;">
             <div class="row-actions" style="gap:16px;">
               <?php if (!empty($toko['logo'])): ?>
-                <img src="<?= e(upload_url($toko['logo'])) ?>" alt="Logo Toko" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--line);" />
+                <img src="<?= e(url($toko['logo'])) ?>" alt="Logo Toko" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--line);" />
               <?php else: ?>
                 <div class="toko-banner-inisial"><?= e($inisial) ?></div>
               <?php endif; ?>
@@ -246,11 +259,21 @@ require dirname(__DIR__) . '/partials/header.php';
                 <?php foreach ($produkToko as $produk): ?>
                   <tr>
                     <td>
-                      <?php if ($produk['status'] === 'aktif'): ?>
-                        <a href="<?= e(url('produk/detail', ['id' => (int) $produk['id_produk']])) ?>" style="font-weight:600;"><?= e($produk['judul']) ?></a>
-                      <?php else: ?>
-                        <strong><?= e($produk['judul']) ?></strong>
-                      <?php endif; ?>
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <?php if (!empty($produk['foto_utama'])): ?>
+                          <img src="<?= e(url($produk['foto_utama'])) ?>" alt="<?= e($produk['judul']) ?>" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex-shrink:0;" />
+                        <?php else: ?>
+                          <div style="width:48px;height:48px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);flex-shrink:0;">No Foto</div>
+                        <?php endif; ?>
+                        <div>
+                          <?php if ($produk['status'] === 'aktif'): ?>
+                            <a href="<?= e(url('produk/detail', ['id' => (int) $produk['id_produk']])) ?>" style="font-weight:600;display:block;"><?= e($produk['judul']) ?></a>
+                          <?php else: ?>
+                            <strong style="display:block;"><?= e($produk['judul']) ?></strong>
+                          <?php endif; ?>
+                          <small class="text-muted"><?= e(labelKondisi((string) ($produk['kondisi'] ?? ''))) ?></small>
+                        </div>
+                      </div>
                     </td>
                     <td><?= e($produk['kategori']) ?></td>
                     <td><?= e($produk['ukuran']) ?></td>

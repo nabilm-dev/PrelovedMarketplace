@@ -20,6 +20,14 @@ class AdminController
         $pendingPenarikan = (new PenarikanSaldo())->getPending();
         $daftarKategori   = (new Kategori())->all();
 
+        $ringkasan = \App\Core\Database::getInstance()->fetch(
+            "SELECT
+                (SELECT COUNT(*) FROM users WHERE status = 'aktif') AS total_user,
+                (SELECT COUNT(*) FROM toko WHERE status_verifikasi = 'terverifikasi') AS total_toko,
+                (SELECT COUNT(*) FROM produk WHERE status = 'aktif') AS total_produk,
+                (SELECT COUNT(*) FROM pesanan WHERE status = 'selesai') AS total_selesai"
+        ) ?: ['total_user' => 0, 'total_toko' => 0, 'total_produk' => 0, 'total_selesai' => 0];
+
         view('admin.index', [
             'title'            => 'Panel Admin',
             'pendingToko'      => $pendingToko,
@@ -28,6 +36,7 @@ class AdminController
             'pendingRetur'     => $pendingRetur,
             'pendingPenarikan' => $pendingPenarikan,
             'daftarKategori'   => $daftarKategori,
+            'ringkasan'        => $ringkasan,
         ]);
     }
 

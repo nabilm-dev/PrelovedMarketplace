@@ -4,9 +4,6 @@ namespace App\Models;
 
 use App\Core\Database;
 
-/**
- * Model Pesanan untuk mengelola siklus transaksi, escrow, pengiriman, dan riwayat pesanan.
- */
 class Pesanan
 {
     private function db(): Database
@@ -14,10 +11,6 @@ class Pesanan
         return Database::getInstance();
     }
 
-    /**
-     * Buat pesanan di database dari data $_SESSION['checkout'].
-     * Mengembalikan nomor pesanan pertama yang dibuat.
-     */
     public function buatDariCheckout(int $pembeliId, array $checkout): string
     {
         $items = $checkout['items'] ?? [];
@@ -225,9 +218,6 @@ class Pesanan
         }
     }
 
-    /**
-     * Ambil detail pesanan lengkap beserta item, pengiriman, pembayaran, retur, dan timeline.
-     */
     public function findByNomor(string $nomor): ?array
     {
         $row = $this->db()->fetch(
@@ -267,9 +257,6 @@ class Pesanan
         return $row;
     }
 
-    /**
-     * Ubah status pesanan menjadi 'dikirim', simpan nomor resi, dan kirim notifikasi ke pembeli.
-     */
     public function kirim(array $pesanan, string $noResi = ''): void
     {
         $pdo = $this->db()->getConnection();
@@ -299,9 +286,6 @@ class Pesanan
         }
     }
 
-    /**
-     * Selesaikan pesanan saat barang diterima dan teruskan dana escrow (dikurangi komisi) ke saldo toko.
-     */
     public function selesai(array $pesanan): void
     {
         $pdo = $this->db()->getConnection();
@@ -347,9 +331,6 @@ class Pesanan
         }
     }
 
-    /**
-     * Batalkan pesanan, kembalikan status produk menjadi aktif, dan refund dana non-COD ke saldo pembeli.
-     */
     public function batal(array $pesanan): void
     {
         $pdo = $this->db()->getConnection();
@@ -384,9 +365,6 @@ class Pesanan
         }
     }
 
-    /**
-     * Hitung total pembelian dan jumlah pesanan aktif milik pembeli.
-     */
     public function getBuyerStats(int $buyerId): array
     {
         $pdo  = $this->db()->getConnection();
@@ -404,9 +382,6 @@ class Pesanan
         ];
     }
 
-    /**
-     * Hitung jumlah pesanan berstatus 'selesai' untuk toko tertentu.
-     */
     public function countCompletedByToko(int $tokoId): int
     {
         $pdo  = $this->db()->getConnection();
@@ -415,9 +390,6 @@ class Pesanan
         return (int) ($stmt->fetchColumn() ?: 0);
     }
 
-    /**
-     * Ambil daftar pesanan selesai milik pembeli yang belum diberi ulasan.
-     */
     public function getEligibleForReview(int $buyerId): array
     {
         $pdo  = $this->db()->getConnection();
@@ -436,9 +408,6 @@ class Pesanan
         return $stmt->fetchAll();
     }
 
-    /**
-     * Cari data pesanan selesai milik pembeli untuk keperluan pengiriman ulasan.
-     */
     public function findForReview(string $nomorPesanan, int $buyerId): ?array
     {
         $pdo  = $this->db()->getConnection();
@@ -454,9 +423,6 @@ class Pesanan
         return $row ?: null;
     }
 
-    /**
-     * Ambil riwayat transaksi berdasarkan peran ('pembeli' atau 'penjual') dan filter status opsional.
-     */
     public function getHistory(int $userId, string $peran = 'pembeli', string $statusFilter = ''): array
     {
         $pdo       = $this->db()->getConnection();
@@ -483,9 +449,6 @@ class Pesanan
         return $stmt->fetchAll();
     }
 
-    /**
-     * Ambil daftar pesanan terbaru antara dua pengguna untuk ditampilkan pada konteks chat.
-     */
     public function getOrdersBetween(int $userId, int $lawanId, int $limit = 10): array
     {
         $pdo  = $this->db()->getConnection();

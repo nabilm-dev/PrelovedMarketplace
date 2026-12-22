@@ -2,10 +2,6 @@
 
 namespace App\Models;
 
-/**
- * Keranjang belanja berbasis session.
- * Struktur: $_SESSION['keranjang'] = [ id_produk => jumlah ].
- */
 class Keranjang
 {
     private function sesi(): array

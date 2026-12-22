@@ -4,14 +4,8 @@ namespace App\Models;
 
 use App\Core\BaseModel;
 
-/**
- * Model untuk mengelola pengajuan, konfirmasi, dan penolakan penarikan saldo toko.
- */
 class PenarikanSaldo extends BaseModel
 {
-    /**
-     * Ambil riwayat penarikan saldo milik satu toko dari yang terbaru.
-     */
     public function getByToko(int $tokoId): array
     {
         $stmt = $this->db->prepare('SELECT * FROM penarikan_saldo WHERE toko_id = ? ORDER BY created_at DESC');
@@ -19,9 +13,6 @@ class PenarikanSaldo extends BaseModel
         return $stmt->fetchAll();
     }
 
-    /**
-     * Ambil daftar pengajuan penarikan saldo berstatus 'diajukan' untuk panel admin.
-     */
     public function getPending(): array
     {
         return $this->db->query(
@@ -34,9 +25,6 @@ class PenarikanSaldo extends BaseModel
         )->fetchAll();
     }
 
-    /**
-     * Cari data penarikan saldo beserta info toko dan pemiliknya.
-     */
     public function findById(int $idPenarikan): ?array
     {
         $stmt = $this->db->prepare(
@@ -50,9 +38,6 @@ class PenarikanSaldo extends BaseModel
         return $row ?: null;
     }
 
-    /**
-     * Tandai pengajuan penarikan saldo sudah ditransfer oleh admin.
-     */
     public function konfirmasiTransfer(int $idPenarikan, int $adminId): void
     {
         $this->db->prepare(
@@ -62,9 +47,6 @@ class PenarikanSaldo extends BaseModel
         )->execute([$adminId, $idPenarikan]);
     }
 
-    /**
-     * Tolak pengajuan penarikan saldo dan kembalikan nominalnya ke saldo toko.
-     */
     public function tolakDanKembalikan(array $penarikan, string $catatan, int $adminId): void
     {
         $this->db->beginTransaction();
@@ -88,9 +70,6 @@ class PenarikanSaldo extends BaseModel
         }
     }
 
-    /**
-     * Potong saldo toko dan buat pengajuan penarikan baru berstatus 'diajukan'.
-     */
     public function tarik(int $tokoId, int $jumlah, string $bank, string $noRekening, string $namaRekening): void
     {
         $this->db->beginTransaction();

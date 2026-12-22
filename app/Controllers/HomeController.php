@@ -46,15 +46,13 @@ class HomeController
         $semuaProduk = $produkModel->all();
         $activeIds   = array_column($semuaProduk, 'id');
 
-        // [DAA] Pipeline Linear Search / Filtering O(n) dilanjutkan Quick Sort O(n log n)
         $tStart      = hrtime(true);
         $terfilter   = $produkModel->filter($semuaProduk, $filter);
         $hasil       = $produkModel->sort($terfilter, $urutan);
         $durasiMs    = round((hrtime(true) - $tStart) / 1_000_000, 3);
         $arahUrutan  = $produkModel->sortDirection($urutan);
 
-        // [DAA] Array Slicing / Pagination O(k): ambil subset produk untuk halaman aktif
-        $perHalaman   = 6;
+        $perHalaman   = 10;
         $totalHasil   = count($hasil);
         $totalHalaman = max(1, (int) ceil($totalHasil / $perHalaman));
         $halaman      = min(max(1, (int) ($_GET['hal'] ?? 1)), $totalHalaman);
@@ -88,9 +86,6 @@ class HomeController
         ]);
     }
 
-    /**
-     * Halaman pencarian dan direktori toko terverifikasi.
-     */
     public function toko(): void
     {
         $produkModel    = new Produk();
@@ -121,9 +116,6 @@ class HomeController
         ]);
     }
 
-    /**
-     * Halaman profil & katalog khusus satu toko.
-     */
     public function tokoDetail(): void
     {
         $produkModel    = new Produk();

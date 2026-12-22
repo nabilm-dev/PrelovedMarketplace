@@ -28,6 +28,8 @@ require dirname(__DIR__) . '/partials/header.php';
       <div class="stat-card"><small>Toko Menunggu Verifikasi</small><div class="stat-val"><?= count($pendingToko) ?></div></div>
       <div class="stat-card"><small>Produk Menunggu Validasi</small><div class="stat-val"><?= count($pendingProduk) ?></div></div>
       <div class="stat-card"><small>Pengajuan Retur</small><div class="stat-val"><?= count($pendingRetur) ?></div></div>
+      <div class="stat-card"><small>Penarikan Saldo</small><div class="stat-val"><?= count($pendingPenarikan ?? []) ?></div></div>
+      <div class="stat-card"><small>Platform Aktif</small><div class="stat-val" style="font-size:1rem;"><?= (int) ($ringkasan['total_produk'] ?? 0) ?> Produk &middot; <?= (int) ($ringkasan['total_toko'] ?? 0) ?> Toko</div><small class="text-muted"><?= (int) ($ringkasan['total_user'] ?? 0) ?> User &middot; <?= (int) ($ringkasan['total_selesai'] ?? 0) ?> Selesai</small></div>
     </div>
 
     <div class="stack">
@@ -39,36 +41,17 @@ require dirname(__DIR__) . '/partials/header.php';
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Foto &amp; KTP</th><th>Toko</th><th>Pemohon</th><th>Lokasi &amp; Rekening</th><th>Aksi</th></tr>
+                <tr><th>Toko</th><th>Pemohon</th><th>Lokasi</th><th>Aksi</th></tr>
               </thead>
               <tbody>
-                <?php foreach ($pendingToko as $t): ?>
+                <?php foreach ($pendingToko as $idx => $t): ?>
                   <tr>
-                    <td style="min-width:120px;">
-                      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                        <?php if (!empty($t['logo'])): ?>
-                          <a href="<?= e(url($t['logo'])) ?>" data-lightbox title="Logo Toko (klik untuk perbesar)">
-                            <img src="<?= e(url($t['logo'])) ?>" alt="Logo <?= e($t['nama_toko']) ?>" style="width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px solid var(--line);" />
-                          </a>
-                        <?php endif; ?>
-                        <?php if (!empty($t['foto_ktp'])): ?>
-                          <a href="<?= e(url($t['foto_ktp'])) ?>" data-lightbox title="Foto KTP (klik untuk perbesar)">
-                            <img src="<?= e(url($t['foto_ktp'])) ?>" alt="KTP <?= e($t['nama_toko']) ?>" style="width:72px;height:52px;object-fit:cover;border-radius:6px;border:1px solid var(--line);" />
-                          </a>
-                        <?php endif; ?>
-                        <?php if (empty($t['logo']) && empty($t['foto_ktp'])): ?>
-                          <small class="text-muted">Tidak ada foto</small>
-                        <?php endif; ?>
-                      </div>
-                    </td>
-                    <td><strong><?= e($t['nama_toko']) ?></strong><br /><small><?= e($t['deskripsi'] ?? '') ?></small></td>
-                    <td><?= e($t['nama_user']) ?><br /><small><?= e($t['email']) ?></small></td>
+                    <td><strong><?= e($t['nama_toko']) ?></strong><br /><small class="text-muted"><?= e($t['bank'] ?? '') ?> <?= e($t['no_rekening'] ?? '') ?></small></td>
+                    <td><?= e($t['nama_user']) ?><br /><small class="text-muted"><?= e($t['email']) ?></small></td>
+                    <td><?= e(trim(($t['kota'] ?? '') . ', ' . ($t['provinsi'] ?? ''), ', ')) ?></td>
                     <td>
-                      <?= e(trim(($t['kota'] ?? '') . ', ' . ($t['provinsi'] ?? ''), ', ')) ?><br />
-                      <small><?= e($t['bank'] ?? '') ?> <?= e($t['no_rekening'] ?? '') ?> a.n. <?= e($t['nama_rekening'] ?? '') ?></small>
-                    </td>
-                    <td>
-                      <div class="stack" style="gap:6px;">
+                      <div class="row-actions" style="gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="bukaDetailAdmin('detail-toko-<?= $idx ?>', 'Detail Pendaftaran Toko')">Detail</button>
                         <form action="<?= e(url('aksi/admin/seller')) ?>" method="POST">
                           <?= csrf_field() ?>
                           <input type="hidden" name="toko_id" value="<?= (int) $t['id_toko'] ?>" />
@@ -79,10 +62,26 @@ require dirname(__DIR__) . '/partials/header.php';
                           <?= csrf_field() ?>
                           <input type="hidden" name="toko_id" value="<?= (int) $t['id_toko'] ?>" />
                           <input type="hidden" name="aksi" value="tolak" />
-                          <input type="text" name="alasan_tolak" placeholder="Alasan tolak" maxlength="200" style="width:140px;padding:5px 8px;font-size:12.5px;" />
+                          <input type="text" name="alasan_tolak" placeholder="Alasan tolak" maxlength="200" style="width:120px;padding:5px 8px;font-size:12.5px;" />
                           <button type="submit" class="btn-danger btn-sm">Tolak</button>
                         </form>
                       </div>
+                      <template id="detail-toko-<?= $idx ?>">
+                        <div class="stack" style="gap:12px;">
+                          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;">
+                            <?php if (!empty($t['logo'])): ?>
+                              <div><small class="text-muted" style="display:block;margin-bottom:4px;">Logo Toko</small><a href="<?= e(url($t['logo'])) ?>" data-lightbox><img src="<?= e(url($t['logo'])) ?>" alt="Logo" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);" /></a></div>
+                            <?php endif; ?>
+                            <?php if (!empty($t['foto_ktp'])): ?>
+                              <div><small class="text-muted" style="display:block;margin-bottom:4px;">Foto KTP (klik untuk perbesar)</small><a href="<?= e(url($t['foto_ktp'])) ?>" data-lightbox><img src="<?= e(url($t['foto_ktp'])) ?>" alt="KTP" style="width:130px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);" /></a></div>
+                            <?php endif; ?>
+                          </div>
+                          <div><strong><?= e($t['nama_toko']) ?></strong><br /><small><?= e($t['deskripsi'] ?? '-') ?></small></div>
+                          <div><small class="text-muted">Pemohon:</small><br /><?= e($t['nama_user']) ?> (<?= e($t['email']) ?>) <?= !empty($t['no_hp']) ? '&middot; ' . e($t['no_hp']) : '' ?></div>
+                          <div><small class="text-muted">Alamat Pickup:</small><br /><?= e($t['alamat_pickup'] ?? '-') ?><br /><?= e(trim(($t['kota'] ?? '') . ', ' . ($t['provinsi'] ?? ''), ', ')) ?></div>
+                          <div><small class="text-muted">Rekening Pencairan:</small><br /><?= e($t['bank'] ?? '') ?> &middot; <?= e($t['no_rekening'] ?? '') ?> a.n. <?= e($t['nama_rekening'] ?? '') ?></div>
+                        </div>
+                      </template>
                     </td>
                   </tr>
                 <?php endforeach; ?>
@@ -100,36 +99,28 @@ require dirname(__DIR__) . '/partials/header.php';
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Foto</th><th>Produk</th><th>Toko</th><th>Harga &amp; Detail</th><th>Aksi</th></tr>
+                <tr><th>Produk</th><th>Toko</th><th>Harga</th><th>Aksi</th></tr>
               </thead>
               <tbody>
-                <?php foreach ($pendingProduk as $p): ?>
+                <?php foreach ($pendingProduk as $idx => $p): ?>
                   <?php $fotos = $fotoProdukMap[(int) $p['id_produk']] ?? []; ?>
                   <tr>
-                    <td style="min-width:120px;">
-                      <?php if ($fotos): ?>
-                        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                          <?php foreach ($fotos as $fPath): ?>
-                            <a href="<?= e(url($fPath)) ?>" data-lightbox title="Klik untuk perbesar">
-                              <img src="<?= e(url($fPath)) ?>" alt="<?= e($p['judul']) ?>" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--line);" />
-                            </a>
-                          <?php endforeach; ?>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <?php if (!empty($fotos[0])): ?>
+                          <img src="<?= e(url($fotos[0])) ?>" alt="<?= e($p['judul']) ?>" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex-shrink:0;" />
+                        <?php endif; ?>
+                        <div>
+                          <strong><?= e($p['judul']) ?></strong><br />
+                          <small class="text-muted"><?= e($p['kategori']) ?> &middot; <?= e($p['kondisi']) ?> &middot; <?= count($fotos) ?> foto</small>
                         </div>
-                      <?php else: ?>
-                        <small class="text-muted">Tidak ada foto</small>
-                      <?php endif; ?>
+                      </div>
                     </td>
+                    <td><?= e($p['nama_toko']) ?><br /><small class="text-muted"><?= e($p['penjual']) ?></small></td>
+                    <td><strong><?= rupiah((int) $p['harga']) ?></strong><br /><small class="text-muted"><?= e($p['lokasi']) ?></small></td>
                     <td>
-                      <strong><?= e($p['judul']) ?></strong><br />
-                      <small><?= e($p['kategori']) ?> &middot; Uk. <?= e($p['ukuran']) ?> &middot; <?= e($p['kondisi']) ?> &middot; <?= (int) $p['berat_gram'] ?>g</small>
-                      <?php if (!empty($p['deskripsi'])): ?>
-                        <br /><small class="text-muted"><?= e(mb_strimwidth($p['deskripsi'], 0, 100, '...')) ?></small>
-                      <?php endif; ?>
-                    </td>
-                    <td><?= e($p['nama_toko']) ?><br /><small><?= e($p['penjual']) ?></small></td>
-                    <td><strong><?= rupiah((int) $p['harga']) ?></strong><br /><small><?= e($p['lokasi']) ?></small></td>
-                    <td>
-                      <div class="stack" style="gap:6px;">
+                      <div class="row-actions" style="gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="bukaDetailAdmin('detail-produk-<?= $idx ?>', 'Detail Barang Penjualan')">Detail</button>
                         <form action="<?= e(url('aksi/admin/produk')) ?>" method="POST">
                           <?= csrf_field() ?>
                           <input type="hidden" name="produk_id" value="<?= (int) $p['id_produk'] ?>" />
@@ -140,10 +131,26 @@ require dirname(__DIR__) . '/partials/header.php';
                           <?= csrf_field() ?>
                           <input type="hidden" name="produk_id" value="<?= (int) $p['id_produk'] ?>" />
                           <input type="hidden" name="aksi" value="tolak" />
-                          <input type="text" name="alasan_tolak" placeholder="Alasan tolak" maxlength="200" style="width:140px;padding:5px 8px;font-size:12.5px;" />
+                          <input type="text" name="alasan_tolak" placeholder="Alasan tolak" maxlength="200" style="width:120px;padding:5px 8px;font-size:12.5px;" />
                           <button type="submit" class="btn-danger btn-sm">Tolak</button>
                         </form>
                       </div>
+                      <template id="detail-produk-<?= $idx ?>">
+                        <div class="stack" style="gap:12px;">
+                          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                            <?php if ($fotos): ?>
+                              <?php foreach ($fotos as $fPath): ?>
+                                <a href="<?= e(url($fPath)) ?>" data-lightbox><img src="<?= e(url($fPath)) ?>" alt="Foto" style="width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line);" /></a>
+                              <?php endforeach; ?>
+                            <?php else: ?>
+                              <small class="text-muted">Tidak ada foto</small>
+                            <?php endif; ?>
+                          </div>
+                          <div><strong><?= e($p['judul']) ?></strong> &middot; <strong><?= rupiah((int) $p['harga']) ?></strong><br /><small><?= e($p['kategori']) ?> &middot; Uk. <?= e($p['ukuran']) ?> &middot; <?= e($p['kondisi']) ?> &middot; <?= (int) $p['berat_gram'] ?>g</small></div>
+                          <div><small class="text-muted">Toko &amp; Lokasi:</small><br /><?= e($p['nama_toko']) ?> (<?= e($p['penjual']) ?>) &middot; <?= e($p['lokasi']) ?></div>
+                          <div><small class="text-muted">Deskripsi:</small><br /><?= nl2br(e($p['deskripsi'] ?? '-')) ?></div>
+                        </div>
+                      </template>
                     </td>
                   </tr>
                 <?php endforeach; ?>
@@ -161,50 +168,29 @@ require dirname(__DIR__) . '/partials/header.php';
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Barang &amp; Bukti</th><th>Pesanan</th><th>Pembeli</th><th>Alasan &amp; Bentuk Dana</th><th>Aksi</th></tr>
+                <tr><th>Pesanan</th><th>Pembeli &amp; Penjual</th><th>Alasan &amp; Status</th><th>Aksi</th></tr>
               </thead>
               <tbody>
-                <?php foreach ($pendingRetur as $r): ?>
+                <?php foreach ($pendingRetur as $idx => $r): ?>
                   <tr>
-                    <td style="min-width:130px;">
-                      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                        <?php if (!empty($r['foto_barang'])): ?>
-                          <a href="<?= e(url($r['foto_barang'])) ?>" data-lightbox title="Foto Barang Pesanan">
-                            <img src="<?= e(url($r['foto_barang'])) ?>" alt="Foto Barang" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--line);" />
-                          </a>
-                        <?php endif; ?>
-                        <?php if (!empty($r['bukti_path'])): ?>
-                          <?php if (is_video_path($r['bukti_path'])): ?>
-                            <a href="<?= e(url($r['bukti_path'])) ?>" target="_blank" rel="noopener" class="badge badge-warn" style="align-self:center;">Video Bukti &#9654;</a>
-                          <?php else: ?>
-                            <a href="<?= e(url($r['bukti_path'])) ?>" data-lightbox title="Foto Bukti Retur Pembeli">
-                              <img src="<?= e(url($r['bukti_path'])) ?>" alt="Bukti Retur" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:2px solid var(--danger);" />
-                            </a>
-                          <?php endif; ?>
-                        <?php endif; ?>
-                        <?php if (empty($r['foto_barang']) && empty($r['bukti_path'])): ?>
-                          <small class="text-muted">Tidak ada foto</small>
-                        <?php endif; ?>
-                      </div>
-                    </td>
                     <td>
                       <a href="<?= e(url('pembayaran/status', ['nomor' => $r['nomor']])) ?>" style="font-weight:600;"><?= e($r['nomor']) ?></a><br />
                       <small><?= e($r['barang']) ?></small><br />
                       <small><strong><?= rupiah((int) $r['total']) ?></strong></small>
                     </td>
-                    <td><?= e($r['pembeli']) ?></td>
                     <td>
-                      <strong><?= e($r['alasan']) ?></strong><br />
-                      <small><?= e($r['deskripsi'] ?? '') ?></small><br />
-                      <small class="text-muted">
-                        <?= $r['metode_bayar'] === 'cod'
-                            ? 'Dana: COD (refund langsung antar pembeli &amp; penjual)'
-                            : 'Dana: Escrow Narahika (refund ke metode asal pembeli)' ?>
-                      </small>
+                      <strong>Pembeli:</strong> <?= e($r['pembeli']) ?><br />
+                      <small class="text-muted"><strong>Penjual:</strong> <?= e($r['nama_toko'] ?? '-') ?><?= !empty($r['penjual']) ? ' (' . e($r['penjual']) . ')' : '' ?></small>
                     </td>
                     <td>
-                      <div class="stack" style="gap:6px;">
-                        <a class="btn btn-outline btn-sm" href="<?= e(url('pembayaran/status', ['nomor' => $r['nomor']])) ?>">Review Barang</a>
+                      <span class="badge <?= ($r['status'] ?? '') === 'diajukan' ? 'badge-warn' : 'badge-brand' ?>" style="margin-bottom:4px;">
+                        <?= ($r['status'] ?? '') === 'diajukan' ? 'Menunggu Validasi' : (!empty($r['resi_retur']) ? 'Resi Balik Diinput' : 'Menunggu Kirim Balik') ?>
+                      </span><br />
+                      <strong><?= e($r['alasan']) ?></strong>
+                    </td>
+                    <td>
+                      <div class="row-actions" style="gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="bukaDetailAdmin('detail-retur-<?= $idx ?>', 'Detail Pengajuan Retur')">Detail</button>
                         <?php if (($r['status'] ?? '') === 'diajukan'): ?>
                           <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST">
                             <?= csrf_field() ?>
@@ -216,15 +202,10 @@ require dirname(__DIR__) . '/partials/header.php';
                             <?= csrf_field() ?>
                             <input type="hidden" name="retur_id" value="<?= (int) $r['id_retur'] ?>" />
                             <input type="hidden" name="aksi" value="tolak" />
-                            <input type="text" name="catatan_admin" placeholder="Catatan penolakan" maxlength="200" style="width:140px;padding:5px 8px;font-size:12.5px;" />
+                            <input type="text" name="catatan_admin" placeholder="Catatan penolakan" maxlength="200" style="width:120px;padding:5px 8px;font-size:12.5px;" />
                             <button type="submit" class="btn-danger btn-sm">Tolak</button>
                           </form>
                         <?php else: ?>
-                          <small class="text-muted">
-                            <?= !empty($r['resi_retur'])
-                                ? 'Resi balik: ' . e($r['kurir_retur'] ?? '-') . ' (' . e($r['resi_retur']) . ')'
-                                : 'Menunggu pembeli kirim balik' ?>
-                          </small>
                           <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST">
                             <?= csrf_field() ?>
                             <input type="hidden" name="retur_id" value="<?= (int) $r['id_retur'] ?>" />
@@ -233,6 +214,33 @@ require dirname(__DIR__) . '/partials/header.php';
                           </form>
                         <?php endif; ?>
                       </div>
+                      <template id="detail-retur-<?= $idx ?>">
+                        <div class="stack" style="gap:12px;">
+                          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;">
+                            <?php if (!empty($r['foto_barang'])): ?>
+                              <div><small class="text-muted" style="display:block;margin-bottom:4px;">Foto Barang</small><a href="<?= e(url($r['foto_barang'])) ?>" data-lightbox><img src="<?= e(url($r['foto_barang'])) ?>" alt="Barang" style="width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line);" /></a></div>
+                            <?php endif; ?>
+                            <?php if (!empty($r['bukti_path'])): ?>
+                              <div>
+                                <small class="text-muted" style="display:block;margin-bottom:4px;">Bukti Retur Pembeli</small>
+                                <?php if (is_video_path($r['bukti_path'])): ?>
+                                  <video controls preload="metadata" style="width:260px;max-width:100%;max-height:180px;border-radius:8px;border:1px solid var(--line);background:#000;display:block;">
+                                    <source src="<?= e(url($r['bukti_path'])) ?>" />
+                                  </video>
+                                <?php else: ?>
+                                  <a href="<?= e(url($r['bukti_path'])) ?>" data-lightbox><img src="<?= e(url($r['bukti_path'])) ?>" alt="Bukti" style="width:76px;height:76px;object-fit:cover;border-radius:8px;border:2px solid var(--danger);" /></a>
+                                <?php endif; ?>
+                              </div>
+                            <?php endif; ?>
+                          </div>
+                          <div><strong>Alasan:</strong> <?= e($r['alasan']) ?><?php if (!empty($r['deskripsi'])): ?><br /><?= nl2br(e($r['deskripsi'])) ?><?php endif; ?></div>
+                          <div><small class="text-muted">Pesanan &amp; Dana:</small><br /><?= e($r['nomor']) ?> &middot; <?= rupiah((int) $r['total']) ?> (<?= $r['metode_bayar'] === 'cod' ? 'COD' : 'Escrow Narahika' ?>)</div>
+                          <?php if (!empty($r['resi_retur'])): ?>
+                            <div><small class="text-muted">Pengiriman Balik:</small><br /><?= e($r['kurir_retur'] ?? '-') ?> &middot; Resi: <code><?= e($r['resi_retur']) ?></code></div>
+                          <?php endif; ?>
+                          <div><a class="btn btn-outline btn-sm" href="<?= e(url('pembayaran/status', ['nomor' => $r['nomor']])) ?>">Buka Halaman Pesanan &rarr;</a></div>
+                        </div>
+                      </template>
                     </td>
                   </tr>
                 <?php endforeach; ?>
@@ -314,5 +322,38 @@ require dirname(__DIR__) . '/partials/header.php';
       </section>
     </div>
   </main>
+
+  <div id="admin-detail-modal" style="display:none;position:fixed;inset:0;z-index:9990;background:rgba(2,6,23,0.7);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)tutupDetailAdmin();">
+    <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow-y:auto;padding:18px 20px;box-shadow:var(--shadow-lg);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line);">
+        <strong id="admin-detail-judul" style="font-size:16px;">Detail</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="tutupDetailAdmin()">&times; Tutup</button>
+      </div>
+      <div id="admin-detail-isi"></div>
+    </div>
+  </div>
+
+  <script>
+    function bukaDetailAdmin(tplId, judul) {
+      var tpl = document.getElementById(tplId);
+      var modal = document.getElementById('admin-detail-modal');
+      if (modal && modal.parentNode !== document.body) {
+        document.body.appendChild(modal);
+      }
+      var body = document.getElementById('admin-detail-isi');
+      var titleEl = document.getElementById('admin-detail-judul');
+      if (!tpl || !modal || !body) return;
+      titleEl.textContent = judul || 'Detail';
+      body.innerHTML = tpl.innerHTML;
+      modal.style.display = 'flex';
+    }
+    function tutupDetailAdmin() {
+      var modal = document.getElementById('admin-detail-modal');
+      if (modal) modal.style.display = 'none';
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') tutupDetailAdmin();
+    });
+  </script>
 
 <?php require dirname(__DIR__) . '/partials/footer.php'; ?>

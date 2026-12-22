@@ -49,4 +49,14 @@ class Notifikasi extends BaseModel
         $stmt->execute([$userId]);
         return (int) ($stmt->fetchColumn() ?: 0);
     }
+
+    public function hapusUntukUser(int $idNotif, int $userId): bool
+    {
+        if ($idNotif <= 0 || $userId <= 0) {
+            return false;
+        }
+        $stmt = $this->db->prepare('DELETE FROM notifikasi WHERE id_notifikasi = ? AND user_id = ?');
+        $stmt->execute([$idNotif, $userId]);
+        return $stmt->rowCount() > 0;
+    }
 }

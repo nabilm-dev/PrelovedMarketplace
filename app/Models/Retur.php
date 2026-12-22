@@ -11,11 +11,14 @@ class Retur extends BaseModel
     {
         return $this->db->query(
             "SELECT r.*, p.nomor, p.total, p.metode_bayar, u.nama AS pembeli,
+                    t.nama_toko, u_penjual.nama AS penjual,
                     COALESCE((SELECT pi.judul FROM pesanan_item pi WHERE pi.pesanan_id = p.id_pesanan LIMIT 1), '-') AS barang,
                     (SELECT pi.foto_path FROM pesanan_item pi WHERE pi.pesanan_id = p.id_pesanan LIMIT 1) AS foto_barang
              FROM retur r
-             INNER JOIN pesanan p ON p.id_pesanan = r.pesanan_id
-             INNER JOIN users u   ON u.id_user = r.pembeli_id
+             INNER JOIN pesanan p       ON p.id_pesanan = r.pesanan_id
+             INNER JOIN users u         ON u.id_user = r.pembeli_id
+             LEFT JOIN toko t           ON t.id_toko = p.toko_id
+             LEFT JOIN users u_penjual  ON u_penjual.id_user = p.penjual_id
              WHERE r.status IN ('diajukan', 'diproses')
              ORDER BY FIELD(r.status, 'diajukan', 'diproses'), r.created_at ASC"
         )->fetchAll();
@@ -43,9 +46,6 @@ class Retur extends BaseModel
         )->execute([$pesananId, $pembeliId, $alasan, $deskripsi, $buktiPath]);
     }
 
-    /**
-     * Admin menyetujui pengajuan retur agar pembeli mengirim barang kembali ke penjual.
-     */
     public function approveReturn(int $idRetur, int $pesananId, string $catatan, int $adminId): void
     {
         $this->db->beginTransaction();
@@ -68,9 +68,6 @@ class Retur extends BaseModel
         }
     }
 
-    /**
-     * Pembeli menginput kurir dan nomor resi pengiriman balik barang retur.
-     */
     public function submitReturnShipping(int $idRetur, int $pesananId, string $kurir, string $resi): void
     {
         $this->db->beginTransaction();

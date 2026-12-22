@@ -59,9 +59,6 @@ class ChatController
         ]);
     }
 
-    /**
-     * Endpoint polling JSON untuk memperbarui daftar pesan chat secara berkala tanpa refresh.
-     */
     public function poll(): void
     {
         require_login();

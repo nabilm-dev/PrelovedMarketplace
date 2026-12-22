@@ -77,9 +77,6 @@ class KeranjangController
         redirect('/keranjang');
     }
 
-    /**
-     * Logika halaman checkout: validasi alamat, hitung ongkir, buat tagihan.
-     */
     public function checkout(): void
     {
         require_login();
@@ -172,6 +169,10 @@ class KeranjangController
 
             foreach ($data as $kunci => $nilai) {
                 $data[$kunci] = trim((string) ($_POST[$kunci] ?? $nilai));
+            }
+            $kelurahan = trim((string) ($_POST['kelurahan'] ?? ''));
+            if ($kelurahan !== '' && $data['alamat'] !== '' && stripos($data['alamat'], $kelurahan) === false) {
+                $data['alamat'] = 'Kel./Desa ' . $kelurahan . ', ' . $data['alamat'];
             }
 
             if ($data['nama'] === '') {

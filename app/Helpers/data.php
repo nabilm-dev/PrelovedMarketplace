@@ -5,6 +5,16 @@ function rupiah(int $angka): string
     return "Rp" . number_format($angka, 0, ",", ".");
 }
 
+function labelKondisi(string $kode): string
+{
+    $peta = [
+        "like_new"   => "Like New",
+        "bekas_baik" => "Good Condition",
+        "ada_minus"  => "Minus",
+    ];
+    return $peta[$kode] ?? $kode;
+}
+
 function produkById(array $produk, int $id): ?array
 {
     foreach ($produk as $item) {
@@ -147,10 +157,6 @@ function keranjangKosongkan(): void
     $_SESSION["keranjang"] = [];
 }
 
-/**
- * Ambil isi keranjang lengkap dengan data produk.
- * Produk yang sudah tidak ada di data (mis. dihapus penjual) otomatis dilewati.
- */
 function keranjangIsi(array $semuaProduk): array
 {
     $userId = (int) ($_SESSION["user_id"] ?? 0);
@@ -225,9 +231,6 @@ function keranjangBerat(array $isi): int
     return $total;
 }
 
-/**
- * Hitung ongkos kirim: tarif_dasar_kurir x berat_kg (ceil) x faktor_zona, dibulatkan ke atas per Rp500.
- */
 function daftarKurir(): array
 {
     return [
@@ -417,10 +420,6 @@ function labelMetodeBayar(string $metode): string
     return $daftar[$metode] ?? $metode;
 }
 
-/**
- * Buat pesanan dari data checkout, lalu simpan di session.
- * Mengembalikan data pesanan lengkap.
- */
 function pesananBuat(array $checkout): array
 {
     $metode = $checkout["metode_bayar"] ?? "transfer";
@@ -567,5 +566,225 @@ function nomor_virtual_account(string $nomorPesanan, string $bank = "8808"): str
     $angka = str_pad($angka, 12, "0");
 
     return $bank . " " . substr($angka, 0, 4) . " " . substr($angka, 4, 4) . " " . substr($angka, 8, 4);
+}
+
+function koordinatWilayah(string $kota = '', string $provinsi = ''): array
+{
+    $kotaMap = [
+        'jakarta'        => [-6.2088, 106.8456, 'Jakarta'],
+        'bogor'          => [-6.5971, 106.8060, 'Bogor'],
+        'depok'          => [-6.4025, 106.7942, 'Depok'],
+        'tangerang'      => [-6.1783, 106.6319, 'Tangerang'],
+        'bekasi'         => [-6.2383, 106.9756, 'Bekasi'],
+        'bandung'        => [-6.9175, 107.6191, 'Bandung'],
+        'cimahi'         => [-6.8722, 107.5425, 'Cimahi'],
+        'cirebon'        => [-6.7320, 108.5523, 'Cirebon'],
+        'tasikmalaya'    => [-7.3274, 108.2207, 'Tasikmalaya'],
+        'semarang'       => [-6.9667, 110.4167, 'Semarang'],
+        'solo'           => [-7.5755, 110.8243, 'Surakarta'],
+        'surakarta'      => [-7.5755, 110.8243, 'Surakarta'],
+        'magelang'       => [-7.4797, 110.2177, 'Magelang'],
+        'purwokerto'     => [-7.4243, 109.2396, 'Purwokerto'],
+        'yogyakarta'     => [-7.7956, 110.3695, 'Yogyakarta'],
+        'sleman'         => [-7.7162, 110.3556, 'Sleman'],
+        'bantul'         => [-7.8880, 110.3289, 'Bantul'],
+        'surabaya'       => [-7.2575, 112.7521, 'Surabaya'],
+        'sidoarjo'       => [-7.4478, 112.7183, 'Sidoarjo'],
+        'gresik'         => [-7.1566, 112.6555, 'Gresik'],
+        'malang'         => [-7.9666, 112.6326, 'Malang'],
+        'kediri'         => [-7.8480, 112.0178, 'Kediri'],
+        'jember'         => [-8.1845, 113.6681, 'Jember'],
+        'denpasar'       => [-8.6705, 115.2126, 'Denpasar'],
+        'badung'         => [-8.5819, 115.1771, 'Badung'],
+        'medan'          => [3.5952, 98.6722, 'Medan'],
+        'binjai'         => [3.6001, 98.4854, 'Binjai'],
+        'padang'         => [-0.9471, 100.4172, 'Padang'],
+        'pekanbaru'      => [0.5071, 101.4478, 'Pekanbaru'],
+        'batam'          => [1.0456, 104.0305, 'Batam'],
+        'palembang'      => [-2.9761, 104.7754, 'Palembang'],
+        'lampung'        => [-5.4292, 105.2610, 'Bandar Lampung'],
+        'jambi'          => [-1.6101, 103.6131, 'Jambi'],
+        'bengkulu'       => [-3.7928, 102.2608, 'Bengkulu'],
+        'pontianak'      => [-0.0263, 109.3425, 'Pontianak'],
+        'banjarmasin'    => [-3.3194, 114.5908, 'Banjarmasin'],
+        'balikpapan'     => [-1.2379, 116.8529, 'Balikpapan'],
+        'samarinda'      => [-0.5022, 117.1536, 'Samarinda'],
+        'makassar'       => [-5.1477, 119.4327, 'Makassar'],
+        'manado'         => [1.4748, 124.8421, 'Manado'],
+        'palu'           => [-0.8917, 119.8707, 'Palu'],
+        'kendari'        => [-3.9985, 122.5129, 'Kendari'],
+        'gorontalo'      => [0.5435, 123.0568, 'Gorontalo'],
+        'mataram'        => [-8.5833, 116.1167, 'Mataram'],
+        'kupang'         => [-10.1772, 123.6070, 'Kupang'],
+        'ambon'          => [-3.6954, 128.1814, 'Ambon'],
+        'ternate'        => [0.7893, 127.3840, 'Ternate'],
+        'jayapura'       => [-2.5916, 140.6690, 'Jayapura'],
+        'sorong'         => [-0.8762, 131.2558, 'Sorong'],
+        'manokwari'      => [-0.8615, 134.0620, 'Manokwari'],
+        'serang'         => [-6.1200, 106.1503, 'Serang'],
+    ];
+
+    $provMap = [
+        'Aceh'                => [5.5483, 95.3238, 'Banda Aceh'],
+        'Sumatera Utara'      => [3.5952, 98.6722, 'Medan'],
+        'Sumatera Barat'      => [-0.9471, 100.4172, 'Padang'],
+        'Riau'                => [0.5071, 101.4478, 'Pekanbaru'],
+        'Kepulauan Riau'      => [1.0456, 104.0305, 'Batam'],
+        'Jambi'               => [-1.6101, 103.6131, 'Jambi'],
+        'Bengkulu'            => [-3.7928, 102.2608, 'Bengkulu'],
+        'Sumatera Selatan'    => [-2.9761, 104.7754, 'Palembang'],
+        'Bangka Belitung'     => [-2.1316, 106.1169, 'Pangkal Pinang'],
+        'Lampung'             => [-5.4292, 105.2610, 'Bandar Lampung'],
+        'Banten'              => [-6.1200, 106.1503, 'Serang'],
+        'DKI Jakarta'         => [-6.2088, 106.8456, 'Jakarta'],
+        'Jawa Barat'          => [-6.9175, 107.6191, 'Bandung'],
+        'Jawa Tengah'         => [-6.9667, 110.4167, 'Semarang'],
+        'DI Yogyakarta'       => [-7.7956, 110.3695, 'Yogyakarta'],
+        'Jawa Timur'          => [-7.2575, 112.7521, 'Surabaya'],
+        'Bali'                => [-8.6705, 115.2126, 'Denpasar'],
+        'Nusa Tenggara Barat' => [-8.5833, 116.1167, 'Mataram'],
+        'Nusa Tenggara Timur' => [-10.1772, 123.6070, 'Kupang'],
+        'Kalimantan Barat'    => [-0.0263, 109.3425, 'Pontianak'],
+        'Kalimantan Tengah'   => [-2.2136, 113.9108, 'Palangka Raya'],
+        'Kalimantan Selatan'  => [-3.3194, 114.5908, 'Banjarmasin'],
+        'Kalimantan Timur'    => [-0.5022, 117.1536, 'Samarinda'],
+        'Kalimantan Utara'    => [2.8375, 117.3653, 'Tanjung Selor'],
+        'Sulawesi Utara'      => [1.4748, 124.8421, 'Manado'],
+        'Gorontalo'           => [0.5435, 123.0568, 'Gorontalo'],
+        'Sulawesi Tengah'     => [-0.8917, 119.8707, 'Palu'],
+        'Sulawesi Barat'      => [-2.6772, 118.8869, 'Mamuju'],
+        'Sulawesi Selatan'    => [-5.1477, 119.4327, 'Makassar'],
+        'Sulawesi Tenggara'   => [-3.9985, 122.5129, 'Kendari'],
+        'Maluku'              => [-3.6954, 128.1814, 'Ambon'],
+        'Maluku Utara'        => [0.7893, 127.3840, 'Ternate'],
+        'Papua'               => [-2.5916, 140.6690, 'Jayapura'],
+        'Papua Barat'         => [-0.8615, 134.0620, 'Manokwari'],
+    ];
+
+    $kotaLower = strtolower(trim($kota));
+    if ($kotaLower !== '') {
+        foreach ($kotaMap as $kunci => $coord) {
+            if (strpos($kotaLower, $kunci) !== false) {
+                return ['lat' => $coord[0], 'lng' => $coord[1], 'label' => $kota !== '' ? $kota : $coord[2]];
+            }
+        }
+    }
+
+    $provTrim = trim($provinsi);
+    if ($provTrim !== '' && isset($provMap[$provTrim])) {
+        $c = $provMap[$provTrim];
+        return ['lat' => $c[0], 'lng' => $c[1], 'label' => $kota !== '' ? "{$kota}, {$provTrim}" : $c[2]];
+    }
+
+    return ['lat' => -6.2088, 'lng' => 106.8456, 'label' => $kota !== '' ? $kota : ($provTrim !== '' ? $provTrim : 'Jakarta')];
+}
+
+function simulasiTrackingPengiriman(array $pesanan): array
+{
+    $asalKota   = (string) ($pesanan['asal_kota'] ?? '');
+    $asalProv   = (string) ($pesanan['asal_provinsi'] ?? ($pesanan['toko_provinsi'] ?? 'DKI Jakarta'));
+    $tujuanKota = (string) ($pesanan['kota'] ?? '');
+    $tujuanProv = (string) ($pesanan['provinsi'] ?? 'DKI Jakarta');
+
+    $asal   = koordinatWilayah($asalKota, $asalProv);
+    $tujuan = koordinatWilayah($tujuanKota, $tujuanProv);
+
+    // Jika koordinat asal dan tujuan identik (satu kota), geser sedikit agar rute garis tetap terlihat di peta
+    if (abs($asal['lat'] - $tujuan['lat']) < 0.01 && abs($asal['lng'] - $tujuan['lng']) < 0.01) {
+        $tujuan['lat'] += 0.045;
+        $tujuan['lng'] += 0.055;
+    }
+
+    $kurirKode = (string) ($pesanan['kurir'] ?? 'JNE');
+    $kurirNama = daftarKurir()[$kurirKode]['nama'] ?? $kurirKode;
+    $estimasi  = html_entity_decode(estimasiKirim($asalProv, $tujuanProv, $kurirKode), ENT_QUOTES, 'UTF-8');
+
+    // Tentukan 1-2 titik transit hub realistis di antara asal dan tujuan
+    $hubs = [];
+    $pulauAsal   = pulauProvinsi($asalProv);
+    $pulauTujuan = pulauProvinsi($tujuanProv);
+    $jarak       = hypot($tujuan['lat'] - $asal['lat'], $tujuan['lng'] - $asal['lng']);
+
+    if ($pulauAsal !== '' && $pulauTujuan !== '' && $pulauAsal !== $pulauTujuan) {
+        $hubs[] = ['lat' => -6.1200, 'lng' => 106.8700, 'label' => 'Hub Sortir Jakarta'];
+        if (in_array($pulauTujuan, ['Sulawesi', 'Maluku', 'Papua'], true)) {
+            $hubs[] = ['lat' => -5.1477, 'lng' => 119.4327, 'label' => 'Hub Transit Makassar'];
+        } elseif ($pulauTujuan === 'Kalimantan') {
+            $hubs[] = ['lat' => -7.2575, 'lng' => 112.7521, 'label' => 'Hub Pelabuhan Surabaya'];
+        }
+    } elseif ($jarak > 0.25) {
+        $hubs[] = [
+            'lat'   => round(($asal['lat'] + $tujuan['lat']) / 2 + 0.08, 4),
+            'lng'   => round(($asal['lng'] + $tujuan['lng']) / 2, 4),
+            'label' => "Hub Sortir {$kurirKode}",
+        ];
+    }
+
+    $waypoints = array_merge([$asal], $hubs, [$tujuan]);
+
+    // Hitung progres (0 - 100) berdasarkan status & waktu kirim
+    $status = (string) ($pesanan['status'] ?? 'menunggu_pembayaran');
+    $progress = 0;
+    $statusTeks = 'Menunggu pembayaran sebelum paket disiapkan';
+
+    if ($status === 'dibayar') {
+        $progress   = 5;
+        $statusTeks = 'Pembayaran diterima, menunggu penjual memproses paket';
+    } elseif ($status === 'diproses') {
+        $progress   = 12;
+        $statusTeks = "Paket sedang dikemas di {$asal['label']}";
+    } elseif ($status === 'dikirim') {
+        // Simulasikan progres antara 25% s.d. 92% berdasarkan waktu sejak tanggal_kirim
+        $mulai = !empty($pesanan['tanggal_kirim']) ? strtotime((string) $pesanan['tanggal_kirim']) : time();
+        $jamBerjalan = max(0, (time() - $mulai) / 3600);
+        // Dalam 48 jam progres naik bertahap dari 28% menuju 92%
+        $progress = (int) min(92, max(28, round(28 + ($jamBerjalan / 48) * 64)));
+
+        if ($progress < 50) {
+            $statusTeks = "Paket berangkat dari {$asal['label']} menuju " . ($hubs[0]['label'] ?? $tujuan['label']);
+        } elseif ($progress < 78) {
+            $hubLabel = $hubs[count($hubs) - 1]['label'] ?? 'pusat sortir';
+            $statusTeks = "Paket tiba di {$hubLabel}, dalam perjalanan ke {$tujuan['label']}";
+        } else {
+            $statusTeks = "Kurir {$kurirNama} sedang mengantar paket di area {$tujuan['label']}";
+        }
+    } elseif ($status === 'selesai' || $status === 'retur') {
+        $progress   = 100;
+        $statusTeks = "Paket telah tiba di {$tujuan['label']}";
+    } elseif ($status === 'dibatalkan') {
+        $progress   = 0;
+        $statusTeks = 'Pesanan dibatalkan';
+    }
+
+    // Interpolasi koordinat saat ini di sepanjang polyline waypoints
+    $segmenCount = count($waypoints) - 1;
+    $posisi = $asal;
+    if ($progress >= 100) {
+        $posisi = $tujuan;
+    } elseif ($progress > 0 && $segmenCount > 0) {
+        $scaled = ($progress / 100) * $segmenCount;
+        $idx    = min($segmenCount - 1, (int) floor($scaled));
+        $t      = $scaled - $idx;
+        $p1     = $waypoints[$idx];
+        $p2     = $waypoints[$idx + 1];
+        $posisi = [
+            'lat'   => round($p1['lat'] + ($p2['lat'] - $p1['lat']) * $t, 5),
+            'lng'   => round($p1['lng'] + ($p2['lng'] - $p1['lng']) * $t, 5),
+            'label' => $statusTeks,
+        ];
+    }
+
+    return [
+        'asal'        => $asal,
+        'tujuan'      => $tujuan,
+        'hubs'        => $hubs,
+        'waypoints'   => $waypoints,
+        'progress'    => $progress,
+        'posisi'      => $posisi,
+        'status_teks' => $statusTeks,
+        'kurir_nama'  => $kurirNama,
+        'estimasi'    => $estimasi,
+        'no_resi'     => (string) ($pesanan['no_resi'] ?? ''),
+    ];
 }
 
