@@ -38,6 +38,9 @@ require dirname(__DIR__) . '/partials/header.php';
             <div class="toko-banner-actions">
               <?php if (!$sudahLogin || (int) ($_SESSION['user_id'] ?? 0) !== $ownerId): ?>
                 <a class="btn btn-primary btn-sm" href="<?= e(url('chat', ['user' => $ownerId])) ?>">Chat Penjual</a>
+              <?php else: ?>
+                <a class="btn btn-primary btn-sm" href="<?= e(url('profil/penjual')) ?>">Kembali ke Seller Centre</a>
+                <a class="btn btn-outline btn-sm" href="<?= e(url('produk/posting')) ?>">+ Posting Barang</a>
               <?php endif; ?>
             </div>
           </div>
@@ -108,18 +111,22 @@ require dirname(__DIR__) . '/partials/header.php';
     </section>
 
     <?php if (empty($produkTampil)): ?>
+      <?php $adalahPemilikToko = !empty($sudahLogin) && (int) ($_SESSION['user_id'] ?? 0) === (int) ($toko['user_id'] ?? 0); ?>
       <section class="kosong">
-        <h3>Belum Ada Produk yang Cocok</h3>
-        <p>
-          <?php if ($q !== '' || $kategori !== ''): ?>
-            Tidak ada produk di toko ini yang cocok dengan filter pencarianmu.
-          <?php else: ?>
-            Toko ini belum memiliki produk aktif di etalase saat ini.
-          <?php endif; ?>
-        </p>
         <?php if ($q !== '' || $kategori !== ''): ?>
+          <h3>Belum Ada Produk yang Cocok</h3>
+          <p>Tidak ada produk di toko ini yang cocok dengan filter pencarianmu.</p>
           <a class="btn btn-primary" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Lihat Semua Produk Toko</a>
+        <?php elseif ($adalahPemilikToko): ?>
+          <h3>Etalase Toko Masih Kosong</h3>
+          <p>Belum ada barang aktif yang tampil untuk pembeli. Barang yang baru kamu posting akan masuk ke sini setelah lolos validasi admin.</p>
+          <div class="row-actions" style="justify-content:center;gap:10px;">
+            <a class="btn btn-primary" href="<?= e(url('produk/posting')) ?>">+ Posting Barang</a>
+            <a class="btn btn-outline" href="<?= e(url('profil/penjual')) ?>">Kembali ke Seller Centre</a>
+          </div>
         <?php else: ?>
+          <h3>Etalase Masih Kosong</h3>
+          <p>Toko ini belum memiliki produk aktif di etalase saat ini.</p>
           <a class="btn btn-outline" href="<?= e(url('toko')) ?>">Cari Toko Lain</a>
         <?php endif; ?>
       </section>

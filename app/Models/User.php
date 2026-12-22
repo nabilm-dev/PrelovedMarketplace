@@ -129,6 +129,40 @@ class User extends BaseModel
         ]);
     }
 
+    public function updateAccount(int $userId, array $data): void
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE users SET
+                nama = ?, email = ?, no_hp = ?, bio = ?, foto = COALESCE(?, foto)
+             WHERE id_user = ?"
+        );
+        $stmt->execute([
+            $data['nama'],
+            $data['email'],
+            $data['no_hp'],
+            $data['bio'],
+            $data['foto'],
+            $userId,
+        ]);
+    }
+
+    public function updateAddress(int $userId, array $data): void
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE users SET
+                alamat = ?, provinsi = ?, kota = ?, kecamatan = ?, kode_pos = ?
+             WHERE id_user = ?"
+        );
+        $stmt->execute([
+            $data['alamat'],
+            $data['provinsi'],
+            $data['kota'],
+            $data['kecamatan'],
+            $data['kode_pos'],
+            $userId,
+        ]);
+    }
+
     public function updateFoto(int $userId, string $foto): void
     {
         $this->db->prepare('UPDATE users SET foto = ? WHERE id_user = ?')

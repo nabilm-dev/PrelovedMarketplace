@@ -75,15 +75,69 @@ require dirname(__DIR__) . '/partials/header.php';
               </select>
             </div>
 
+            <?php
+              $oldKategori     = (string) ($old['kategori'] ?? '');
+              $oldUkuran       = (string) ($old['ukuran'] ?? '');
+              $ukuranMapJson   = $ukuranMap ?? [];
+              $opsiAwalUkuran  = ($oldKategori !== '' && isset($ukuranMapJson[$oldKategori])) ? $ukuranMapJson[$oldKategori] : $daftarUkuran;
+              $isCustomUkuran  = $oldUkuran !== '' && !in_array($oldUkuran, $opsiAwalUkuran, true);
+            ?>
             <div class="form-group">
-              <label for="ukuran">Ukuran</label>
+              <label for="ukuran">Ukuran / Varian</label>
               <select id="ukuran" name="ukuran" required>
-                <option value="">-- Pilih Ukuran --</option>
-                <?php foreach ($daftarUkuran as $ukuran): ?>
-                  <option value="<?= e($ukuran) ?>" <?= ($old['ukuran'] ?? '') === $ukuran ? 'selected' : '' ?>><?= e($ukuran) ?></option>
+                <option value="">-- Pilih Ukuran / Varian --</option>
+                <?php foreach ($opsiAwalUkuran as $ukuran): ?>
+                  <option value="<?= e($ukuran) ?>" <?= $oldUkuran === $ukuran ? 'selected' : '' ?>><?= e($ukuran) ?></option>
                 <?php endforeach; ?>
+                <option value="__custom__" <?= $isCustomUkuran ? 'selected' : '' ?>>Lainnya (Tulis Manual)</option>
               </select>
+              <div id="ukuran-custom-wrap" style="margin-top:8px;display:<?= $isCustomUkuran ? 'block' : 'none' ?>;">
+                <input type="text" id="ukuran_custom" name="ukuran_custom" maxlength="20" value="<?= e($isCustomUkuran ? $oldUkuran : '') ?>" placeholder="Contoh: 42, 256GB, 30x20 cm, atau -" <?= $isCustomUkuran ? 'required' : '' ?> />
+                <small>Maksimal 20 karakter (untuk sepatu, celana, HP, tas, aksesoris, dll.).</small>
+              </div>
             </div>
+            <script>
+              (function () {
+                var katSel = document.getElementById('kategori');
+                var sel = document.getElementById('ukuran');
+                var wrap = document.getElementById('ukuran-custom-wrap');
+                var inp = document.getElementById('ukuran_custom');
+                if (!sel || !wrap || !inp) return;
+
+                var ukuranMap = <?= json_encode($ukuranMapJson, JSON_UNESCAPED_UNICODE) ?>;
+                var fallbackList = <?= json_encode(array_values($daftarUkuran), JSON_UNESCAPED_UNICODE) ?>;
+
+                function syncUkuran() {
+                  var custom = sel.value === '__custom__';
+                  wrap.style.display = custom ? 'block' : 'none';
+                  inp.required = custom;
+                }
+
+                function rebuildUkuran() {
+                  var kat = katSel ? katSel.value : '';
+                  var list = (kat && ukuranMap[kat]) ? ukuranMap[kat] : fallbackList;
+                  var prev = sel.value;
+                  sel.innerHTML = '<option value="">-- Pilih Ukuran / Varian --</option>';
+                  list.forEach(function (u) {
+                    var opt = document.createElement('option');
+                    opt.value = u;
+                    opt.textContent = u;
+                    if (u === prev) opt.selected = true;
+                    sel.appendChild(opt);
+                  });
+                  var customOpt = document.createElement('option');
+                  customOpt.value = '__custom__';
+                  customOpt.textContent = 'Lainnya (Tulis Manual)';
+                  if (prev === '__custom__') customOpt.selected = true;
+                  sel.appendChild(customOpt);
+                  syncUkuran();
+                }
+
+                if (katSel) katSel.addEventListener('change', rebuildUkuran);
+                sel.addEventListener('change', syncUkuran);
+                syncUkuran();
+              })();
+            </script>
 
             <div class="form-group">
               <label for="berat">Berat Barang (gram)</label>
