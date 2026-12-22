@@ -40,22 +40,6 @@ require dirname(__DIR__) . '/partials/header.php';
           <p class="mb-0"><small>NMID: <strong>ID102030405060</strong> &middot; Narahika Escrow</small></p>
         </section>
 
-        <script>
-          (function () {
-            var el = document.getElementById('qris-countdown');
-            if (!el) return;
-            var deadline = parseInt(el.getAttribute('data-deadline'), 10) * 1000;
-            function tick() {
-              var diff = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
-              var m = String(Math.floor(diff / 60)).padStart(2, '0');
-              var s = String(diff % 60).padStart(2, '0');
-              el.textContent = diff > 0 ? m + ':' + s : 'Kedaluwarsa';
-            }
-            tick();
-            setInterval(tick, 1000);
-          })();
-        </script>
-
         <section class="panel stack">
           <h3>Cara Bayar</h3>
           <ol style="margin:0;padding-left:20px;color:var(--text-soft);">

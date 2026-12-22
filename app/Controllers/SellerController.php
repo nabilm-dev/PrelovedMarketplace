@@ -370,10 +370,7 @@ class SellerController
 
     private function daftarBank(): array
     {
-        return [
-            'BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga', 'Permata', 'SeaBank', 'Bank Jago', 'Blu by BCA',
-            'DANA', 'GoPay', 'OVO', 'ShopeePay',
-        ];
+        return daftarBankPencairan();
     }
 
     private function kembali(string $pesan, array $old = []): void

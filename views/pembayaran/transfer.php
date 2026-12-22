@@ -106,20 +106,6 @@ require dirname(__DIR__) . '/partials/header.php';
             setTimeout(function () { btn.textContent = ori; }, 1500);
           });
         }
-        (function () {
-          var el = document.getElementById('transfer-countdown');
-          if (!el) return;
-          var deadline = parseInt(el.getAttribute('data-deadline'), 10) * 1000;
-          function tick() {
-            var diff = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
-            var h = String(Math.floor(diff / 3600)).padStart(2, '0');
-            var m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
-            var s = String(diff % 60).padStart(2, '0');
-            el.textContent = diff > 0 ? h + ':' + m + ':' + s : 'Kedaluwarsa';
-          }
-          tick();
-          setInterval(tick, 1000);
-        })();
       </script>
     <?php endif; ?>
   </main>

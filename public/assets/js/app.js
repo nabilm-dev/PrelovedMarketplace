@@ -381,3 +381,65 @@
           });
       });
     })();
+
+    (function () {
+      var countdownEls = document.querySelectorAll('[data-deadline]');
+      if (countdownEls.length) {
+        countdownEls.forEach(function (el) {
+          var deadline = parseInt(el.getAttribute('data-deadline'), 10) * 1000;
+          if (!deadline) return;
+          var showHours = (el.textContent || '').split(':').length >= 3;
+          function tick() {
+            var diff = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+            if (diff <= 0) {
+              el.textContent = 'Kedaluwarsa';
+              return;
+            }
+            var h = Math.floor(diff / 3600);
+            var m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+            var s = String(diff % 60).padStart(2, '0');
+            el.textContent = (showHours || h > 0) ? (String(h).padStart(2, '0') + ':' + m + ':' + s) : (m + ':' + s);
+          }
+          tick();
+          setInterval(tick, 1000);
+        });
+      }
+
+      window.initUkuranByKategori = function (ukuranMap, fallbackList) {
+        var katSel = document.getElementById('kategori');
+        var sel = document.getElementById('ukuran');
+        var wrap = document.getElementById('ukuran-custom-wrap');
+        var inp = document.getElementById('ukuran_custom');
+        if (!sel || !wrap || !inp) return;
+
+        function syncUkuran() {
+          var custom = sel.value === '__custom__';
+          wrap.style.display = custom ? 'block' : 'none';
+          inp.required = custom;
+        }
+
+        function rebuildUkuran() {
+          var kat = katSel ? katSel.value : '';
+          var list = (kat && ukuranMap && ukuranMap[kat]) ? ukuranMap[kat] : (fallbackList || []);
+          var prev = sel.value;
+          sel.innerHTML = '<option value="">-- Pilih Ukuran / Varian --</option>';
+          list.forEach(function (u) {
+            var opt = document.createElement('option');
+            opt.value = u;
+            opt.textContent = u;
+            if (u === prev) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          var customOpt = document.createElement('option');
+          customOpt.value = '__custom__';
+          customOpt.textContent = 'Lainnya (Tulis Manual)';
+          if (prev === '__custom__') customOpt.selected = true;
+          sel.appendChild(customOpt);
+          syncUkuran();
+        }
+
+        if (katSel) katSel.addEventListener('change', rebuildUkuran);
+        sel.addEventListener('change', syncUkuran);
+        syncUkuran();
+      };
+    })();

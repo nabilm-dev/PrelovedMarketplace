@@ -10,10 +10,7 @@ $old    = $_SESSION['flash_old'] ?? [];
 unset($_SESSION['flash_error'], $_SESSION['flash_success'], $_SESSION['flash_old']);
 
 $status     = $toko['status_verifikasi'] ?? '';
-$daftarBank = [
-    'BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga', 'Permata', 'SeaBank', 'Bank Jago', 'Blu by BCA',
-    'DANA', 'GoPay', 'OVO', 'ShopeePay',
-];
+$daftarBank = daftarBankPencairan();
 
 $namaToko      = e($old['nama_toko'] ?? $toko['nama_toko'] ?? '');
 $deskripsiToko = e($old['deskripsi_toko'] ?? $toko['deskripsi'] ?? '');

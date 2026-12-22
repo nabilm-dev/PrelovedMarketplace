@@ -81,6 +81,14 @@ function keranjangBerat(array $isi): int
     return $total;
 }
 
+function daftarBankPencairan(): array
+{
+    return [
+        'BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga', 'Permata', 'SeaBank', 'Bank Jago', 'Blu by BCA',
+        'DANA', 'GoPay', 'OVO', 'ShopeePay',
+    ];
+}
+
 function daftarKurir(): array
 {
     return [

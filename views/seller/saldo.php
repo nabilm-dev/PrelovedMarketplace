@@ -48,12 +48,7 @@ require dirname(__DIR__) . '/partials/header.php';
             </div>
             <form action="<?= e(url('aksi/toko/rekening')) ?>" method="POST" class="stack">
               <?= csrf_field() ?>
-              <?php
-              $daftarBank = [
-                  'BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga', 'Permata', 'SeaBank', 'Bank Jago', 'Blu by BCA',
-                  'DANA', 'GoPay', 'OVO', 'ShopeePay',
-              ];
-              ?>
+              <?php $daftarBank = daftarBankPencairan(); ?>
               <div class="form-group">
                 <label for="rek_bank">Bank / E-Wallet</label>
                 <select id="rek_bank" name="bank" required>

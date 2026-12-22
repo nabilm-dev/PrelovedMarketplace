@@ -76,22 +76,6 @@ require dirname(__DIR__) . '/partials/header.php';
           <p class="mb-0"><small>Batas bayar: <strong id="ewallet-countdown" data-deadline="<?= e((string) (strtotime($checkout['waktu'] ?? 'now') + 900)) ?>">15:00</strong></small></p>
         </aside>
       </div>
-
-      <script>
-        (function () {
-          var el = document.getElementById('ewallet-countdown');
-          if (!el) return;
-          var deadline = parseInt(el.getAttribute('data-deadline'), 10) * 1000;
-          function tick() {
-            var diff = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
-            var m = String(Math.floor(diff / 60)).padStart(2, '0');
-            var s = String(diff % 60).padStart(2, '0');
-            el.textContent = diff > 0 ? m + ':' + s : 'Kedaluwarsa';
-          }
-          tick();
-          setInterval(tick, 1000);
-        })();
-      </script>
     <?php endif; ?>
   </main>
 
