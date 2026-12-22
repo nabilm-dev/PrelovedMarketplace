@@ -109,10 +109,12 @@ require dirname(__DIR__) . '/partials/header.php';
                       <div style="display:flex;align-items:center;gap:10px;">
                         <?php if (!empty($fotos[0])): ?>
                           <img src="<?= e(url($fotos[0])) ?>" alt="<?= e($p['judul']) ?>" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex-shrink:0;" />
+                        <?php else: ?>
+                          <div style="width:44px;height:44px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);flex-shrink:0;">No Foto</div>
                         <?php endif; ?>
                         <div>
                           <strong><?= e($p['judul']) ?></strong><br />
-                          <small class="text-muted"><?= e($p['kategori']) ?> &middot; <?= e($p['kondisi']) ?> &middot; <?= count($fotos) ?> foto</small>
+                          <small class="text-muted"><?= e($p['kategori']) ?> &middot; <?= e(labelKondisi((string) $p['kondisi'])) ?> &middot; <?= count($fotos) ?> foto</small>
                         </div>
                       </div>
                     </td>
@@ -146,7 +148,7 @@ require dirname(__DIR__) . '/partials/header.php';
                               <small class="text-muted">Tidak ada foto</small>
                             <?php endif; ?>
                           </div>
-                          <div><strong><?= e($p['judul']) ?></strong> &middot; <strong><?= rupiah((int) $p['harga']) ?></strong><br /><small><?= e($p['kategori']) ?> &middot; Uk. <?= e($p['ukuran']) ?> &middot; <?= e($p['kondisi']) ?> &middot; <?= (int) $p['berat_gram'] ?>g</small></div>
+                          <div><strong><?= e($p['judul']) ?></strong> &middot; <strong><?= rupiah((int) $p['harga']) ?></strong><br /><small><?= e($p['kategori']) ?> &middot; Uk. <?= e($p['ukuran']) ?> &middot; <?= e(labelKondisi((string) $p['kondisi'])) ?> &middot; <?= (int) $p['berat_gram'] ?>g</small></div>
                           <div><small class="text-muted">Toko &amp; Lokasi:</small><br /><?= e($p['nama_toko']) ?> (<?= e($p['penjual']) ?>) &middot; <?= e($p['lokasi']) ?></div>
                           <div><small class="text-muted">Deskripsi:</small><br /><?= nl2br(e($p['deskripsi'] ?? '-')) ?></div>
                         </div>

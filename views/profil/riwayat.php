@@ -68,6 +68,11 @@ require dirname(__DIR__) . '/partials/header.php';
         <section class="kosong">
           <h3>Belum Ada Transaksi</h3>
           <p>Belum ada pesanan yang sesuai dengan filter ini.</p>
+          <?php if (($filterStatus ?? 'semua') !== 'semua'): ?>
+            <a class="btn btn-primary" href="<?= e(url('profil/riwayat', ['peran' => $peran])) ?>">Tampilkan Semua Transaksi</a>
+          <?php else: ?>
+            <a class="btn btn-primary" href="<?= e(url('/')) ?>">Jelajahi Katalog</a>
+          <?php endif; ?>
         </section>
       <?php else: ?>
         <div class="table-wrap">

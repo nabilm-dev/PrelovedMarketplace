@@ -932,14 +932,14 @@ button:disabled,
   transform: none;
 }
 
-button[type="button"],
+button[type="button"]:not(.btn-primary):not(.btn-danger):not(.btn-soft):not(.btn-icon-edit),
 .btn-outline {
   background: var(--surface);
   color: var(--navy);
   border-color: var(--line-strong);
 }
 
-button[type="button"]:hover,
+button[type="button"]:not(.btn-primary):not(.btn-danger):not(.btn-soft):not(.btn-icon-edit):hover,
 .btn-outline:hover {
   background: var(--brand-soft);
   border-color: var(--brand);
@@ -980,6 +980,28 @@ button[type="button"]:hover,
   background: var(--line);
   border-color: transparent;
   color: var(--navy);
+}
+
+.btn-icon-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-icon-edit:hover {
+  transform: scale(1.08);
+  color: var(--brand);
+  border-color: var(--brand);
 }
 
 .btn-sm {
@@ -3509,17 +3531,24 @@ html.dark .nrk-tracking-map .leaflet-tile-pane {
 
 /* Galeri Slider Foto Produk */
 .detail-grid > .stack:first-child {
-  align-self: start;
+  align-self: stretch;
+  height: 100%;
 }
 .galeri-slider-wrap {
   position: relative;
   overflow: hidden;
   padding: 0;
   display: block;
-  flex: none;
-  height: 520px;
-  max-height: 560px;
-  min-height: 420px;
+  flex: 1;
+  height: 100%;
+  min-height: 440px;
+}
+@media (max-width: 900px) {
+  .galeri-slider-wrap {
+    flex: none;
+    height: 380px;
+    min-height: 340px;
+  }
 }
 .galeri-slider {
   display: flex;

@@ -23,9 +23,15 @@ require dirname(__DIR__) . '/partials/header.php';
 
     <?php if (empty($tokoList)): ?>
       <section class="kosong">
-        <h3>Toko tidak ditemukan</h3>
-        <p>Coba kata kunci nama toko atau kota lain, atau lihat seluruh toko terverifikasi.</p>
-        <a class="tombol-utama" href="<?= e(url('toko')) ?>">Tampilkan Semua Toko</a>
+        <?php if ($qToko !== ''): ?>
+          <h3>Toko Tidak Ditemukan</h3>
+          <p>Coba kata kunci nama toko atau kota lain, atau lihat seluruh toko terverifikasi.</p>
+          <a class="tombol-utama" href="<?= e(url('toko')) ?>">Tampilkan Semua Toko</a>
+        <?php else: ?>
+          <h3>Belum Ada Toko Terverifikasi</h3>
+          <p>Belum ada toko yang terverifikasi saat ini. Kamu bisa kembali ke katalog produk.</p>
+          <a class="tombol-utama" href="<?= e(url('/')) ?>">Kembali ke Katalog</a>
+        <?php endif; ?>
       </section>
     <?php else: ?>
       <section class="grid-toko">

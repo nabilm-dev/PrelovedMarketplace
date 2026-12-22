@@ -108,7 +108,7 @@ require dirname(__DIR__) . '/partials/header.php';
 
                 <div class="cart-item-actions">
                   <a class="btn btn-outline btn-sm" href="<?= e($urlDetail) ?>">Lihat Detail</a>
-                  <form action="<?= e(url('aksi/keranjang')) ?>" method="POST">
+                  <form action="<?= e(url('aksi/keranjang')) ?>" method="POST" onsubmit="return confirm('Kosongkan semua barang dari keranjang?');">
                     <?= csrf_field() ?>
                     <input type="hidden" name="aksi" value="hapus" />
                     <input type="hidden" name="id" value="<?= $idProduk ?>" />
@@ -142,7 +142,7 @@ require dirname(__DIR__) . '/partials/header.php';
           <div class="stack mt-12" style="gap:10px;">
             <a class="btn btn-primary btn-lg btn-block" id="btn-checkout-selected" href="<?= e(url('keranjang/checkout')) ?>">Lanjut ke Checkout (<?= $jumlahItem ?>)</a>
             <small id="checkout-empty-hint" class="text-muted" style="display:none;text-align:center;">Centang minimal 1 barang untuk checkout.</small>
-            <form action="<?= e(url('aksi/keranjang')) ?>" method="POST">
+            <form action="<?= e(url('aksi/keranjang')) ?>" method="POST" onsubmit="return confirm('Kosongkan semua barang dari keranjang?');">
               <?= csrf_field() ?>
               <input type="hidden" name="aksi" value="kosongkan" />
               <button type="submit" class="btn-soft btn-sm btn-block">Kosongkan Keranjang</button>

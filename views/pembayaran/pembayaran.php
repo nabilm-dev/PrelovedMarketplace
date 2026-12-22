@@ -91,7 +91,7 @@ require dirname(__DIR__) . '/partials/header.php';
 
           <hr />
 
-          <form action="<?= e(url('aksi/pilih-metode')) ?>" method="POST">
+          <form action="<?= e(url('aksi/pilih-metode')) ?>" method="POST" onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?');">
             <?= csrf_field() ?>
             <input type="hidden" name="aksi" value="batal" />
             <button type="submit" class="btn-danger btn-sm btn-block">Batalkan Pesanan</button>

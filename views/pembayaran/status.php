@@ -189,7 +189,7 @@ require dirname(__DIR__) . '/partials/header.php';
                 </form>
               <?php endif; ?>
 
-              <form action="<?= e(url('aksi/status-pesanan')) ?>" method="POST">
+              <form action="<?= e(url('aksi/status-pesanan')) ?>" method="POST" onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?');">
                 <?= csrf_field() ?>
                 <input type="hidden" name="aksi" value="batal" />
                 <input type="hidden" name="nomor" value="<?= e($pesanan['nomor']) ?>" />
@@ -197,7 +197,7 @@ require dirname(__DIR__) . '/partials/header.php';
               </form>
             <?php elseif ($pesanan['status'] === 'dikirim'): ?>
               <?php if ($isBuyer || $adalahAdmin): ?>
-                <form action="<?= e(url('aksi/status-pesanan')) ?>" method="POST">
+                <form action="<?= e(url('aksi/status-pesanan')) ?>" method="POST" onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?');">
                   <?= csrf_field() ?>
                   <input type="hidden" name="aksi" value="terima" />
                   <input type="hidden" name="nomor" value="<?= e($pesanan['nomor']) ?>" />
@@ -214,8 +214,18 @@ require dirname(__DIR__) . '/partials/header.php';
             <?php endif; ?>
 
             <?php if (!empty($pesanan['retur_id'])): ?>
+              <?php
+              $labelRetur = [
+                  'diajukan'            => 'Menunggu Persetujuan',
+                  'disetujui'           => 'Disetujui (Siap Kirim Balik)',
+                  'dikirim_balik'       => 'Barang Dikirim Balik',
+                  'diterima'            => 'Diterima',
+                  'selesai_dikembalikan' => 'Selesai (Dana Dikembalikan)',
+                  'ditolak'             => 'Ditolak',
+              ][(string) ($pesanan['retur_status'] ?? '')] ?? ucwords(str_replace('_', ' ', (string) ($pesanan['retur_status'] ?? '')));
+              ?>
               <div class="panel-soft">
-                <strong>Status Retur:</strong> <?= e(ucfirst($pesanan['retur_status'])) ?><br />
+                <strong>Status Retur:</strong> <?= e($labelRetur) ?><br />
                 <small><strong>Alasan:</strong> <?= e($pesanan['retur_alasan']) ?></small>
                 <?php if (!empty($pesanan['retur_deskripsi'])): ?>
                   <br /><small><?= e($pesanan['retur_deskripsi']) ?></small>

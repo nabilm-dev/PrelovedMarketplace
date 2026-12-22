@@ -66,9 +66,7 @@ unset($_SESSION["flash_error"], $_SESSION["flash_success"], $_SESSION["flash_ema
 
       <p class="pemisah">atau</p>
 
-      <a class="tautan-google" href="<?= e(url('auth/google')) ?>">
-        <button type="button" class="google">Masuk dengan Google</button>
-      </a>
+      <a class="tautan-google google" href="<?= e(url('auth/google')) ?>" style="display:flex;align-items:center;justify-content:center;text-decoration:none;">Masuk dengan Google</a>
 
       <p class="kaki">
         <a href="<?= e(url('register')) ?>">Belum punya akun? Daftar</a>
