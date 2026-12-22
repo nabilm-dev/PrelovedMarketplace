@@ -101,7 +101,6 @@ require dirname(__DIR__) . '/partials/header.php';
           <strong><?= (int) $totalHasil ?></strong> produk ditemukan
           <?php if ($q !== ''): ?>untuk &ldquo;<?= e($q) ?>&rdquo;<?php endif; ?>
           &middot; halaman <?= (int) $halaman ?> dari <?= (int) $totalHalaman ?>
-          &middot; <small class="text-muted">Linear Search + Quick Sort (<?= e($arahUrutan ?? 'DESC') ?>) &middot; <?= e(number_format((float) ($durasiMs ?? 0), 3)) ?> ms</small>
         </p>
       </div>
     </div>

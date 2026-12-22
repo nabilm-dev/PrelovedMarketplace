@@ -1,4 +1,4 @@
-<mxfile host="Electron">
+﻿<mxfile host="Electron">
   <diagram name="Page-1" id="rgiOEYEDaaa5pdhQk82N">
     <mxGraphModel dx="763" dy="735" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
@@ -86,7 +86,7 @@
             <mxPoint x="470" y="580" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="5ElK4gekkHD67h_8VhAl-1" connectable="0" parent="LXWzMGc2Pdhh7N3dVWvQ-4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Pembayaran Tidak Valid" vertex="1">
+        <mxCell id="5ElK4gekkHD67h_8VhAl-1" connectable="0" parent="LXWzMGc2Pdhh7N3dVWvQ-4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Penilaian Tidak Valid" vertex="1">
           <mxGeometry relative="1" x="0.4452" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>

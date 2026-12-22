@@ -281,11 +281,7 @@ require dirname(__DIR__) . '/partials/header.php';
                           <div style="width:48px;height:48px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);flex-shrink:0;">No Foto</div>
                         <?php endif; ?>
                         <div>
-                          <?php if ($produk['status'] === 'aktif'): ?>
-                            <a href="<?= e(url('produk/detail', ['id' => (int) $produk['id_produk']])) ?>" style="font-weight:600;display:block;"><?= e($produk['judul']) ?></a>
-                          <?php else: ?>
-                            <strong style="display:block;"><?= e($produk['judul']) ?></strong>
-                          <?php endif; ?>
+                          <a href="<?= e(url('produk/detail', ['id' => (int) $produk['id_produk']])) ?>" style="font-weight:600;display:block;"><?= e($produk['judul']) ?></a>
                           <small class="text-muted"><?= e(labelKondisi((string) ($produk['kondisi'] ?? ''))) ?></small>
                         </div>
                       </div>
@@ -294,9 +290,12 @@ require dirname(__DIR__) . '/partials/header.php';
                     <td><?= e($produk['ukuran']) ?></td>
                     <td><strong><?= rupiah((int) $produk['harga']) ?></strong></td>
                     <td>
-                      <span class="badge <?= $produk['status'] === 'aktif' ? 'badge-ok' : ($produk['status'] === 'menunggu' ? 'badge-warn' : '') ?>">
+                      <span class="badge <?= $produk['status'] === 'aktif' ? 'badge-ok' : ($produk['status'] === 'menunggu' ? 'badge-warn' : ($produk['status'] === 'ditolak' ? 'badge-danger' : '')) ?>">
                         <?= e(ucfirst($produk['status'])) ?>
                       </span>
+                      <?php if ($produk['status'] === 'ditolak' && !empty($produk['alasan_tolak'])): ?>
+                        <small style="display:block;color:var(--danger);margin-top:4px;"><?= e($produk['alasan_tolak']) ?></small>
+                      <?php endif; ?>
                     </td>
                     <?php if ($adalahPemilikToko): ?>
                       <td>

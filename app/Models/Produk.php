@@ -594,11 +594,11 @@ class Produk
     public function getByTokoId(int $tokoId): array
     {
         return $this->db()->fetchAll(
-            "SELECT p.id_produk, p.judul, p.ukuran, p.kondisi, p.harga, p.status, k.nama AS kategori,
+            "SELECT p.id_produk, p.judul, p.ukuran, p.kondisi, p.harga, p.status, p.alasan_tolak, k.nama AS kategori,
                     (SELECT pf.path FROM produk_foto pf WHERE pf.produk_id = p.id_produk ORDER BY pf.urutan ASC, pf.id_produk_foto ASC LIMIT 1) AS foto_utama
              FROM produk p
              INNER JOIN kategori k ON k.id_kategori = p.kategori_id
-             WHERE p.toko_id = ? AND p.status IN ('aktif', 'terjual', 'menunggu')
+             WHERE p.toko_id = ? AND p.status IN ('aktif', 'terjual', 'menunggu', 'ditolak')
              ORDER BY p.created_at DESC",
             [$tokoId]
         );
