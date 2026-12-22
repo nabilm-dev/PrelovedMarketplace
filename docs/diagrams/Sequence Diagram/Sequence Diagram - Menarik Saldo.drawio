@@ -105,7 +105,7 @@
             <mxPoint x="790.25" y="440" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="4Ofq93sjlFxiqcI-pnFW-29" connectable="0" parent="4Ofq93sjlFxiqcI-pnFW-28" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6. Notifikasi Penarikan &amp;amp; Saldo Berkurang" vertex="1">
+        <mxCell id="4Ofq93sjlFxiqcI-pnFW-29" connectable="0" parent="4Ofq93sjlFxiqcI-pnFW-28" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6. Saldo Ditahan &amp;amp; Menunggu Konfirmasi Admin" vertex="1">
           <mxGeometry relative="1" x="0.1244" y="2" as="geometry">
             <mxPoint x="-8" y="-13" as="offset" />
           </mxGeometry>

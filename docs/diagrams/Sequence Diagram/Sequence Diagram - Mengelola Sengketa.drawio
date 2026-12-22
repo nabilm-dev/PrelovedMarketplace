@@ -108,7 +108,7 @@
             <mxPoint x="1173.38" y="420.25" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="4Ofq93sjlFxiqcI-pnFW-44" connectable="0" parent="4Ofq93sjlFxiqcI-pnFW-43" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6. Proses Retur(Disetujui)" vertex="1">
+        <mxCell id="4Ofq93sjlFxiqcI-pnFW-44" connectable="0" parent="4Ofq93sjlFxiqcI-pnFW-43" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6. Proses Retur (Tunggu Kirim Balik)" vertex="1">
           <mxGeometry relative="1" x="0.719" as="geometry">
             <mxPoint x="-65" y="-12" as="offset" />
           </mxGeometry>
@@ -127,7 +127,7 @@
             <mxPoint x="-80" y="-19" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="4Ofq93sjlFxiqcI-pnFW-50" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};size=70;" value="Pembaayaran" vertex="1">
+        <mxCell id="4Ofq93sjlFxiqcI-pnFW-50" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};size=70;" value="Pembayaran" vertex="1">
           <mxGeometry height="370" width="140" x="1280" y="170" as="geometry" />
         </mxCell>
         <mxCell id="4Ofq93sjlFxiqcI-pnFW-52" parent="4Ofq93sjlFxiqcI-pnFW-50" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
@@ -142,7 +142,7 @@
             <mxPoint x="1165.1299999999999" y="460" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="4Ofq93sjlFxiqcI-pnFW-54" connectable="0" parent="4Ofq93sjlFxiqcI-pnFW-53" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="7. Kembalikan Dana Ke Buyer" vertex="1">
+        <mxCell id="4Ofq93sjlFxiqcI-pnFW-54" connectable="0" parent="4Ofq93sjlFxiqcI-pnFW-53" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="7. Barang Diterima &amp;amp; Refund ke Buyer" vertex="1">
           <mxGeometry relative="1" x="-0.1674" as="geometry">
             <mxPoint x="-65" y="-12" as="offset" />
           </mxGeometry>

@@ -44,7 +44,7 @@
         <mxCell id="4Ofq93sjlFxiqcI-pnFW-85" parent="4Ofq93sjlFxiqcI-pnFW-9" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
           <mxGeometry height="40" width="10" x="65" y="310" as="geometry" />
         </mxCell>
-        <mxCell id="4Ofq93sjlFxiqcI-pnFW-86" edge="1" parent="4Ofq93sjlFxiqcI-pnFW-9" style="html=1;align=left;spacingLeft=2;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="4Ofq93sjlFxiqcI-pnFW-85" value="8. Update Status &quot;Dibayar&quot;">
+        <mxCell id="4Ofq93sjlFxiqcI-pnFW-86" edge="1" parent="4Ofq93sjlFxiqcI-pnFW-9" style="html=1;align=left;spacingLeft=2;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="4Ofq93sjlFxiqcI-pnFW-85" value="8. Update Status &quot;Diproses&quot;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="100" y="290" />
