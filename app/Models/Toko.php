@@ -156,6 +156,15 @@ class Toko extends BaseModel
             ->execute([$logo, $idToko]);
     }
 
+    public function updateBankAccount(int $idToko, int $userId, string $bank, string $noRekening, string $namaRekening): bool
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE toko SET bank = ?, no_rekening = ?, nama_rekening = ? WHERE id_toko = ? AND user_id = ?'
+        );
+        $stmt->execute([$bank, $noRekening, $namaRekening, $idToko, $userId]);
+        return $stmt->rowCount() > 0;
+    }
+
     public function searchVerified(string $q = ''): array
     {
         $sql = "SELECT t.*, u.nama AS nama_pemilik,

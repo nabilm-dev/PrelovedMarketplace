@@ -90,10 +90,7 @@ class SellerController
             'nama_rekening'  => $namaRekening,
         ];
 
-        $daftarBank = [
-            'BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga', 'Permata', 'SeaBank', 'Bank Jago', 'Blu by BCA',
-            'DANA', 'GoPay', 'OVO', 'ShopeePay',
-        ];
+        $daftarBank = $this->daftarBank();
 
         if (strlen($namaToko) < 2 || strlen($namaToko) > 100) {
             $this->kembali('Nama toko harus 2-100 karakter.', $old);
@@ -321,6 +318,62 @@ class SellerController
         }
 
         redirect('/profil/penjual');
+    }
+
+    public function updateRekening(): void
+    {
+        require_login();
+        require_post_csrf('/seller/saldo');
+
+        $userId    = (int) $_SESSION['user_id'];
+        $tokoModel = new Toko();
+        $toko      = $tokoModel->findByUserId($userId);
+
+        if (!$toko || ($toko['status_verifikasi'] ?? '') !== 'terverifikasi') {
+            $_SESSION['flash_error'] = 'Toko tidak ditemukan atau belum terverifikasi.';
+            redirect('/seller/saldo');
+        }
+
+        $bank         = trim((string) ($_POST['bank'] ?? ''));
+        $noRekening   = preg_replace('/\s+/', '', trim((string) ($_POST['no_rekening'] ?? '')));
+        $namaRekening = trim((string) ($_POST['nama_rekening'] ?? ''));
+
+        if (!in_array($bank, $this->daftarBank(), true)) {
+            $_SESSION['flash_error'] = 'Pilih bank atau e-wallet pencairan yang valid.';
+            redirect('/seller/saldo');
+        }
+        if (!preg_match('/^[0-9]{6,20}$/', $noRekening)) {
+            $_SESSION['flash_error'] = 'Nomor rekening atau e-wallet harus 6-20 digit angka.';
+            redirect('/seller/saldo');
+        }
+        if (mb_strlen($namaRekening) < 2 || mb_strlen($namaRekening) > 100) {
+            $_SESSION['flash_error'] = 'Nama pemilik rekening harus 2-100 karakter.';
+            redirect('/seller/saldo');
+        }
+
+        try {
+            $tokoModel->updateBankAccount((int) $toko['id_toko'], $userId, $bank, $noRekening, $namaRekening);
+            simpan_notifikasi(
+                $userId,
+                'Rekening Pencairan Diubah',
+                "Rekening tujuan pencairan toko diubah ke {$bank} ({$noRekening} a.n. {$namaRekening}).",
+                '/seller/saldo'
+            );
+            $_SESSION['flash_success'] = 'Rekening pencairan berhasil diperbarui.';
+        } catch (\Throwable $e) {
+            error_log('SellerController::updateRekening error: ' . $e->getMessage());
+            $_SESSION['flash_error'] = 'Gagal memperbarui rekening pencairan. Coba lagi.';
+        }
+
+        redirect('/seller/saldo');
+    }
+
+    private function daftarBank(): array
+    {
+        return [
+            'BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga', 'Permata', 'SeaBank', 'Bank Jago', 'Blu by BCA',
+            'DANA', 'GoPay', 'OVO', 'ShopeePay',
+        ];
     }
 
     private function kembali(string $pesan, array $old = []): void

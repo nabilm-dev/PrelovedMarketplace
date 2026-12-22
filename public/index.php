@@ -142,6 +142,7 @@ $routes = [
     'aksi/retur/terima'       => [\App\Controllers\PembayaranController::class, 'returTerimaAction'],
     'aksi/notifikasi/hapus'   => [\App\Controllers\ProfilController::class, 'hapusNotifikasi'],
     'aksi/toko/update'        => [\App\Controllers\SellerController::class, 'updateToko'],
+    'aksi/toko/rekening'      => [\App\Controllers\SellerController::class, 'updateRekening'],
     'aksi/profil/foto'        => [\App\Controllers\ProfilController::class, 'updateFoto'],
     'aksi/toko/foto'          => [\App\Controllers\SellerController::class, 'updateFotoToko'],
     'aksi/chat'               => [\App\Controllers\ChatController::class, 'kirim'],
