@@ -30,8 +30,8 @@ if ($kurir !== 'semua' && !array_key_exists($kurir, $daftarKurir)) {
 $hitung      = $tujuan !== '' && isset($_GET['tujuan']);
 $hasilOngkir = $hitung ? ongkirSemuaKurir($asal, $tujuan, $berat) : [];
 $zona        = $hitung ? zonaOngkir($asal, $tujuan) : null;
-$jumlahKeranjang = keranjangJumlahQty();
-$jumlahWishlist  = count($_SESSION['wishlist'] ?? []);
+$jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
+$jumlahWishlist  = (int) ($jumlahWishlist ?? 0);
 
 $pageTitle = 'Cek Ongkir - Narahika Preloved Store';
 require dirname(__DIR__) . '/partials/header.php';

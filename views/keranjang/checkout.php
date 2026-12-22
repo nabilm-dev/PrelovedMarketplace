@@ -2,7 +2,7 @@
 $sudahLogin    = isset($_SESSION['user_id']);
 $role          = $_SESSION['role'] ?? 'buyer';
 $adalahPenjual = $sudahLogin && $role === 'seller';
-$jumlahKeranjang = (int) ($jumlahNav ?? keranjangJumlahQty());
+$jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
 $jumlahWishlist  = (int) ($jumlahWishlist ?? 0);
 
 $pageTitle = 'Checkout - Narahika Preloved Store';
@@ -142,22 +142,7 @@ require dirname(__DIR__) . '/partials/header.php';
           </section>
 
           <?php if ($tahap === 'kirim' && count($errors) === 0): ?>
-            <script>
-              (function () {
-                var btn = document.getElementById('btn-ubah-alamat');
-                var box = document.getElementById('checkout-address-fields');
-                var ringkas = document.getElementById('alamat-ringkas');
-                var aksiInput = document.querySelector('input[name="aksi"]');
-                if (!btn || !box) return;
-                btn.addEventListener('click', function () {
-                  var hidden = box.style.display === 'none';
-                  box.style.display = hidden ? 'block' : 'none';
-                  if (ringkas) ringkas.style.display = hidden ? 'none' : 'block';
-                  btn.textContent = hidden ? 'Tutup Form Alamat' : 'Ubah Alamat';
-                  if (aksiInput) aksiInput.value = hidden ? 'hitung' : 'buat';
-                });
-              })();
-            </script>
+            <input type="hidden" id="checkout-aksi-state" value="1" />
           <?php endif; ?>
 
           <?php if ($tahap === 'kirim'): ?>
@@ -220,9 +205,9 @@ require dirname(__DIR__) . '/partials/header.php';
 
           <div class="stack mt-12" style="gap:10px;">
             <?php if ($tahap === 'alamat'): ?>
-              <button type="submit" class="btn-lg btn-block">Hitung Ongkir &amp; Lanjut</button>
+              <button type="submit" id="btn-checkout-submit" class="btn-lg btn-block">Hitung Ongkir &amp; Lanjut</button>
             <?php else: ?>
-              <button type="submit" class="btn-lg btn-block">Buat Pesanan</button>
+              <button type="submit" id="btn-checkout-submit" class="btn-lg btn-block">Buat Pesanan</button>
             <?php endif; ?>
             <a class="btn btn-outline btn-block" href="<?= e(url('keranjang')) ?>">Kembali ke Keranjang</a>
           </div>
@@ -237,11 +222,16 @@ require dirname(__DIR__) . '/partials/header.php';
       var btnUbah = document.getElementById('btn-ubah-alamat');
       var fieldsBox = document.getElementById('checkout-address-fields');
       var ringkas = document.getElementById('alamat-ringkas');
+      var aksiInput = document.querySelector('input[name="aksi"]');
+      var submitBtn = document.getElementById('btn-checkout-submit');
       if (btnUbah && fieldsBox) {
         btnUbah.addEventListener('click', function () {
-          fieldsBox.style.display = '';
-          if (ringkas) ringkas.style.display = 'none';
-          btnUbah.style.display = 'none';
+          var willOpen = fieldsBox.style.display === 'none';
+          fieldsBox.style.display = willOpen ? 'block' : 'none';
+          if (ringkas) ringkas.style.display = willOpen ? 'none' : 'block';
+          btnUbah.textContent = willOpen ? 'Tutup Form Alamat' : 'Ubah Alamat';
+          if (aksiInput) aksiInput.value = willOpen ? 'hitung' : 'buat';
+          if (submitBtn) submitBtn.textContent = willOpen ? 'Hitung Ongkir & Lanjut' : 'Buat Pesanan';
         });
       }
       initWilayahDropdowns({ provId: 'provinsi', kotaId: 'kota', kecId: 'kecamatan', kelId: 'kelurahan' });

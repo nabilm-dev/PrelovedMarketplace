@@ -13,9 +13,13 @@ class KeranjangController
     {
         require_login();
 
-        $semuaProduk = daftarProduk();
-        $activeIds   = array_column($semuaProduk, 'id');
-        $isi         = keranjangIsi($semuaProduk);
+        $produkModel    = new Produk();
+        $keranjangModel = new Keranjang();
+        $wishlistModel  = new Wishlist();
+
+        $produkCart = $produkModel->findByIds($keranjangModel->ids());
+        $isi        = $keranjangModel->isi($produkCart);
+        $activeIds  = $produkModel->filterActiveIds(array_merge($wishlistModel->ids(), $keranjangModel->ids()));
 
         view('keranjang.keranjang', [
             'title'           => 'Keranjang',
@@ -23,8 +27,8 @@ class KeranjangController
             'jumlahItem'      => keranjangJumlahItem($isi),
             'subtotal'        => keranjangSubtotal($isi),
             'berat'           => keranjangBerat($isi),
-            'jumlahKeranjang' => (new Keranjang())->jumlahQty($activeIds),
-            'jumlahWishlist'  => (new Wishlist())->count($activeIds),
+            'jumlahKeranjang' => $keranjangModel->jumlahQty($activeIds),
+            'jumlahWishlist'  => $wishlistModel->count($activeIds),
         ]);
     }
 
@@ -81,9 +85,12 @@ class KeranjangController
     {
         require_login();
 
-        $semuaProduk = daftarProduk();
-        $activeIds   = array_column($semuaProduk, 'id');
-        $isiSemua    = keranjangIsi($semuaProduk);
+        $produkModel    = new Produk();
+        $keranjangModel = new Keranjang();
+        $wishlistModel  = new Wishlist();
+        $produkCart     = $produkModel->findByIds($keranjangModel->ids());
+        $activeIds      = $produkModel->filterActiveIds(array_merge($wishlistModel->ids(), $keranjangModel->ids()));
+        $isiSemua       = $keranjangModel->isi($produkCart);
 
         if (isset($_GET['pilih'])) {
             $pilihIds = array_values(array_filter(array_map('intval', explode(',', (string) $_GET['pilih']))));
@@ -250,15 +257,15 @@ class KeranjangController
             ? (int) $opsiKurir[$data['kurir']]['biaya']
             : 0;
 
-        $jumlahWishlist = (new Wishlist())->count($activeIds);
+        $jumlahWishlist  = $wishlistModel->count($activeIds);
+        $jumlahKeranjang = $jumlahNav;
 
         view('keranjang.checkout', compact(
-            'semuaProduk',
             'isi',
             'jumlahItem',
             'subtotal',
             'berat',
-            'jumlahNav',
+            'jumlahKeranjang',
             'jumlahWishlist',
             'asalProvinsi',
             'daftarProvinsi',

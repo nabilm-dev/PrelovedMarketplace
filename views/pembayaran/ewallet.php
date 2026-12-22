@@ -4,8 +4,8 @@ $role          = $_SESSION['role'] ?? 'buyer';
 $adalahPenjual = $sudahLogin && $role === 'seller';
 
 $checkout        = $_SESSION['checkout'] ?? null;
-$jumlahKeranjang = keranjangJumlahQty();
-$jumlahWishlist  = count($_SESSION['wishlist'] ?? []);
+$jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
+$jumlahWishlist  = (int) ($jumlahWishlist ?? 0);
 $error           = $_SESSION['flash_error'] ?? '';
 unset($_SESSION['flash_error']);
 

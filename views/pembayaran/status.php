@@ -8,8 +8,8 @@ $userId        = (int) ($_SESSION['user_id'] ?? 0);
 $nomor   = $nomor ?? trim((string) ($_GET['nomor'] ?? ''));
 $pesanan = $pesanan ?? null;
 
-$jumlahKeranjang = keranjangJumlahQty();
-$jumlahWishlist  = count($_SESSION['wishlist'] ?? []);
+$jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
+$jumlahWishlist  = (int) ($jumlahWishlist ?? 0);
 $error           = $_SESSION['flash_error'] ?? '';
 $sukses          = $_SESSION['flash_success'] ?? '';
 unset($_SESSION['flash_error'], $_SESSION['flash_success']);
@@ -257,7 +257,7 @@ require dirname(__DIR__) . '/partials/header.php';
                         <br /><small class="text-muted">Dikirim pada <?= e(date('d M Y H:i', strtotime($pesanan['retur_dikirim_at']))) ?></small>
                       <?php endif; ?>
                     </div>
-                    <?php if ($isSeller || $isAdmin): ?>
+                    <?php if ($isSeller || $adalahAdmin): ?>
                       <form action="<?= e(url('aksi/retur/terima')) ?>" method="POST" style="margin-top:10px;">
                         <?= csrf_field() ?>
                         <input type="hidden" name="nomor" value="<?= e($pesanan['nomor']) ?>" />

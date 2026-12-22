@@ -246,31 +246,23 @@ class SellerController
         $tokoModel = new Toko();
         $toko      = $tokoModel->findByUserId($userId);
 
+        $redirectTo = ($_POST['redirect_to'] ?? '') === '/profil/penjual' ? '/profil/penjual' : '/profil/edit';
+
         if (!$toko || ($toko['status_verifikasi'] ?? '') !== 'terverifikasi') {
             $_SESSION['flash_error'] = 'Toko tidak ditemukan atau belum terverifikasi.';
-            redirect('/profil/edit');
+            redirect($redirectTo);
         }
 
         $namaToko  = trim((string) ($_POST['nama_toko'] ?? ''));
         $deskripsi = trim((string) ($_POST['deskripsi'] ?? ''));
-        $provinsi  = trim((string) ($_POST['provinsi'] ?? ''));
-        $kota      = trim((string) ($_POST['kota'] ?? ''));
-        $kecamatan = trim((string) ($_POST['kecamatan'] ?? ''));
-        $kelurahan = trim((string) ($_POST['kelurahan'] ?? ''));
-        $alamat    = trim((string) ($_POST['alamat_pickup'] ?? ''));
         $noHp      = trim((string) ($_POST['no_hp'] ?? ''));
-
-        $prefix = trim(implode(', ', array_filter([
-            $kelurahan !== '' && stripos($alamat, $kelurahan) === false ? 'Kel./Desa ' . $kelurahan : '',
-            $kecamatan !== '' && stripos($alamat, $kecamatan) === false ? 'Kec. ' . $kecamatan : '',
-        ])));
-        if ($prefix !== '') {
-            $alamat = $alamat !== '' ? ($prefix . ', ' . $alamat) : $prefix;
-        }
+        $provinsi  = (string) ($toko['provinsi'] ?? '');
+        $kota      = (string) ($toko['kota'] ?? '');
+        $alamat    = (string) ($toko['alamat_pickup'] ?? '');
 
         if (mb_strlen($namaToko) < 3 || mb_strlen($namaToko) > 100) {
             $_SESSION['flash_error'] = 'Nama toko harus 3 sampai 100 karakter.';
-            redirect('/profil/edit');
+            redirect($redirectTo);
         }
 
         $logo = null;
@@ -278,7 +270,7 @@ class SellerController
             $logo = upload_gambar($_FILES['foto_toko'] ?? [], 'profil');
         } catch (\RuntimeException $e) {
             $_SESSION['flash_error'] = $e->getMessage();
-            redirect('/profil/edit');
+            redirect($redirectTo);
         }
 
         $slugDasar = trim((string) preg_replace('/[^a-z0-9]+/i', '-', strtolower($namaToko)), '-');
@@ -301,7 +293,7 @@ class SellerController
             $_SESSION['flash_error'] = 'Gagal memperbarui profil toko. Coba lagi.';
         }
 
-        redirect('/profil/edit');
+        redirect($redirectTo);
     }
 
     public function updateFotoToko(): void
@@ -335,7 +327,7 @@ class SellerController
     {
         $_SESSION['flash_error'] = $pesan;
         if ($old !== []) {
-            $_SESSION['old_seller'] = $old;
+            $_SESSION['flash_old'] = $old;
         }
         redirect('/seller/daftar');
     }
