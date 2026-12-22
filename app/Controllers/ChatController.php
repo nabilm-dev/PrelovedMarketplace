@@ -78,6 +78,17 @@ class ChatController
             exit;
         }
 
+        $clientSig = trim((string) ($_GET['sig'] ?? ''));
+        $sig       = $chatModel->getConversationSignature($userId, $lawan);
+        if ($clientSig !== '' && $clientSig === $sig) {
+            echo json_encode([
+                'ok'      => true,
+                'changed' => false,
+                'sig'     => $sig,
+            ]);
+            exit;
+        }
+
         $chatModel->markRead($lawan, $userId);
         $pesanChat = $chatModel->getConversation($userId, $lawan);
 
@@ -86,9 +97,10 @@ class ChatController
         $html = (string) ob_get_clean();
 
         echo json_encode([
-            'ok'   => true,
-            'hash' => md5($html),
-            'html' => $html,
+            'ok'      => true,
+            'changed' => true,
+            'sig'     => $sig,
+            'html'    => $html,
         ]);
         exit;
     }
@@ -112,14 +124,24 @@ class ChatController
         $hargaTawaran = (int) ($_POST['harga_tawaran'] ?? 0);
         $pesan        = trim((string) ($_POST['pesan'] ?? ''));
 
+        $isAjax      = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch';
         $redirectUrl = '/chat?user=' . $penerimaId . ($produkId > 0 ? '&produk=' . $produkId : '');
+        $gagal       = function (string $msg, ?string $to = null) use ($isAjax, $redirectUrl): void {
+            if ($isAjax) {
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['ok' => false, 'error' => $msg]);
+                exit;
+            }
+            $_SESSION['flash_error'] = $msg;
+            redirect($to ?? $redirectUrl);
+        };
 
         if ($penerimaId <= 0 || $penerimaId === $userId || mb_strlen($pesan) > 1000) {
-            redirect('/chat');
+            $gagal('Pesan tidak valid atau melebihi batas karakter.', '/chat');
         }
 
         if (!(new User())->findActiveId($penerimaId)) {
-            redirect('/chat');
+            $gagal('Pengguna tujuan tidak ditemukan.', '/chat');
         }
 
         $produkValid   = null;
@@ -135,16 +157,13 @@ class ChatController
 
         if ($hargaTawaran > 0) {
             if (!$produkValid || $produkValid['status'] !== 'aktif' || !(bool) $produkValid['bisa_nego']) {
-                $_SESSION['flash_error'] = 'Produk tidak tersedia atau tidak bisa dinegosiasi.';
-                redirect($redirectUrl);
+                $gagal('Produk tidak tersedia atau tidak bisa dinegosiasi.');
             }
             if ((int) $produkValid['user_id'] !== $penerimaId) {
-                $_SESSION['flash_error'] = 'Hanya pembeli yang dapat mengajukan penawaran harga ke penjual.';
-                redirect($redirectUrl);
+                $gagal('Hanya pembeli yang dapat mengajukan penawaran harga ke penjual.');
             }
             if ($hargaTawaran < 1000 || $hargaTawaran >= (int) $produkValid['harga']) {
-                $_SESSION['flash_error'] = 'Harga tawaran harus antara Rp1.000 dan di bawah harga asli (' . rupiah((int) $produkValid['harga']) . ').';
-                redirect($redirectUrl);
+                $gagal('Harga tawaran harus antara Rp1.000 dan di bawah harga asli (' . rupiah((int) $produkValid['harga']) . ').');
             }
 
             $statusTawaran = 'diajukan';
@@ -153,8 +172,7 @@ class ChatController
                 $pesan = 'Mengajukan tawaran harga ' . rupiah($hargaTawaran) . ' untuk "' . $produkValid['judul'] . '".';
             }
         } elseif ($pesan === '') {
-            $_SESSION['flash_error'] = 'Pesan gagal terkirim. Tulis pesan atau ajukan tawaran terlebih dahulu.';
-            redirect($redirectUrl);
+            $gagal('Pesan gagal terkirim. Tulis pesan atau ajukan tawaran terlebih dahulu.');
         }
 
         (new Chat())->send(
@@ -173,6 +191,12 @@ class ChatController
                 "Ada tawaran " . rupiah($tawaranFinal) . " untuk \"{$produkValid['judul']}\".",
                 '/chat?user=' . $userId . '&produk=' . $produkId
             );
+        }
+
+        if ($isAjax) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => true]);
+            exit;
         }
 
         redirect($redirectUrl);

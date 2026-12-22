@@ -3,9 +3,11 @@ $sudahLogin    = isset($_SESSION['user_id']);
 $role          = $_SESSION['role'] ?? 'buyer';
 $adalahPenjual = $sudahLogin && $role === 'seller';
 
-$semuaProduk     = $semuaProduk ?? daftarProduk();
 $id              = (int) ($_GET['id'] ?? 0);
-$produk          = produkById($semuaProduk, $id);
+if (!array_key_exists('produk', get_defined_vars())) {
+    $semuaProduk = $semuaProduk ?? daftarProduk();
+    $produk      = produkById($semuaProduk, $id);
+}
 $jumlahWishlist  = (int) ($jumlahWishlist ?? 0);
 $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
 
@@ -16,14 +18,16 @@ if ($fotoAktif < 1 || $fotoAktif > max(1, $jumlahFoto)) {
     $fotoAktif = 1;
 }
 
-$produkTokoLain = [];
-if ($produk !== null) {
-    foreach ($semuaProduk as $item) {
-        if ($item['toko_id'] === $produk['toko_id'] && $item['id'] !== $produk['id']) {
-            $produkTokoLain[] = $item;
+if (!isset($produkTokoLain)) {
+    $produkTokoLain = [];
+    if ($produk !== null && !empty($semuaProduk)) {
+        foreach ($semuaProduk as $item) {
+            if ($item['toko_id'] === $produk['toko_id'] && $item['id'] !== $produk['id']) {
+                $produkTokoLain[] = $item;
+            }
         }
+        $produkTokoLain = array_slice($produkTokoLain, 0, 3);
     }
-    $produkTokoLain = array_slice($produkTokoLain, 0, 3);
 }
 
 $pageTitle = ($produk !== null ? $produk['judul'] . ' - ' : '') . 'Detail Produk - Narahika Preloved Store';
@@ -88,31 +92,17 @@ require dirname(__DIR__) . '/partials/header.php';
           </div>
         </div>
 
-        <div class="stack">
-          <div class="panel" style="padding:14px 18px;">
-            <div class="page-head" style="margin-bottom:0;">
-              <div>
-                <strong style="font-size:15px;"><?= e($produk['toko']) ?></strong>
-                <div style="font-size:13px;color:var(--muted);">
-                  <span class="kartu-rating">&#9733; <?= e(number_format((float) $produk['rating_toko'], 1)) ?></span>
-                  (<?= (int) $produk['ulasan_toko'] ?> ulasan) &middot; <?= e($produk['lokasi']) ?>
-                </div>
-              </div>
-              <div class="row-actions" style="gap:8px;">
-                <a class="btn btn-outline btn-sm" href="<?= e(url('toko/detail', ['id' => (int) $produk['toko_id']])) ?>">Kunjungi Toko</a>
-                <?php if (!$sudahLogin || (int) $_SESSION['user_id'] !== (int) $produk['user_id']): ?>
-                  <a class="btn btn-primary btn-sm" href="<?= e(url('chat', ['user' => (int) $produk['user_id'], 'produk' => (int) $produk['id']])) ?>">Chat Penjual</a>
-                <?php endif; ?>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel">
+        <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
             <div class="row-actions" style="margin-bottom:8px;">
               <span class="badge badge-brand"><?= e($produk['kategori']) ?></span>
               <span class="badge"><?= e($produk['kondisi']) ?></span>
-              <span class="badge">Stok: 1</span>
-              <?php if ($produk['bisa_nego']): ?>
+              <span class="badge">Stok: <?= ($produk['status'] ?? 'aktif') === 'terjual' ? '0 (Terjual)' : '1' ?></span>
+              <?php if (($produk['status'] ?? 'aktif') === 'menunggu'): ?>
+                <span class="badge badge-warn">Menunggu Validasi</span>
+              <?php elseif (($produk['status'] ?? 'aktif') === 'ditolak'): ?>
+                <span class="badge badge-danger">Ditolak</span>
+              <?php elseif ($produk['bisa_nego']): ?>
                 <span class="badge badge-warn">Bisa Nego</span>
               <?php endif; ?>
             </div>
@@ -128,43 +118,80 @@ require dirname(__DIR__) . '/partials/header.php';
               <div class="spec-item"><small>Diposting</small><strong><?= e(date('d M Y', strtotime($produk['tanggal']))) ?></strong></div>
               <div class="spec-item"><small>Harga</small><strong><?= $produk['bisa_nego'] ? 'Bisa dinegosiasi' : 'Harga pas' ?></strong></div>
             </div>
+          </div>
 
-            <div style="margin:14px 0 18px;">
-              <small style="display:block;color:var(--muted);margin-bottom:4px;">Deskripsi Barang</small>
-              <p class="mb-0" style="font-size:14.5px;line-height:1.55;"><?= nl2br(e($produk['deskripsi'])) ?></p>
-            </div>
+          <div style="margin-top:20px;">
+            <?php
+              $adalahPemilik = $sudahLogin && (int) ($_SESSION['user_id'] ?? 0) === (int) $produk['user_id'];
+              $statusProduk  = (string) ($produk['status'] ?? 'aktif');
+              $sudahDiKeranjang = isset($_SESSION['keranjang'][(int) $produk['id']]);
+            ?>
+            <?php if ($adalahPemilik): ?>
+              <div class="row-actions" style="gap:10px;">
+                <?php if ($statusProduk !== 'terjual'): ?>
+                  <a class="btn btn-primary btn-lg" style="flex:1;" href="<?= e(url('produk/edit', ['id' => (int) $produk['id']])) ?>">Edit Barang</a>
+                <?php endif; ?>
+                <a class="btn btn-outline btn-lg" style="flex:1;" href="<?= e(url('profil/penjual')) ?>">Kelola di Seller Centre</a>
+              </div>
+            <?php elseif ($statusProduk !== 'aktif'): ?>
+              <button type="button" class="btn-outline btn-lg btn-block" disabled>
+                <?= $statusProduk === 'terjual' ? 'Barang Sudah Terjual' : 'Barang Belum Tersedia' ?>
+              </button>
+            <?php else: ?>
+              <div class="row-actions" style="gap:10px;">
+                <form action="<?= e(url('aksi/wishlist')) ?>" method="POST" style="flex:1;">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="aksi" value="cart" />
+                  <input type="hidden" name="id" value="<?= (int) $produk['id'] ?>" />
+                  <input type="hidden" name="qty" value="1" />
+                  <button type="submit" class="btn-outline btn-lg btn-block" <?= $sudahDiKeranjang ? 'disabled' : '' ?>>
+                    <?= $sudahDiKeranjang ? 'Di Keranjang' : '+ Keranjang' ?>
+                  </button>
+                </form>
 
-            <?php $sudahDiKeranjang = isset($_SESSION['keranjang'][(int) $produk['id']]); ?>
-            <div class="row-actions" style="gap:10px;">
-              <form action="<?= e(url('aksi/wishlist')) ?>" method="POST" style="flex:1;">
-                <?= csrf_field() ?>
-                <input type="hidden" name="aksi" value="cart" />
-                <input type="hidden" name="id" value="<?= (int) $produk['id'] ?>" />
-                <input type="hidden" name="qty" value="1" />
-                <button type="submit" class="btn-outline btn-lg btn-block" <?= $sudahDiKeranjang ? 'disabled' : '' ?>>
-                  <?= $sudahDiKeranjang ? 'Di Keranjang' : '+ Keranjang' ?>
-                </button>
-              </form>
+                <form action="<?= e(url('aksi/wishlist')) ?>" method="POST" style="flex:1;">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="aksi" value="buy_now" />
+                  <input type="hidden" name="id" value="<?= (int) $produk['id'] ?>" />
+                  <input type="hidden" name="qty" value="1" />
+                  <button type="submit" class="btn-primary btn-lg btn-block">
+                    Beli Sekarang
+                  </button>
+                </form>
+              </div>
 
-              <form action="<?= e(url('aksi/wishlist')) ?>" method="POST" style="flex:1;">
-                <?= csrf_field() ?>
-                <input type="hidden" name="aksi" value="buy_now" />
-                <input type="hidden" name="id" value="<?= (int) $produk['id'] ?>" />
-                <input type="hidden" name="qty" value="1" />
-                <button type="submit" class="btn-primary btn-lg btn-block">
-                  Beli Sekarang
-                </button>
-              </form>
-            </div>
-
-            <?php if ($produk['bisa_nego'] && (!$sudahLogin || (int) $_SESSION['user_id'] !== (int) $produk['user_id'])): ?>
-              <a class="btn btn-outline btn-block mt-12" style="border-color:var(--warn);color:var(--warn);" href="<?= e(url('chat', ['user' => (int) $produk['user_id'], 'produk' => (int) $produk['id'], 'nego' => 1])) ?>">
-                Nego Harga ke Penjual
-              </a>
+              <?php if ($produk['bisa_nego']): ?>
+                <a class="btn btn-outline btn-block mt-12" style="border-color:var(--warn);color:var(--warn);" href="<?= e(url('chat', ['user' => (int) $produk['user_id'], 'produk' => (int) $produk['id'], 'nego' => 1])) ?>">
+                  Nego Harga ke Penjual
+                </a>
+              <?php endif; ?>
             <?php endif; ?>
           </div>
         </div>
       </div>
+
+      <section class="panel mt-20" style="padding:16px 20px;">
+        <div class="page-head" style="margin-bottom:0;">
+          <div>
+            <strong style="font-size:15.5px;"><?= e($produk['toko']) ?></strong>
+            <div style="font-size:13px;color:var(--muted);margin-top:2px;">
+              <span class="kartu-rating">&#9733; <?= e(number_format((float) $produk['rating_toko'], 1)) ?></span>
+              (<?= (int) $produk['ulasan_toko'] ?> ulasan) &middot; <?= e($produk['lokasi']) ?>
+            </div>
+          </div>
+          <div class="row-actions" style="gap:8px;">
+            <a class="btn btn-outline btn-sm" href="<?= e(url('toko/detail', ['id' => (int) $produk['toko_id']])) ?>">Kunjungi Toko</a>
+            <?php if (!$sudahLogin || (int) $_SESSION['user_id'] !== (int) $produk['user_id']): ?>
+              <a class="btn btn-primary btn-sm" href="<?= e(url('chat', ['user' => (int) $produk['user_id'], 'produk' => (int) $produk['id']])) ?>">Chat Penjual</a>
+            <?php endif; ?>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel mt-20">
+        <h3>Deskripsi Barang</h3>
+        <p class="mb-0" style="font-size:14.5px;line-height:1.65;"><?= nl2br(e($produk['deskripsi'])) ?></p>
+      </section>
 
       <section class="panel-soft mt-20">
         <h3>Jaminan Transaksi Aman</h3>
@@ -181,11 +208,22 @@ require dirname(__DIR__) . '/partials/header.php';
           <h3>Produk Lain dari <?= e($produk['toko']) ?></h3>
           <div class="grid-3">
             <?php foreach ($produkTokoLain as $lain): ?>
+              <?php $urlLain = url('produk/detail', ['id' => (int) $lain['id']]); ?>
               <article class="kartu">
+                <div class="kartu-foto">
+                  <a href="<?= e($urlLain) ?>" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+                    <?php if (!empty($lain['foto_utama'])): ?>
+                      <img src="<?= e(url($lain['foto_utama'])) ?>" alt="<?= e($lain['judul']) ?>" />
+                    <?php else: ?>
+                      <span>Belum ada foto</span>
+                    <?php endif; ?>
+                  </a>
+                  <span class="kartu-kondisi"><?= e($lain['kondisi']) ?></span>
+                </div>
                 <div class="kartu-isi">
-                  <h3><a href="<?= e(url('produk/detail', ['id' => (int) $lain['id']])) ?>"><?= e($lain['judul']) ?></a></h3>
+                  <h3><a href="<?= e($urlLain) ?>"><?= e($lain['judul']) ?></a></h3>
                   <p class="kartu-harga"><?= rupiah((int) $lain['harga']) ?></p>
-                  <p class="kartu-meta"><?= e($lain['kategori']) ?> &middot; Uk. <?= e($lain['ukuran']) ?> &middot; <?= e($lain['kondisi']) ?></p>
+                  <p class="kartu-meta"><?= e($lain['kategori']) ?> &middot; Uk. <?= e($lain['ukuran']) ?></p>
                 </div>
               </article>
             <?php endforeach; ?>

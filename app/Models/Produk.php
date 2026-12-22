@@ -41,6 +41,88 @@ class Produk
         return $this->attachPhotos($rows);
     }
 
+    /**
+     * Ambil katalog produk aktif dengan filter, pengurutan, dan pagination langsung di SQL.
+     */
+    public function paginateCatalog(array $filter, string $urutan, int $halaman, int $perHalaman = 10): array
+    {
+        $where  = ["p.status = 'aktif'"];
+        $params = [];
+
+        $q = trim((string) ($filter['q'] ?? ''));
+        if ($q !== '') {
+            $like     = '%' . $q . '%';
+            $where[]  = '(p.judul LIKE ? OR p.deskripsi LIKE ? OR t.nama_toko LIKE ? OR p.lokasi LIKE ?)';
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        $kategori = (string) ($filter['kategori'] ?? '');
+        if ($kategori !== '') {
+            $where[]  = 'k.nama = ?';
+            $params[] = $kategori;
+        }
+
+        $hargaMin = (int) ($filter['harga_min'] ?? 0);
+        if ($hargaMin > 0) {
+            $where[]  = 'p.harga >= ?';
+            $params[] = $hargaMin;
+        }
+
+        $hargaMax = (int) ($filter['harga_max'] ?? 0);
+        if ($hargaMax > 0) {
+            $where[]  = 'p.harga <= ?';
+            $params[] = $hargaMax;
+        }
+
+        $whereSql = implode(' AND ', $where);
+        $baseFrom = "FROM produk p
+                     INNER JOIN kategori k ON k.id_kategori = p.kategori_id
+                     INNER JOIN toko t     ON t.id_toko = p.toko_id
+                     WHERE {$whereSql}";
+
+        $totalRow     = $this->db()->fetch("SELECT COUNT(*) AS total {$baseFrom}", $params);
+        $total        = (int) ($totalRow['total'] ?? 0);
+        $totalHalaman = max(1, (int) ceil($total / $perHalaman));
+        $halaman      = min(max(1, $halaman), $totalHalaman);
+        $offset       = ($halaman - 1) * $perHalaman;
+
+        $orderBy = match ($urutan) {
+            'termurah' => 'p.harga ASC, p.created_at DESC',
+            'termahal' => 'p.harga DESC, p.created_at DESC',
+            'rating'   => 't.rating DESC, p.created_at DESC',
+            'nama'     => 'p.judul ASC, p.created_at DESC',
+            default    => 'p.created_at DESC',
+        };
+
+        $pdo  = $this->db()->getConnection();
+        $stmt = $pdo->prepare(
+            "SELECT p.*,
+                    k.nama          AS kategori,
+                    t.nama_toko     AS toko,
+                    t.rating        AS rating_toko,
+                    t.jumlah_ulasan AS ulasan_toko
+             {$baseFrom}
+             ORDER BY {$orderBy}
+             LIMIT ? OFFSET ?"
+        );
+        foreach ($params as $idx => $val) {
+            $stmt->bindValue($idx + 1, $val);
+        }
+        $stmt->bindValue(count($params) + 1, $perHalaman, \PDO::PARAM_INT);
+        $stmt->bindValue(count($params) + 2, $offset, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items'        => $this->attachPhotos($stmt->fetchAll()),
+            'total'        => $total,
+            'totalHalaman' => $totalHalaman,
+            'halaman'      => $halaman,
+        ];
+    }
+
     public function milikUser(int $userId): array
     {
         $rows = $this->db()->fetchAll(
@@ -83,6 +165,123 @@ class Produk
         return $this->attachPhotos([$row])[0] ?? null;
     }
 
+    public function findForDetail(int $id, int $viewerId = 0, bool $isAdmin = false): ?array
+    {
+        $row = $this->db()->fetch(
+            "SELECT p.*,
+                    k.nama          AS kategori,
+                    t.nama_toko     AS toko,
+                    t.rating        AS rating_toko,
+                    t.jumlah_ulasan AS ulasan_toko
+             FROM produk p
+             INNER JOIN kategori k ON k.id_kategori = p.kategori_id
+             INNER JOIN toko t     ON t.id_toko = p.toko_id
+             WHERE p.id_produk = ? AND p.status <> 'dihapus'
+             LIMIT 1",
+            [$id]
+        );
+
+        if (!$row) {
+            return null;
+        }
+
+        $status = (string) ($row['status'] ?? '');
+        $isOwner = $viewerId > 0 && (int) $row['user_id'] === $viewerId;
+        if (!in_array($status, ['aktif', 'terjual'], true) && !$isOwner && !$isAdmin) {
+            return null;
+        }
+
+        return $this->attachPhotos([$row])[0] ?? null;
+    }
+
+    /**
+     * Kembalikan hanya ID produk yang masih berstatus 'aktif' dari daftar ID yang diberikan.
+     */
+    public function filterActiveIds(array $ids): array
+    {
+        $cleanIds = array_values(array_unique(array_filter(
+            array_map('intval', $ids),
+            fn(int $id): bool => $id > 0
+        )));
+        if (!$cleanIds) {
+            return [];
+        }
+
+        $ph   = implode(',', array_fill(0, count($cleanIds), '?'));
+        $rows = $this->db()->fetchAll(
+            "SELECT id_produk FROM produk WHERE id_produk IN ({$ph}) AND status = 'aktif'",
+            $cleanIds
+        );
+        return array_map(fn($r) => (int) $r['id_produk'], $rows);
+    }
+
+    public function findByIds(array $ids): array
+    {
+        $cleanIds = array_values(array_unique(array_filter(
+            array_map('intval', $ids),
+            fn(int $id): bool => $id > 0
+        )));
+        if (!$cleanIds) {
+            return [];
+        }
+
+        $ph   = implode(',', array_fill(0, count($cleanIds), '?'));
+        $rows = $this->db()->fetchAll(
+            "SELECT p.*,
+                    k.nama          AS kategori,
+                    t.nama_toko     AS toko,
+                    t.rating        AS rating_toko,
+                    t.jumlah_ulasan AS ulasan_toko
+             FROM produk p
+             INNER JOIN kategori k ON k.id_kategori = p.kategori_id
+             INNER JOIN toko t     ON t.id_toko = p.toko_id
+             WHERE p.id_produk IN ({$ph}) AND p.status = 'aktif'",
+            $cleanIds
+        );
+        return $this->attachPhotos($rows);
+    }
+
+    public function getActiveByTokoId(int $tokoId): array
+    {
+        $rows = $this->db()->fetchAll(
+            "SELECT p.*,
+                    k.nama          AS kategori,
+                    t.nama_toko     AS toko,
+                    t.rating        AS rating_toko,
+                    t.jumlah_ulasan AS ulasan_toko
+             FROM produk p
+             INNER JOIN kategori k ON k.id_kategori = p.kategori_id
+             INNER JOIN toko t     ON t.id_toko = p.toko_id
+             WHERE p.toko_id = ? AND p.status = 'aktif'
+             ORDER BY p.created_at DESC",
+            [$tokoId]
+        );
+        return $this->attachPhotos($rows);
+    }
+
+    public function getRelatedByToko(int $tokoId, int $excludeProdukId, int $limit = 3): array
+    {
+        $pdo  = $this->db()->getConnection();
+        $stmt = $pdo->prepare(
+            "SELECT p.*,
+                    k.nama          AS kategori,
+                    t.nama_toko     AS toko,
+                    t.rating        AS rating_toko,
+                    t.jumlah_ulasan AS ulasan_toko
+             FROM produk p
+             INNER JOIN kategori k ON k.id_kategori = p.kategori_id
+             INNER JOIN toko t     ON t.id_toko = p.toko_id
+             WHERE p.toko_id = ? AND p.id_produk <> ? AND p.status = 'aktif'
+             ORDER BY p.created_at DESC
+             LIMIT ?"
+        );
+        $stmt->bindValue(1, $tokoId, \PDO::PARAM_INT);
+        $stmt->bindValue(2, $excludeProdukId, \PDO::PARAM_INT);
+        $stmt->bindValue(3, $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+        return $this->attachPhotos($stmt->fetchAll());
+    }
+
     public function kategoriMap(): array
     {
         $rows = $this->db()->fetchAll(
@@ -112,7 +311,22 @@ class Produk
 
     public function ukuran(): array
     {
-        return ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'All Size'];
+        return ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'All Size', 'Tidak Ada (-)'];
+    }
+
+    public function ukuranMap(): array
+    {
+        $baju = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'All Size'];
+        return [
+            'Atasan'    => $baju,
+            'Dress'     => $baju,
+            'Outerwear' => $baju,
+            'Bawahan'   => ['27', '28', '29', '30', '31', '32', '33', '34', '36', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'All Size'],
+            'Sepatu'    => ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45'],
+            'Tas'       => ['Mini', 'Small', 'Medium', 'Large', 'All Size'],
+            'Aksesoris' => ['All Size', 'Tidak Ada (-)'],
+            'Lainnya'   => ['All Size', 'Tidak Ada (-)', 'XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        ];
     }
 
     public function filter(array $produk, array $filter): array

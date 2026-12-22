@@ -139,7 +139,12 @@ require dirname(__DIR__) . '/partials/header.php';
           require __DIR__ . '/_messages.php';
           $initialChatHtml = (string) ob_get_clean();
           ?>
-          <div id="chat-messages-box" class="chat-messages" data-poll-url="<?= e(url('chat/poll?user=' . (int) $penerima['id_user'])) ?>" data-initial-hash="<?= e(md5($initialChatHtml)) ?>" style="flex:1;max-height:460px;border:none;border-radius:0;">
+          <?php
+          $initialSig = count($pesanChat)
+              . ':' . ($pesanChat ? (int) end($pesanChat)['id_chat'] : 0)
+              . ':' . count(array_filter($pesanChat, fn($c) => ($c['status_tawaran'] ?? '') === 'diajukan'));
+          ?>
+          <div id="chat-messages-box" class="chat-messages" data-poll-url="<?= e(url('chat/poll?user=' . (int) $penerima['id_user'])) ?>" data-initial-sig="<?= e($initialSig) ?>" style="flex:1;max-height:460px;border:none;border-radius:0;">
             <?= $initialChatHtml ?>
           </div>
 
@@ -359,19 +364,20 @@ require dirname(__DIR__) . '/partials/header.php';
 
       // Polling chat real-time tiap 2 detik saat tab aktif + kirim pesan tanpa refresh
       var pollUrl = msgBox ? msgBox.getAttribute('data-poll-url') : '';
-      var lastHash = msgBox ? (msgBox.getAttribute('data-initial-hash') || '') : '';
+      var lastSig = msgBox ? (msgBox.getAttribute('data-initial-sig') || '') : '';
       var polling = false;
 
       function pollNow() {
         if (!msgBox || !pollUrl || polling) return;
         polling = true;
-        fetch(pollUrl, { credentials: 'same-origin' })
+        var reqUrl = lastSig ? (pollUrl + '&sig=' + encodeURIComponent(lastSig)) : pollUrl;
+        fetch(reqUrl, { credentials: 'same-origin' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (data) {
             if (!data || !data.ok) return;
-            if (data.hash !== lastHash) {
+            if (data.changed && data.html !== undefined) {
               var dekatBawah = (msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight) < 80;
-              lastHash = data.hash;
+              lastSig = data.sig || lastSig;
               msgBox.innerHTML = data.html;
               if (dekatBawah) {
                 msgBox.scrollTop = msgBox.scrollHeight;
@@ -404,9 +410,15 @@ require dirname(__DIR__) . '/partials/header.php';
           fetch(formKirim.action, {
             method: 'POST',
             body: new FormData(formKirim),
+            headers: { 'X-Requested-With': 'fetch' },
             credentials: 'same-origin'
           })
-            .then(function () {
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (res) {
+              if (res && !res.ok) {
+                if (res.error) alert(res.error);
+                return;
+              }
               if (inputPesan) inputPesan.value = '';
               if (inputNego) inputNego.value = '';
               var inputTampil = document.getElementById('input-harga-tampil');

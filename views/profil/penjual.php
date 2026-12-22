@@ -39,13 +39,14 @@ require dirname(__DIR__) . '/partials/header.php';
     ?>
 
       <?php if ($adalahPemilikToko):
-        $hitungPesanan = ['menunggu' => 0, 'dibayar' => 0, 'dikirim' => 0, 'selesai' => 0, 'retur' => 0];
+        $hitungPesanan = ['menunggu_pembayaran' => 0, 'perlu_kirim' => 0, 'dikirim' => 0, 'selesai' => 0, 'retur' => 0];
         foreach ($pesananPenjual as $ps) {
             $st = (string) ($ps['status'] ?? '');
-            if ($st === 'sengketa') {
-                $st = 'retur';
-            }
-            if (array_key_exists($st, $hitungPesanan)) {
+            if ($st === 'dibayar' || $st === 'diproses') {
+                $hitungPesanan['perlu_kirim']++;
+            } elseif ($st === 'sengketa' || $st === 'retur') {
+                $hitungPesanan['retur']++;
+            } elseif (array_key_exists($st, $hitungPesanan)) {
                 $hitungPesanan[$st]++;
             }
         }
@@ -79,11 +80,62 @@ require dirname(__DIR__) . '/partials/header.php';
               <div class="toko-banner-title-row">
                 <h1><?= e($namaToko) ?></h1>
                 <?php if ($toko['status_verifikasi'] === 'terverifikasi'): ?>
+                  <button type="button" id="btn-edit-nama-toko" class="btn-icon-edit" title="Ubah nama &amp; deskripsi toko" aria-label="Ubah nama dan deskripsi toko">
+                    <svg width="14" height="14" style="display:block;width:14px;height:14px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  </button>
                   <span class="toko-verified-pill">Terverifikasi</span>
                 <?php else: ?>
                   <span class="badge badge-warn"><?= e(ucfirst($toko['status_verifikasi'])) ?></span>
                 <?php endif; ?>
               </div>
+              <?php if ($toko['status_verifikasi'] === 'terverifikasi'): ?>
+                <div id="toko-edit-modal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.68);align-items:center;justify-content:center;padding:20px;">
+                  <div class="panel" style="max-width:440px;width:100%;position:relative;margin:0;">
+                    <div class="page-head" style="margin-bottom:14px;">
+                      <h3 style="margin:0;">Edit Info Toko</h3>
+                      <button type="button" id="toko-edit-close" aria-label="Tutup" style="background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;">&times;</button>
+                    </div>
+                    <form action="<?= e(url('aksi/toko/update')) ?>" method="POST" class="stack">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="redirect_to" value="/profil/penjual" />
+                      <div class="form-group">
+                        <label for="modal_nama_toko">Nama Toko</label>
+                        <input type="text" id="modal_nama_toko" name="nama_toko" value="<?= e($namaToko) ?>" minlength="3" maxlength="100" required />
+                      </div>
+                      <div class="form-group mb-0">
+                        <label for="modal_deskripsi_toko">Deskripsi Toko</label>
+                        <textarea id="modal_deskripsi_toko" name="deskripsi" rows="3" maxlength="500"><?= e((string) ($toko['deskripsi'] ?? '')) ?></textarea>
+                      </div>
+                      <div class="row-actions" style="justify-content:flex-end;margin-top:6px;">
+                        <button type="button" id="toko-edit-cancel" class="btn btn-outline btn-sm">Batal</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+                <script>
+                  (function () {
+                    var btn = document.getElementById('btn-edit-nama-toko');
+                    var modal = document.getElementById('toko-edit-modal');
+                    var closeBtn = document.getElementById('toko-edit-close');
+                    var cancelBtn = document.getElementById('toko-edit-cancel');
+                    var input = document.getElementById('modal_nama_toko');
+                    if (!btn || !modal) return;
+                    if (modal.parentNode !== document.body) {
+                      document.body.appendChild(modal);
+                    }
+                    function tutup() { modal.style.display = 'none'; }
+                    btn.addEventListener('click', function () {
+                      modal.style.display = 'flex';
+                      if (input) setTimeout(function () { input.focus(); }, 40);
+                    });
+                    if (closeBtn) closeBtn.addEventListener('click', tutup);
+                    if (cancelBtn) cancelBtn.addEventListener('click', tutup);
+                    modal.addEventListener('click', function (e) { if (e.target === modal) tutup(); });
+                    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.style.display === 'flex') tutup(); });
+                  })();
+                </script>
+              <?php endif; ?>
               <p class="toko-banner-loc" style="margin-bottom:0;">
                 <?= e($lokasi !== '' ? $lokasi : 'Indonesia') ?> &middot;
                 <span class="kartu-rating">&#9733; <?= e($rating) ?></span> (<?= $jmlUlasan ?> ulasan) &middot;
@@ -94,7 +146,8 @@ require dirname(__DIR__) . '/partials/header.php';
 
           <div class="row-actions">
             <a class="btn btn-primary btn-sm" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Lihat Etalase Toko</a>
-            <a class="btn btn-outline btn-sm" href="<?= e(url('profil/edit')) ?>">Pengaturan</a>
+            <a class="btn btn-outline btn-sm" href="<?= e(url('profil/edit')) ?>">Edit Akun</a>
+            <a class="btn btn-outline btn-sm" href="<?= e(url('profil/alamat')) ?>">Edit Alamat</a>
             <a class="btn btn-outline btn-sm" href="<?= e(url('logout')) ?>" style="color:var(--danger);border-color:var(--danger-line);">Keluar</a>
           </div>
         </section>
@@ -109,16 +162,16 @@ require dirname(__DIR__) . '/partials/header.php';
             <a class="btn btn-outline btn-sm" href="<?= e(url('profil/riwayat', ['peran' => 'penjual'])) ?>">Semua Pesanan</a>
           </div>
           <div class="seller-todo-grid">
-            <a class="seller-todo-card <?= $hitungPesanan['dibayar'] > 0 ? 'highlight' : '' ?>" href="<?= e(url('profil/riwayat', ['peran' => 'penjual', 'status' => 'dibayar'])) ?>">
-              <strong class="seller-todo-num"><?= $hitungPesanan['dibayar'] ?></strong>
+            <a class="seller-todo-card <?= $hitungPesanan['perlu_kirim'] > 0 ? 'highlight' : '' ?>" href="<?= e(url('profil/riwayat', ['peran' => 'penjual', 'status' => 'diproses'])) ?>">
+              <strong class="seller-todo-num"><?= $hitungPesanan['perlu_kirim'] ?></strong>
               <span class="seller-todo-label">Perlu Dikirim</span>
             </a>
             <a class="seller-todo-card" href="<?= e(url('profil/riwayat', ['peran' => 'penjual', 'status' => 'dikirim'])) ?>">
               <strong class="seller-todo-num"><?= $hitungPesanan['dikirim'] ?></strong>
               <span class="seller-todo-label">Sedang Dikirim</span>
             </a>
-            <a class="seller-todo-card" href="<?= e(url('profil/riwayat', ['peran' => 'penjual', 'status' => 'menunggu'])) ?>">
-              <strong class="seller-todo-num"><?= $hitungPesanan['menunggu'] ?></strong>
+            <a class="seller-todo-card" href="<?= e(url('profil/riwayat', ['peran' => 'penjual', 'status' => 'menunggu_pembayaran'])) ?>">
+              <strong class="seller-todo-num"><?= $hitungPesanan['menunggu_pembayaran'] ?></strong>
               <span class="seller-todo-label">Menunggu Bayar</span>
             </a>
             <a class="seller-todo-card <?= $hitungPesanan['retur'] > 0 ? 'warn' : '' ?>" href="<?= e(url('profil/riwayat', ['peran' => 'penjual', 'status' => 'retur'])) ?>">
@@ -171,7 +224,7 @@ require dirname(__DIR__) . '/partials/header.php';
                     </div>
                     <div style="text-align:right;flex-shrink:0;">
                       <strong style="display:block;font-size:13.5px;"><?= rupiah((int) $ps['total']) ?></strong>
-                      <span class="badge <?= $ps['status'] === 'dibayar' ? 'badge-brand' : ($ps['status'] === 'selesai' ? 'badge-ok' : '') ?>"><?= e(ucfirst($ps['status'])) ?></span>
+                      <span class="badge <?= ($ps['status'] === 'dibayar' || $ps['status'] === 'diproses') ? 'badge-brand' : ($ps['status'] === 'selesai' ? 'badge-ok' : '') ?>"><?= e(statusPesananLabel((string) $ps['status'])) ?></span>
                     </div>
                   </div>
                 <?php endforeach; ?>
@@ -200,44 +253,6 @@ require dirname(__DIR__) . '/partials/header.php';
           </section>
         </div>
 
-      <?php else: ?>
-        <!-- Tampilan Profil Publik Penjual (untuk Pembeli / Pengunjung) -->
-        <section class="panel">
-          <div class="page-head" style="margin-bottom:0;">
-            <div class="row-actions" style="gap:16px;">
-              <?php if (!empty($toko['logo'])): ?>
-                <img src="<?= e(url($toko['logo'])) ?>" alt="Logo Toko" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--line);" />
-              <?php else: ?>
-                <div class="toko-banner-inisial"><?= e($inisial) ?></div>
-              <?php endif; ?>
-              <div>
-                <h1 style="font-size:1.65rem;margin-bottom:4px;"><?= e($namaToko) ?></h1>
-                <p style="margin-bottom:4px;">
-                  <?php if ($toko['status_verifikasi'] === 'terverifikasi'): ?>
-                    <span class="badge badge-ok">Terverifikasi</span>
-                  <?php endif; ?>
-                  <?= e($lokasi) ?>
-                </p>
-                <small>
-                  <span class="kartu-rating">&#9733; <?= e($rating) ?></span>
-                  (<?= $jmlUlasan ?> ulasan) &middot; <?= $transaksiSelesai ?> transaksi selesai &middot; Bergabung <?= e(date('d M Y', strtotime($toko['created_at']))) ?>
-                </small>
-              </div>
-            </div>
-
-            <div class="row-actions">
-              <?php if ($toko['status_verifikasi'] === 'terverifikasi'): ?>
-                <a class="btn btn-primary btn-sm" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Kunjungi Etalase Toko</a>
-              <?php endif; ?>
-              <a class="btn btn-outline btn-sm" href="<?= e(url('chat', ['kepada' => (int) $toko['user_id']])) ?>">Chat Penjual</a>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel">
-          <h3>Tentang Toko</h3>
-          <p class="mb-0"><?= !empty($toko['deskripsi']) ? e($toko['deskripsi']) : '<em class="text-muted">Belum ada deskripsi toko.</em>' ?></p>
-        </section>
       <?php endif; ?>
 
       <section class="panel">

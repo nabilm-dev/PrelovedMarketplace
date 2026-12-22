@@ -17,15 +17,23 @@ class ProdukController
 
     public function detail(): void
     {
-        $produkModel = new Produk();
-        $semuaProduk = $produkModel->all();
-        $activeIds   = array_column($semuaProduk, 'id');
+        $produkModel    = new Produk();
+        $wishlistModel  = new Wishlist();
+        $keranjangModel = new Keranjang();
+
+        $id             = (int) ($_GET['id'] ?? 0);
+        $produk         = $id > 0 ? $produkModel->findForDetail($id, (int) ($_SESSION['user_id'] ?? 0), is_role('admin')) : null;
+        $produkTokoLain = $produk !== null
+            ? $produkModel->getRelatedByToko((int) $produk['toko_id'], (int) $produk['id'], 3)
+            : [];
+        $activeIds = $produkModel->filterActiveIds(array_merge($wishlistModel->ids(), $keranjangModel->ids()));
 
         view('produk.detail', [
             'title'           => 'Detail Produk',
-            'semuaProduk'     => $semuaProduk,
-            'jumlahWishlist'  => (new Wishlist())->count($activeIds),
-            'jumlahKeranjang' => (new Keranjang())->jumlahQty($activeIds),
+            'produk'          => $produk,
+            'produkTokoLain'  => $produkTokoLain,
+            'jumlahWishlist'  => $wishlistModel->count($activeIds),
+            'jumlahKeranjang' => $keranjangModel->jumlahQty($activeIds),
         ]);
     }
 
@@ -33,15 +41,29 @@ class ProdukController
     {
         require_login();
 
-        $produkModel = new Produk();
-        $semuaProduk = $produkModel->all();
-        $activeIds   = array_column($semuaProduk, 'id');
+        $produkModel    = new Produk();
+        $wishlistModel  = new Wishlist();
+        $keranjangModel = new Keranjang();
+
+        $wishlistIds    = $wishlistModel->ids();
+        $produkByIdMap  = [];
+        foreach ($produkModel->findByIds($wishlistIds) as $item) {
+            $produkByIdMap[(int) $item['id']] = $item;
+        }
+        $produkWishlist = [];
+        foreach ($wishlistIds as $wid) {
+            if (isset($produkByIdMap[$wid])) {
+                $produkWishlist[] = $produkByIdMap[$wid];
+            }
+        }
+
+        $activeIds = $produkModel->filterActiveIds(array_merge($wishlistIds, $keranjangModel->ids()));
 
         view('produk.wishlist', [
             'title'           => 'Wishlist',
-            'semuaProduk'     => $semuaProduk,
-            'jumlahWishlist'  => (new Wishlist())->count($activeIds),
-            'jumlahKeranjang' => (new Keranjang())->jumlahQty($activeIds),
+            'produkWishlist'  => $produkWishlist,
+            'jumlahWishlist'  => $wishlistModel->count($activeIds),
+            'jumlahKeranjang' => $keranjangModel->jumlahQty($activeIds),
         ]);
     }
 
@@ -57,6 +79,7 @@ class ProdukController
             'title'          => 'Posting Barang',
             'daftarKategori' => $produkModel->kategori(),
             'daftarUkuran'   => $produkModel->ukuran(),
+            'ukuranMap'      => $produkModel->ukuranMap(),
         ]);
     }
 
@@ -222,15 +245,17 @@ class ProdukController
         }
 
         if ($isAjax) {
-            $activeIds = array_column((new Produk())->all(), 'id');
+            $wishlistModel  = new Wishlist();
+            $keranjangModel = new Keranjang();
+            $activeIds      = (new Produk())->filterActiveIds(array_merge($wishlistModel->ids(), $keranjangModel->ids()));
             header('Content-Type: application/json; charset=utf-8');
             echo json_encode([
                 'ok'              => $errorMsg === '',
                 'aksi'            => $aksi,
                 'id'              => $id,
-                'disimpan'        => (new Wishlist())->has($id),
-                'jumlahWishlist'  => (new Wishlist())->count($activeIds),
-                'jumlahKeranjang' => (new Keranjang())->jumlahQty($activeIds),
+                'disimpan'        => $wishlistModel->has($id),
+                'jumlahWishlist'  => $wishlistModel->count($activeIds),
+                'jumlahKeranjang' => $keranjangModel->jumlahQty($activeIds),
                 'error'           => $errorMsg,
             ]);
             exit;
@@ -275,6 +300,7 @@ class ProdukController
             'produk'         => $produk,
             'daftarKategori' => $produkModel->kategori(),
             'daftarUkuran'   => $produkModel->ukuran(),
+            'ukuranMap'      => $produkModel->ukuranMap(),
         ]);
     }
 
@@ -316,10 +342,12 @@ class ProdukController
         string $fallbackProvinsi = 'Jawa Barat',
         string $fallbackKota = ''
     ): array {
-        $judul     = trim((string) ($_POST['judul'] ?? ''));
-        $kategori  = trim((string) ($_POST['kategori'] ?? ''));
-        $ukuran    = trim((string) ($_POST['ukuran'] ?? ''));
-        $berat     = (int) ($_POST['berat'] ?? 0);
+        $judul        = trim((string) ($_POST['judul'] ?? ''));
+        $kategori     = trim((string) ($_POST['kategori'] ?? ''));
+        $ukuranInput  = trim((string) ($_POST['ukuran'] ?? ''));
+        $ukuranCustom = trim((string) ($_POST['ukuran_custom'] ?? ''));
+        $ukuran       = $ukuranInput === '__custom__' ? $ukuranCustom : $ukuranInput;
+        $berat        = (int) ($_POST['berat'] ?? 0);
         $kondisi   = trim((string) ($_POST['kondisi'] ?? ''));
         $deskripsi = trim((string) ($_POST['deskripsi'] ?? ''));
         $harga     = (int) ($_POST['harga'] ?? 0);
@@ -335,8 +363,8 @@ class ProdukController
         if (!isset($kategoriMap[$kategori])) {
             $kembali('Pilih kategori yang valid.');
         }
-        if (!in_array($ukuran, $produkModel->ukuran(), true)) {
-            $kembali('Pilih ukuran yang valid.');
+        if ($ukuran === '' || mb_strlen($ukuran) > 20) {
+            $kembali('Ukuran wajib diisi (maksimal 20 karakter, misal: L, 42, 256GB, atau -).');
         }
         if ($berat < 1 || $berat > 50000) {
             $kembali('Berat barang harus antara 1 - 50.000 gram.');
