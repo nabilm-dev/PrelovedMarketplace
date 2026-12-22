@@ -12,37 +12,24 @@ class Chat extends BaseModel
         $stmt = $this->db->prepare(
             "SELECT u.id_user,
                     COALESCE(t.nama_toko, u.nama) AS nama_tampil,
-                    (SELECT c2.id_chat FROM chat c2
-                     WHERE (c2.pengirim_id = u.id_user AND c2.penerima_id = ?)
-                        OR (c2.pengirim_id = ? AND c2.penerima_id = u.id_user)
-                     ORDER BY c2.id_chat DESC LIMIT 1) AS last_id,
-                    (SELECT c2.pesan FROM chat c2
-                     WHERE (c2.pengirim_id = u.id_user AND c2.penerima_id = ?)
-                        OR (c2.pengirim_id = ? AND c2.penerima_id = u.id_user)
-                     ORDER BY c2.id_chat DESC LIMIT 1) AS pesan_terakhir,
-                    (SELECT c2.created_at FROM chat c2
-                     WHERE (c2.pengirim_id = u.id_user AND c2.penerima_id = ?)
-                        OR (c2.pengirim_id = ? AND c2.penerima_id = u.id_user)
-                     ORDER BY c2.id_chat DESC LIMIT 1) AS waktu_terakhir,
-                    (SELECT COUNT(*) FROM chat c3
-                     WHERE c3.pengirim_id = u.id_user AND c3.penerima_id = ? AND c3.dibaca = 0) AS unread
-             FROM users u
-             LEFT JOIN toko t ON t.user_id = u.id_user
-             WHERE u.id_user <> ?
-               AND EXISTS (
-                   SELECT 1 FROM chat c
-                   WHERE (c.pengirim_id = u.id_user AND c.penerima_id = ?)
-                      OR (c.pengirim_id = ? AND c.penerima_id = u.id_user)
-               )
-             ORDER BY last_id DESC"
+                    agg.last_id,
+                    c_last.pesan      AS pesan_terakhir,
+                    c_last.created_at AS waktu_terakhir,
+                    agg.unread
+             FROM (
+                 SELECT CASE WHEN pengirim_id = ? THEN penerima_id ELSE pengirim_id END AS lawan_id,
+                        MAX(id_chat) AS last_id,
+                        SUM(CASE WHEN penerima_id = ? AND dibaca = 0 THEN 1 ELSE 0 END) AS unread
+                 FROM chat
+                 WHERE pengirim_id = ? OR penerima_id = ?
+                 GROUP BY lawan_id
+             ) agg
+             INNER JOIN chat c_last ON c_last.id_chat = agg.last_id
+             INNER JOIN users u     ON u.id_user = agg.lawan_id
+             LEFT JOIN toko t       ON t.user_id = u.id_user
+             ORDER BY agg.last_id DESC"
         );
-        $stmt->execute([
-            $userId, $userId,
-            $userId, $userId,
-            $userId, $userId,
-            $userId, $userId,
-            $userId, $userId,
-        ]);
+        $stmt->execute([$userId, $userId, $userId, $userId]);
         return $stmt->fetchAll();
     }
 
@@ -63,6 +50,23 @@ class Chat extends BaseModel
     {
         $this->db->prepare('UPDATE chat SET dibaca = 1 WHERE pengirim_id = ? AND penerima_id = ? AND dibaca = 0')
             ->execute([$pengirimId, $penerimaId]);
+    }
+
+    public function getConversationSignature(int $userId, int $lawanId): string
+    {
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) AS total,
+                    COALESCE(MAX(id_chat), 0) AS max_id,
+                    COALESCE(SUM(status_tawaran = 'diajukan'), 0) AS pending_offers
+             FROM chat
+             WHERE (pengirim_id = ? AND penerima_id = ?)
+                OR (pengirim_id = ? AND penerima_id = ?)"
+        );
+        $stmt->execute([$userId, $lawanId, $lawanId, $userId]);
+        $row = $stmt->fetch() ?: [];
+        return ((int) ($row['total'] ?? 0))
+            . ':' . ((int) ($row['max_id'] ?? 0))
+            . ':' . ((int) ($row['pending_offers'] ?? 0));
     }
 
     public function getConversation(int $userId, int $lawanId): array

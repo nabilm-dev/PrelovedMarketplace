@@ -1,7 +1,7 @@
 <?php
-$notifikasi = !empty($sudahLogin)
+$notifikasi = $notifikasiTerbaru ?? (!empty($sudahLogin)
     ? ambil_notifikasi_terbaru((int) ($_SESSION['user_id'] ?? 0))
-    : [];
+    : []);
 ?>
 <section class="panel">
   <div class="page-head" style="margin-bottom:14px;">

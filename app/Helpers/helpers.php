@@ -75,9 +75,14 @@ function require_post_csrf(string $redirectTo = '/'): void
     }
 }
 
-function sync_session_user(): void
+function sync_session_user(bool $force = false): void
 {
     if (!is_logged_in()) {
+        return;
+    }
+
+    $now = time();
+    if (!$force && ($now - (int) ($_SESSION['_user_synced_at'] ?? 0)) < 30) {
         return;
     }
 
@@ -88,7 +93,8 @@ function sync_session_user(): void
         return;
     }
 
-    $_SESSION['nama']  = $user['nama'];
+    $_SESSION['_user_synced_at'] = $now;
+    $_SESSION['nama']            = $user['nama'];
     $_SESSION['email'] = $user['email'];
     $_SESSION['role']  = $user['role'];
     $_SESSION['user']  = [
@@ -231,19 +237,22 @@ function is_video_path(?string $path): bool
 function view(string $viewPath, array $data = []): void
 {
     if (!isset($data['jumlahWishlist']) || !isset($data['jumlahKeranjang'])) {
-        $semuaProdukHeader = function_exists('daftarProduk') ? daftarProduk() : [];
-        $activeIdsHeader   = array_column($semuaProdukHeader, 'id');
+        $wishlistModel     = class_exists('\App\Models\Wishlist') ? new \App\Models\Wishlist() : null;
+        $keranjangModel    = class_exists('\App\Models\Keranjang') ? new \App\Models\Keranjang() : null;
+        $cekIds            = array_merge(
+            $wishlistModel ? $wishlistModel->ids() : [],
+            $keranjangModel ? $keranjangModel->ids() : []
+        );
+        $activeIdsHeader   = ($cekIds && class_exists('\App\Models\Produk'))
+            ? (new \App\Models\Produk())->filterActiveIds($cekIds)
+            : [];
 
-        if (!isset($data['jumlahWishlist']) && class_exists('\App\Models\Wishlist')) {
-            $data['jumlahWishlist'] = (new \App\Models\Wishlist())->count($activeIdsHeader);
+        if (!isset($data['jumlahWishlist']) && $wishlistModel) {
+            $data['jumlahWishlist'] = $wishlistModel->count($activeIdsHeader);
         }
-        if (!isset($data['jumlahKeranjang']) && class_exists('\App\Models\Keranjang')) {
-            $data['jumlahKeranjang'] = (new \App\Models\Keranjang())->jumlahQty($activeIdsHeader);
+        if (!isset($data['jumlahKeranjang']) && $keranjangModel) {
+            $data['jumlahKeranjang'] = $keranjangModel->jumlahQty($activeIdsHeader);
         }
-    }
-
-    if (!isset($data['daftarKategori']) && function_exists('daftarKategori')) {
-        $data['daftarKategori'] = daftarKategori();
     }
 
     if (is_logged_in() && class_exists('\App\Models\Notifikasi')) {

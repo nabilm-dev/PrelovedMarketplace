@@ -15,11 +15,12 @@ class HomeController
         $keranjangModel = new Keranjang();
         $wishlistModel  = new Wishlist();
 
-        $q        = trim((string) ($_GET['q'] ?? ''));
-        $kategori = (string) ($_GET['kategori'] ?? '');
-        $urutan   = (string) ($_GET['urutan'] ?? 'terbaru');
+        $q              = trim((string) ($_GET['q'] ?? ''));
+        $kategori       = (string) ($_GET['kategori'] ?? '');
+        $urutan         = (string) ($_GET['urutan'] ?? 'terbaru');
+        $daftarKategori = $produkModel->kategori();
 
-        if (!in_array($kategori, $produkModel->kategori(), true)) {
+        if (!in_array($kategori, $daftarKategori, true)) {
             $kategori = '';
         }
 
@@ -43,20 +44,19 @@ class HomeController
             'harga_max' => '',
         ];
 
-        $semuaProduk = $produkModel->all();
-        $activeIds   = array_column($semuaProduk, 'id');
+        $perHalaman = 10;
+        $halamanReq = max(1, (int) ($_GET['hal'] ?? 1));
 
-        $tStart      = hrtime(true);
-        $terfilter   = $produkModel->filter($semuaProduk, $filter);
-        $hasil       = $produkModel->sort($terfilter, $urutan);
-        $durasiMs    = round((hrtime(true) - $tStart) / 1_000_000, 3);
-        $arahUrutan  = $produkModel->sortDirection($urutan);
+        $tStart       = hrtime(true);
+        $katalog      = $produkModel->paginateCatalog($filter, $urutan, $halamanReq, $perHalaman);
+        $durasiMs     = round((hrtime(true) - $tStart) / 1_000_000, 3);
+        $arahUrutan   = $produkModel->sortDirection($urutan);
 
-        $perHalaman   = 10;
-        $totalHasil   = count($hasil);
-        $totalHalaman = max(1, (int) ceil($totalHasil / $perHalaman));
-        $halaman      = min(max(1, (int) ($_GET['hal'] ?? 1)), $totalHalaman);
-        $produkTampil = array_slice($hasil, ($halaman - 1) * $perHalaman, $perHalaman);
+        $produkTampil = $katalog['items'];
+        $totalHasil   = $katalog['total'];
+        $totalHalaman = $katalog['totalHalaman'];
+        $halaman      = $katalog['halaman'];
+        $activeIds    = $produkModel->filterActiveIds(array_merge($wishlistModel->ids(), $keranjangModel->ids()));
 
         $sudahLogin    = is_logged_in();
         $adalahPenjual = $sudahLogin && is_role('seller');
@@ -71,7 +71,7 @@ class HomeController
             'arahUrutan'      => $arahUrutan,
             'durasiMs'        => $durasiMs,
             'daftarUrutan'    => $daftarUrutan,
-            'daftarKategori'  => $produkModel->kategori(),
+            'daftarKategori'  => $daftarKategori,
             'produkTampil'    => $produkTampil,
             'tokoCocok'       => $tokoCocok,
             'totalHasil'      => $totalHasil,
@@ -99,7 +99,7 @@ class HomeController
         $tokoList = $tokoModel->searchVerified($qToko);
         $durasiMs = round((hrtime(true) - $tStart) / 1_000_000, 3);
 
-        $activeIds     = array_column($produkModel->all(), 'id');
+        $activeIds     = $produkModel->filterActiveIds(array_merge($wishlistModel->ids(), $keranjangModel->ids()));
         $sudahLogin    = is_logged_in();
         $adalahPenjual = $sudahLogin && is_role('seller');
         $namaDepan     = $sudahLogin ? explode(' ', (string) ($_SESSION['nama'] ?? 'Akun'))[0] : '';
@@ -131,12 +131,8 @@ class HomeController
             redirect('/toko');
         }
 
-        $semuaProduk     = $produkModel->all();
-        $activeIds       = array_column($semuaProduk, 'id');
-        $produkTokoSemua = array_values(array_filter(
-            $semuaProduk,
-            fn(array $p): bool => (int) ($p['toko_id'] ?? 0) === $idToko
-        ));
+        $produkTokoSemua = $produkModel->getActiveByTokoId($idToko);
+        $activeIds       = $produkModel->filterActiveIds(array_merge($wishlistModel->ids(), $keranjangModel->ids()));
 
         $kategoriToko = [];
         foreach ($produkTokoSemua as $p) {

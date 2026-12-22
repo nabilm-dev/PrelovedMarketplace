@@ -44,17 +44,24 @@ class Keranjang
         $_SESSION['keranjang'] = [];
     }
 
+    public function ids(): array
+    {
+        return array_values(array_filter(
+            array_map('intval', array_keys($this->sesi())),
+            fn(int $id): bool => $id > 0
+        ));
+    }
+
     public function isi(array $semuaProduk): array
     {
+        $byId = [];
+        foreach ($semuaProduk as $item) {
+            $byId[(int) $item['id']] = $item;
+        }
+
         $hasil = [];
         foreach ($this->sesi() as $id => $qty) {
-            $produk = null;
-            foreach ($semuaProduk as $item) {
-                if ((int) $item['id'] === (int) $id) {
-                    $produk = $item;
-                    break;
-                }
-            }
+            $produk = $byId[(int) $id] ?? null;
             if ($produk === null) {
                 continue;
             }

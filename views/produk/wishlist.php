@@ -3,17 +3,20 @@ $sudahLogin    = isset($_SESSION['user_id']);
 $role          = $_SESSION['role'] ?? 'buyer';
 $adalahPenjual = $sudahLogin && $role === 'seller';
 
-$semuaProduk = $semuaProduk ?? daftarProduk();
-$idWishlist  = $_SESSION['wishlist'] ?? [];
-
-$produkWishlist = [];
-$totalHarga     = 0;
-foreach ($idWishlist as $id) {
-    $item = produkById($semuaProduk, (int) $id);
-    if ($item !== null) {
-        $produkWishlist[] = $item;
-        $totalHarga += (int) $item['harga'];
+if (!isset($produkWishlist)) {
+    $semuaProduk    = $semuaProduk ?? daftarProduk();
+    $idWishlist     = $_SESSION['wishlist'] ?? [];
+    $produkWishlist = [];
+    foreach ($idWishlist as $id) {
+        $item = produkById($semuaProduk, (int) $id);
+        if ($item !== null) {
+            $produkWishlist[] = $item;
+        }
     }
+}
+$totalHarga = 0;
+foreach ($produkWishlist as $item) {
+    $totalHarga += (int) $item['harga'];
 }
 
 $jumlahWishlist  = count($produkWishlist);

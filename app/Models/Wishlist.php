@@ -31,6 +31,14 @@ class Wishlist
         $_SESSION['wishlist'] = array_values($_SESSION['wishlist']);
     }
 
+    public function ids(): array
+    {
+        return array_values(array_filter(
+            array_map('intval', $this->sesi()),
+            fn(int $id): bool => $id > 0
+        ));
+    }
+
     public function count(?array $activeIds = null): int
     {
         $items = $this->sesi();

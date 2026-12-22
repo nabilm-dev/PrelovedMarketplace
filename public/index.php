@@ -73,8 +73,6 @@ if ($isProduction) {
     ini_set('display_errors', '1');
 }
 
-sync_session_user();
-
 $routes = [
     ''                        => [\App\Controllers\HomeController::class, 'index'],
     'home'                    => [\App\Controllers\HomeController::class, 'index'],
@@ -115,6 +113,7 @@ $routes = [
     'profil/pembeli'          => [\App\Controllers\ProfilController::class, 'pembeli'],
     'profil/penjual'          => [\App\Controllers\ProfilController::class, 'penjual'],
     'profil/edit'             => [\App\Controllers\ProfilController::class, 'edit'],
+    'profil/alamat'           => [\App\Controllers\ProfilController::class, 'alamat'],
     'profil/riwayat'          => [\App\Controllers\ProfilController::class, 'riwayat'],
     'profil/rating'           => [\App\Controllers\ProfilController::class, 'rating'],
 
@@ -163,6 +162,10 @@ if (!isset($routes[$path])) {
     http_response_code(404);
     view('errors.404', ['title' => 'Halaman Tidak Ditemukan']);
     exit;
+}
+
+if ($path !== 'chat/poll') {
+    sync_session_user();
 }
 
 [$controllerClass, $method] = $routes[$path];
