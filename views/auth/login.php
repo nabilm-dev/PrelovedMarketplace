@@ -18,7 +18,7 @@ unset($_SESSION["flash_error"], $_SESSION["flash_success"], $_SESSION["flash_ema
       document.documentElement.classList.add('dark');
     }
   </script>
-  <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>" />
+  <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=<?= @filemtime(BASE_PATH . '/public/assets/css/style.css') ?: 1 ?>" />
   <title>Masuk - Narahika</title>
 </head>
 <body class="auth-page">
