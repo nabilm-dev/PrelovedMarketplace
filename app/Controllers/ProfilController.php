@@ -12,6 +12,10 @@ class ProfilController
 {
     public function pembeli(): void
     {
+        if (is_role('admin')) {
+            redirect('/admin');
+        }
+
         $sudahLogin      = is_logged_in();
         $profil          = null;
         $stats           = ['total_beli' => 0, 'pesanan_aktif' => 0, 'total_ulasan' => 0, 'rating_diberi' => 0.0];
@@ -131,10 +135,9 @@ class ProfilController
         $kelurahan = trim((string) ($_POST['kelurahan'] ?? ''));
         $kodePos   = trim((string) ($_POST['kode_pos'] ?? ''));
 
-        if ($kelurahan !== '' && $alamat !== '' && stripos($alamat, $kelurahan) === false) {
-            $alamat = 'Kel./Desa ' . $kelurahan . ', ' . $alamat;
-        } elseif ($kelurahan !== '' && $alamat === '') {
-            $alamat = 'Kel./Desa ' . $kelurahan;
+        if ($kelurahan !== '') {
+            $alamatBersih = (string) preg_replace('/^Kel\.\/Desa\s+[^,]+(?:,\s*)?/i', '', $alamat);
+            $alamat       = $alamatBersih !== '' ? ('Kel./Desa ' . $kelurahan . ', ' . $alamatBersih) : ('Kel./Desa ' . $kelurahan);
         }
 
         if ($provinsi !== '' && !in_array($provinsi, daftarProvinsi(), true)) {

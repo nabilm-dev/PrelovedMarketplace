@@ -110,8 +110,17 @@ require dirname(__DIR__) . '/partials/header.php';
                 </div>
                 <div class="form-group">
                   <label for="kelurahan">Kelurahan / Desa</label>
-                  <select id="kelurahan" name="kelurahan">
-                    <option value="">-- Pilih Kelurahan / Desa --</option>
+                  <?php
+                  $kelCheckout = '';
+                  if (preg_match('/^Kel\.\/Desa\s+([^,]+)(?:,\s*)?/i', (string) ($data['alamat'] ?? ''), $mKelCo)) {
+                      $kelCheckout = trim($mKelCo[1]);
+                  }
+                  ?>
+                  <select id="kelurahan" name="kelurahan" data-current="<?= e($kelCheckout) ?>">
+                    <option value=""><?= $kelCheckout !== '' ? e($kelCheckout) : '-- Pilih Kelurahan / Desa --' ?></option>
+                    <?php if ($kelCheckout !== ''): ?>
+                      <option value="<?= e($kelCheckout) ?>" selected><?= e($kelCheckout) ?></option>
+                    <?php endif; ?>
                   </select>
                 </div>
               </div>

@@ -18,7 +18,10 @@ require dirname(__DIR__) . '/partials/header.php';
         <h1>Panel Admin Web</h1>
         <p>Verifikasi pendaftaran penjual, validasi produk baru, dan kelola pengajuan retur.</p>
       </div>
-      <a class="btn btn-outline" href="<?= e(url('/')) ?>">Beranda</a>
+      <div class="row-actions" style="gap:8px;">
+        <a class="btn btn-outline" href="<?= e(url('/')) ?>">Beranda</a>
+        <a class="btn btn-outline" href="<?= e(url('logout')) ?>" style="color:var(--danger);border-color:var(--danger-line);">Keluar</a>
+      </div>
     </div>
 
     <?php if ($error !== ''): ?><p class="pesan pesan-error"><?= e($error) ?></p><?php endif; ?>

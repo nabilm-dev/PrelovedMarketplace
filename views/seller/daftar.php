@@ -115,20 +115,37 @@ require dirname(__DIR__) . '/partials/header.php';
             </div>
             <div class="form-group">
               <label for="seller_kota">Kota / Kabupaten</label>
-              <select id="seller_kota" name="kota" data-current="<?= e((string) ($old['kota'] ?? ($toko['kota'] ?? ''))) ?>" required>
-                <option value="">-- Pilih Kota / Kabupaten --</option>
+              <?php $kotaCur = (string) ($old['kota'] ?? ($toko['kota'] ?? '')); ?>
+              <select id="seller_kota" name="kota" data-current="<?= e($kotaCur) ?>" required>
+                <option value=""><?= $kotaCur !== '' ? e($kotaCur) : '-- Pilih Kota / Kabupaten --' ?></option>
+                <?php if ($kotaCur !== ''): ?>
+                  <option value="<?= e($kotaCur) ?>" selected><?= e($kotaCur) ?></option>
+                <?php endif; ?>
               </select>
             </div>
             <div class="form-group">
               <label for="seller_kecamatan">Kecamatan</label>
-              <select id="seller_kecamatan" name="kecamatan" data-current="<?= e((string) ($old['kecamatan'] ?? '')) ?>">
-                <option value="">-- Pilih Kecamatan --</option>
+              <?php $kecCur = (string) ($old['kecamatan'] ?? ''); ?>
+              <select id="seller_kecamatan" name="kecamatan" data-current="<?= e($kecCur) ?>">
+                <option value=""><?= $kecCur !== '' ? e($kecCur) : '-- Pilih Kecamatan --' ?></option>
+                <?php if ($kecCur !== ''): ?>
+                  <option value="<?= e($kecCur) ?>" selected><?= e($kecCur) ?></option>
+                <?php endif; ?>
               </select>
             </div>
             <div class="form-group">
               <label for="seller_kelurahan">Kelurahan / Desa</label>
-              <select id="seller_kelurahan" name="kelurahan">
-                <option value="">-- Pilih Kelurahan / Desa --</option>
+              <?php
+              $kelCur = (string) ($old['kelurahan'] ?? '');
+              if ($kelCur === '' && preg_match('/^Kel\.\/Desa\s+([^,]+)(?:,\s*)?/i', (string) ($toko['alamat_pickup'] ?? ''), $mKelSel)) {
+                  $kelCur = trim($mKelSel[1]);
+              }
+              ?>
+              <select id="seller_kelurahan" name="kelurahan" data-current="<?= e($kelCur) ?>">
+                <option value=""><?= $kelCur !== '' ? e($kelCur) : '-- Pilih Kelurahan / Desa --' ?></option>
+                <?php if ($kelCur !== ''): ?>
+                  <option value="<?= e($kelCur) ?>" selected><?= e($kelCur) ?></option>
+                <?php endif; ?>
               </select>
             </div>
             <div class="form-group">

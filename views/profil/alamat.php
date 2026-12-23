@@ -16,6 +16,10 @@ if (is_array($row)) {
 }
 
 $daftarProvinsi = daftarProvinsi();
+$kelurahanSaved = '';
+if (preg_match('/^Kel\.\/Desa\s+([^,]+)(?:,\s*)?/i', $profil['alamat'], $mKel)) {
+    $kelurahanSaved = trim($mKel[1]);
+}
 $error  = $_SESSION['flash_error'] ?? '';
 $sukses = $_SESSION['flash_success'] ?? '';
 unset($_SESSION['flash_error'], $_SESSION['flash_success']);
@@ -82,8 +86,11 @@ require dirname(__DIR__) . '/partials/header.php';
             </div>
             <div class="form-group">
               <label for="kelurahan">Kelurahan / Desa</label>
-              <select id="kelurahan" name="kelurahan">
-                <option value="">-- Pilih Kelurahan / Desa --</option>
+              <select id="kelurahan" name="kelurahan" data-current="<?= e($kelurahanSaved) ?>">
+                <option value=""><?= $kelurahanSaved !== '' ? e($kelurahanSaved) : '-- Pilih Kelurahan / Desa --' ?></option>
+                <?php if ($kelurahanSaved !== ''): ?>
+                  <option value="<?= e($kelurahanSaved) ?>" selected><?= e($kelurahanSaved) ?></option>
+                <?php endif; ?>
               </select>
             </div>
           </div>

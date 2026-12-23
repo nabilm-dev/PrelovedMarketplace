@@ -194,8 +194,9 @@ class KeranjangController
                 $data[$kunci] = trim((string) ($_POST[$kunci] ?? $nilai));
             }
             $kelurahan = trim((string) ($_POST['kelurahan'] ?? ''));
-            if ($kelurahan !== '' && $data['alamat'] !== '' && stripos($data['alamat'], $kelurahan) === false) {
-                $data['alamat'] = 'Kel./Desa ' . $kelurahan . ', ' . $data['alamat'];
+            if ($kelurahan !== '') {
+                $alamatBersih   = (string) preg_replace('/^Kel\.\/Desa\s+[^,]+(?:,\s*)?/i', '', $data['alamat']);
+                $data['alamat'] = $alamatBersih !== '' ? ('Kel./Desa ' . $kelurahan . ', ' . $alamatBersih) : ('Kel./Desa ' . $kelurahan);
             }
 
             if ($data['nama'] === '') {

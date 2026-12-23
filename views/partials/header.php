@@ -170,23 +170,25 @@ $currentPath          = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) 
             <a class="btn-jual-cta" href="<?= e(url('produk/posting')) ?>">+ Jual Barang</a>
           <?php endif; ?>
 
-          <a class="ikon-nav" id="nav-wishlist-link" href="<?= e(url('wishlist')) ?>" aria-label="Wishlist" title="Wishlist">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-            </svg>
-            <?php if ($jumlahWishlist > 0): ?>
-              <span class="lencana"><?= $jumlahWishlist ?></span>
-            <?php endif; ?>
-          </a>
+          <?php if (!is_role('admin')): ?>
+            <a class="ikon-nav" id="nav-wishlist-link" href="<?= e(url('wishlist')) ?>" aria-label="Wishlist" title="Wishlist">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              </svg>
+              <?php if ($jumlahWishlist > 0): ?>
+                <span class="lencana"><?= $jumlahWishlist ?></span>
+              <?php endif; ?>
+            </a>
 
-          <a class="ikon-nav" id="nav-keranjang-link" href="<?= e(url('keranjang')) ?>" aria-label="Keranjang" title="Keranjang">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
-            </svg>
-            <?php if ($jumlahKeranjang > 0): ?>
-              <span class="lencana"><?= $jumlahKeranjang ?></span>
-            <?php endif; ?>
-          </a>
+            <a class="ikon-nav" id="nav-keranjang-link" href="<?= e(url('keranjang')) ?>" aria-label="Keranjang" title="Keranjang">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+              </svg>
+              <?php if ($jumlahKeranjang > 0): ?>
+                <span class="lencana"><?= $jumlahKeranjang ?></span>
+              <?php endif; ?>
+            </a>
+          <?php endif; ?>
 
           <a class="ikon-nav" href="<?= e(url('chat')) ?>" aria-label="Chat" title="Chat / Pesan">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -198,7 +200,7 @@ $currentPath          = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) 
             <?php
             $jumlahNotifUnread = (int) ($jumlahNotifUnread ?? 0);
             $notifHeaderList   = $notifHeaderList ?? [];
-            $profilNotifUrl    = url('profil/' . ($adalahPenjual ? 'penjual' : 'pembeli'));
+            $profilNotifUrl    = is_role('admin') ? url('admin') : url('profil/' . ($adalahPenjual ? 'penjual' : 'pembeli'));
             ?>
             <div class="notif-nav-wrap">
               <button type="button" class="ikon-nav" id="btn-notif-nav" aria-label="Notifikasi" title="Notifikasi" onclick="toggleNotifMenu(event)">
@@ -232,7 +234,12 @@ $currentPath          = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) 
           <?php endif; ?>
 
           <?php if ($sudahLogin): ?>
-            <a class="tombol-masuk" href="<?= e(url('profil/' . ($adalahPenjual ? 'penjual' : 'pembeli'))) ?>" title="Profil &amp; Menu Akun">
+            <?php
+            $profilUrl = is_role('admin')
+                ? url('admin')
+                : url('profil/' . ($adalahPenjual ? 'penjual' : 'pembeli'));
+            ?>
+            <a class="tombol-masuk" href="<?= e($profilUrl) ?>" title="<?= is_role('admin') ? 'Panel Admin' : 'Profil &amp; Menu Akun' ?>">
               <span class="avatar-mini"><?= e(mb_strtoupper(mb_substr($namaDepan, 0, 1))) ?></span>
               <span><?= e($namaDepan) ?></span>
             </a>

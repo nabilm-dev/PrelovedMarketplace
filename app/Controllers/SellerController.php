@@ -83,6 +83,7 @@ class SellerController
             'provinsi'       => $provinsi,
             'kota'           => $kota,
             'kecamatan'      => $kecamatan,
+            'kelurahan'      => $kelurahan,
             'alamat_pickup'  => $alamatPickup,
             'no_hp'          => $noHp,
             'bank'           => $bank,
