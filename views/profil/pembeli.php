@@ -39,15 +39,15 @@ require dirname(__DIR__) . '/partials/header.php';
             $avatarTitle   = 'Ganti Foto Profil';
             require dirname(__DIR__) . '/partials/avatar_uploader.php';
             ?>
-            <div>
+            <div class="toko-banner-info">
               <div class="toko-banner-title-row">
-                <h1><?= e($profil['nama']) ?></h1>
-                <a href="<?= e(url('profil/edit')) ?>" class="btn-icon-edit" title="Edit nama &amp; akun" aria-label="Edit nama dan akun">
+                <h1 style="margin:0;"><?= e($profil['nama']) ?></h1>
+                <a href="<?= e(url('profil/edit')) ?>" class="btn-icon-edit" style="text-decoration:none;color:var(--text);" title="Edit nama &amp; akun" aria-label="Edit nama dan akun">
                   <svg width="14" height="14" style="display:block;width:14px;height:14px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </a>
                 <span class="badge badge-brand">Pembeli</span>
               </div>
-              <p style="margin-bottom:4px;">
+              <p style="margin:4px 0 0;">
                 <?php if (!empty($profil['kota']) || !empty($profil['provinsi'])): ?>
                   <?= e(trim(($profil['kota'] ?? '') . ', ' . ($profil['provinsi'] ?? ''), ', ')) ?> &middot;
                 <?php endif; ?>
