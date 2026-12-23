@@ -331,16 +331,19 @@ class ProdukController
 
         $produkModel->updateListing($produkId, $userId, $payload);
 
-        foreach ((new User())->getActiveAdminIds() as $adminId) {
-            simpan_notifikasi(
-                $adminId,
-                'Validasi Ulang Barang',
-                "Produk \"{$payload['judul']}\" diperbarui penjual dan menunggu validasi admin.",
-                '/admin'
-            );
+        if (($produk['status'] ?? '') === 'ditolak') {
+            foreach ((new User())->getActiveAdminIds() as $adminId) {
+                simpan_notifikasi(
+                    $adminId,
+                    'Validasi Ulang Barang',
+                    "Produk \"{$payload['judul']}\" diperbaiki penjual dan menunggu validasi admin.",
+                    '/admin'
+                );
+            }
+            $_SESSION['flash_success'] = 'Data barang berhasil diperbarui dan diajukan ulang ke admin.';
+        } else {
+            $_SESSION['flash_success'] = 'Data barang berhasil diperbarui.';
         }
-
-        $_SESSION['flash_success'] = 'Data barang berhasil diperbarui dan menunggu validasi admin.';
         redirect('/profil/penjual');
     }
 

@@ -639,7 +639,8 @@ class Produk
             "UPDATE produk SET
                 kategori_id = ?, judul = ?, ukuran = ?, kondisi = ?, harga = ?, berat_gram = ?,
                 lokasi = ?, provinsi = ?, kota = ?, bisa_nego = ?, metode = ?, deskripsi = ?,
-                status = 'menunggu', alasan_tolak = NULL, divalidasi_oleh = NULL, divalidasi_at = NULL
+                alasan_tolak = CASE WHEN status = 'ditolak' THEN NULL ELSE alasan_tolak END,
+                status = CASE WHEN status = 'ditolak' THEN 'menunggu' ELSE status END
              WHERE id_produk = ? AND user_id = ? AND status NOT IN ('terjual', 'dihapus')",
             [
                 $data['kategori_id'],
