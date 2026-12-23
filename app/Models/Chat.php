@@ -118,4 +118,28 @@ class Chat extends BaseModel
         $this->db->prepare('UPDATE chat SET status_tawaran = ? WHERE id_chat = ?')
             ->execute([$status, $chatId]);
     }
+
+    public function getAcceptedOffersForProducts(int $buyerId, array $produkIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $produkIds), fn(int $id): bool => $id > 0)));
+        if ($buyerId <= 0 || !$ids) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $this->db->prepare(
+            "SELECT produk_id, harga_tawaran
+             FROM chat
+             WHERE pengirim_id = ? AND status_tawaran = 'diterima' AND harga_tawaran > 0
+               AND produk_id IN ({$placeholders})
+             ORDER BY id_chat ASC"
+        );
+        $stmt->execute(array_merge([$buyerId], $ids));
+
+        $offers = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $offers[(int) $row['produk_id']] = (int) $row['harga_tawaran'];
+        }
+        return $offers;
+    }
 }

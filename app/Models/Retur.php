@@ -87,22 +87,38 @@ class Retur extends BaseModel
         }
     }
 
-    public function approveAndRefund(array $retur, string $catatan, int $adminId): void
+    public function approveAndRefund(array $retur, string $catatan, int $adminId): bool
     {
         $this->db->beginTransaction();
         try {
-            $this->db->prepare(
-                "UPDATE retur SET status = 'diterima', catatan_admin = ?, diproses_oleh = ?, diproses_at = NOW() WHERE id_retur = ?"
-            )->execute([$catatan, $adminId, (int) $retur['id_retur']]);
+            $updRetur = $this->db->prepare(
+                "UPDATE retur SET status = 'diterima', catatan_admin = ?, diproses_oleh = ?, diproses_at = NOW()
+                 WHERE id_retur = ? AND status = 'diproses'"
+            );
+            $updRetur->execute([$catatan, $adminId, (int) $retur['id_retur']]);
+
+            if ($updRetur->rowCount() === 0) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $pesananId = (int) $retur['pesanan_id'];
 
             $this->db->prepare("UPDATE pesanan SET status = 'retur' WHERE id_pesanan = ?")
-                ->execute([(int) $retur['pesanan_id']]);
+                ->execute([$pesananId]);
 
             $this->db->prepare("INSERT INTO pesanan_timeline (pesanan_id, status, catatan) VALUES (?, 'retur', ?)")
-                ->execute([(int) $retur['pesanan_id'], 'Barang retur diterima kembali. Dana dikembalikan ke pembeli.']);
+                ->execute([$pesananId, 'Barang retur diterima kembali. Dana dikembalikan ke pembeli.']);
 
             if ($retur['metode_bayar'] !== 'cod') {
-                if ($retur['status_pesanan'] === 'selesai' && !empty($retur['toko_id'])) {
+                // Cek ledger pencairan karena pesanan.status sudah berubah menjadi 'retur' saat approveReturn()
+                $cekCair = $this->db->prepare(
+                    "SELECT COUNT(*) FROM escrow_ledger WHERE pesanan_id = ? AND tipe = 'pencairan' AND status = 'diteruskan'"
+                );
+                $cekCair->execute([$pesananId]);
+                $sudahCair = (int) $cekCair->fetchColumn() > 0;
+
+                if ($sudahCair && !empty($retur['toko_id'])) {
                     $danaPenjual = max(0, (int) $retur['subtotal'] - (int) $retur['komisi']);
                     $this->db->prepare('UPDATE toko SET saldo = GREATEST(0, CAST(saldo AS SIGNED) - ?) WHERE id_toko = ?')
                         ->execute([$danaPenjual, (int) $retur['toko_id']]);
@@ -112,17 +128,18 @@ class Retur extends BaseModel
                     ->execute([(int) $retur['total'], (int) $retur['pembeli_id']]);
 
                 $this->db->prepare("UPDATE pembayaran SET status = 'dikembalikan', status_escrow = 'direfund' WHERE pesanan_id = ?")
-                    ->execute([(int) $retur['pesanan_id']]);
+                    ->execute([$pesananId]);
 
                 $this->db->prepare("UPDATE escrow_ledger SET status = 'dikembalikan' WHERE pesanan_id = ? AND tipe = 'dana_masuk'")
-                    ->execute([(int) $retur['pesanan_id']]);
+                    ->execute([$pesananId]);
 
                 $this->db->prepare(
                     "INSERT INTO escrow_ledger (pesanan_id, tipe, nominal, status, catatan) VALUES (?, 'refund', ?, 'dikembalikan', 'Refund retur ke Saldo Narahika pembeli')"
-                )->execute([(int) $retur['pesanan_id'], (int) $retur['total']]);
+                )->execute([$pesananId, (int) $retur['total']]);
             }
 
             $this->db->commit();
+            return true;
         } catch (\Throwable $e) {
             $this->db->rollBack();
             throw $e;

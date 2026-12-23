@@ -25,5 +25,7 @@ composer.phar
 public/uploads/*
 !public/uploads/.gitkeep
 !public/uploads/.htaccess
+storage/ktp/*
+!storage/ktp/.gitkeep
 
 ngrok.exe

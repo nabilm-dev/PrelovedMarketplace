@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Kategori;
+use App\Models\Laporan;
 use App\Models\PenarikanSaldo;
 use App\Models\Produk;
 use App\Models\Retur;
@@ -18,6 +19,7 @@ class AdminController
         $produkPending    = (new Produk())->getPendingValidation();
         $pendingRetur     = (new Retur())->getPending();
         $pendingPenarikan = (new PenarikanSaldo())->getPending();
+        $pendingLaporan   = (new Laporan())->getPending();
         $daftarKategori   = (new Kategori())->all();
 
         $ringkasan = \App\Core\Database::getInstance()->fetch(
@@ -35,6 +37,7 @@ class AdminController
             'fotoProdukMap'    => $produkPending['fotoMap'],
             'pendingRetur'     => $pendingRetur,
             'pendingPenarikan' => $pendingPenarikan,
+            'pendingLaporan'   => $pendingLaporan,
             'daftarKategori'   => $daftarKategori,
             'ringkasan'        => $ringkasan,
         ]);
@@ -172,7 +175,10 @@ class AdminController
                 $_SESSION['flash_success'] = "Retur {$retur['nomor']} disetujui. Menunggu pembeli mengisi resi pengembalian.";
             } elseif ($aksi === 'selesai_retur' && ($retur['status'] ?? '') === 'diproses') {
                 $catatanFinal = $catatan !== '' ? $catatan : ((string) ($retur['catatan_admin'] ?: 'Barang retur diterima kembali, dana dikembalikan.'));
-                $returModel->approveAndRefund($retur, $catatanFinal, $adminId);
+                if (!$returModel->approveAndRefund($retur, $catatanFinal, $adminId)) {
+                    $_SESSION['flash_error'] = 'Retur sudah diproses sebelumnya.';
+                    redirect('/admin');
+                }
 
                 if ($retur['metode_bayar'] !== 'cod') {
                     $pesanBuyer  = "Barang retur pesanan {$retur['nomor']} dikonfirmasi diterima. Dana sebesar " . rupiah((int) $retur['total']) . ' sudah masuk ke Saldo Narahika kamu.';
@@ -300,6 +306,81 @@ class AdminController
             $_SESSION['flash_success'] = 'Kategori berhasil dihapus.';
         } else {
             $_SESSION['flash_error'] = 'Kategori tidak bisa dihapus karena masih dipakai oleh produk.';
+        }
+
+        redirect('/admin');
+    }
+
+    public function lihatKtp(): void
+    {
+        require_role('admin');
+
+        $tokoId = (int) ($_GET['toko_id'] ?? 0);
+        $toko   = $tokoId > 0 ? (new Toko())->findById($tokoId) : null;
+        $path   = (string) ($toko['foto_ktp'] ?? '');
+
+        if ($path === '' || str_contains($path, '..')) {
+            http_response_code(404);
+            exit('Foto KTP tidak ditemukan.');
+        }
+
+        $full = null;
+        if (str_starts_with($path, 'storage/ktp/')) {
+            $full = BASE_PATH . '/' . $path;
+        } elseif (str_starts_with($path, 'uploads/ktp/')) {
+            $full = BASE_PATH . '/public/' . $path;
+        }
+
+        if ($full === null || !is_file($full)) {
+            http_response_code(404);
+            exit('Foto KTP tidak ditemukan.');
+        }
+
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($full) ?: 'application/octet-stream';
+        header('Content-Type: ' . $mime);
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        readfile($full);
+        exit;
+    }
+
+    public function prosesLaporan(): void
+    {
+        require_role('admin');
+        require_post_csrf('/admin');
+
+        $laporanId = (int) ($_POST['id_laporan'] ?? 0);
+        $aksi      = (string) ($_POST['aksi'] ?? '');
+        $statusMap = [
+            'proses'  => 'diproses',
+            'selesai' => 'selesai',
+            'tolak'   => 'ditolak',
+        ];
+
+        $model   = new Laporan();
+        $laporan = $laporanId > 0 ? $model->findById($laporanId) : null;
+
+        if (!$laporan || !isset($statusMap[$aksi])) {
+            $_SESSION['flash_error'] = 'Data laporan atau aksi tidak valid.';
+            redirect('/admin');
+        }
+
+        $statusBaru = $statusMap[$aksi];
+        if ($model->updateStatus($laporanId, $statusBaru)) {
+            $pesan = match ($statusBaru) {
+                'diproses' => "Laporan {$laporan['tipe']} (#{$laporanId}) sedang ditinjau oleh admin.",
+                'selesai'  => "Laporan {$laporan['tipe']} (#{$laporanId}) telah ditindaklanjuti dan diselesaikan admin.",
+                default    => "Laporan {$laporan['tipe']} (#{$laporanId}) ditolak karena belum memenuhi ketentuan.",
+            };
+            simpan_notifikasi(
+                (int) $laporan['pelapor_id'],
+                'Pembaruan Laporan',
+                $pesan,
+                '/'
+            );
+            $_SESSION['flash_success'] = "Status laporan #{$laporanId} diperbarui menjadi {$statusBaru}.";
+        } else {
+            $_SESSION['flash_error'] = 'Laporan sudah selesai diproses sebelumnya.';
         }
 
         redirect('/admin');

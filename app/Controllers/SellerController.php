@@ -217,13 +217,21 @@ class SellerController
             redirect('/seller/saldo');
         }
 
+        $bank         = trim((string) ($toko['bank'] ?? ''));
+        $noRekening   = trim((string) ($toko['no_rekening'] ?? ''));
+        $namaRekening = trim((string) ($toko['nama_rekening'] ?? ''));
+        if ($bank === '' || $noRekening === '' || $namaRekening === '') {
+            $_SESSION['flash_error'] = 'Lengkapi data rekening pencairan toko terlebih dahulu.';
+            redirect('/seller/saldo');
+        }
+
         try {
             (new PenarikanSaldo())->tarik(
                 (int) $toko['id_toko'],
                 $jumlah,
-                (string) ($toko['bank'] ?? ''),
-                (string) ($toko['no_rekening'] ?? ''),
-                (string) ($toko['nama_rekening'] ?? '')
+                $bank,
+                $noRekening,
+                $namaRekening
             );
             $_SESSION['flash_success'] = 'Pengajuan penarikan saldo berhasil dikirim.';
         } catch (\Throwable $e) {

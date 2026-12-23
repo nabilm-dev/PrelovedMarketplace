@@ -123,14 +123,17 @@ $routes = [
     'chat/poll'               => [\App\Controllers\ChatController::class, 'poll'],
 
     'admin'                       => [\App\Controllers\AdminController::class, 'index'],
+    'admin/ktp'                   => [\App\Controllers\AdminController::class, 'lihatKtp'],
     'aksi/admin/seller'           => [\App\Controllers\AdminController::class, 'verifikasiSeller'],
     'aksi/admin/produk'           => [\App\Controllers\AdminController::class, 'validasiProduk'],
     'aksi/admin/retur'            => [\App\Controllers\AdminController::class, 'prosesRetur'],
     'aksi/admin/penarikan'        => [\App\Controllers\AdminController::class, 'prosesPenarikan'],
+    'aksi/admin/laporan'          => [\App\Controllers\AdminController::class, 'prosesLaporan'],
     'aksi/admin/kategori/tambah'  => [\App\Controllers\AdminController::class, 'tambahKategori'],
     'aksi/admin/kategori/hapus'   => [\App\Controllers\AdminController::class, 'hapusKategori'],
 
     'aksi/wishlist'           => [\App\Controllers\ProdukController::class, 'wishlistAction'],
+    'aksi/laporan'            => [\App\Controllers\ProdukController::class, 'laporkanAction'],
     'aksi/produk/hapus'       => [\App\Controllers\ProdukController::class, 'hapusAction'],
     'aksi/keranjang'          => [\App\Controllers\KeranjangController::class, 'action'],
     'aksi/checkout'           => [\App\Controllers\KeranjangController::class, 'checkout'],

@@ -203,6 +203,36 @@ require dirname(__DIR__) . '/partials/header.php';
         </ul>
       </section>
 
+      <?php if ($sudahLogin && (int) $_SESSION['user_id'] !== (int) $produk['user_id']): ?>
+        <section class="panel mt-20">
+          <details>
+            <summary style="cursor:pointer;font-weight:600;color:var(--text-soft);font-size:14px;">Laporkan Produk Ini</summary>
+            <form action="<?= e(url('aksi/laporan')) ?>" method="POST" class="stack mt-12" style="gap:10px;max-width:520px;">
+              <?= csrf_field() ?>
+              <input type="hidden" name="tipe" value="produk" />
+              <input type="hidden" name="target_id" value="<?= (int) $produk['id'] ?>" />
+              <div>
+                <label for="alasan_laporan">Alasan Laporan</label>
+                <select id="alasan_laporan" name="alasan" required>
+                  <option value="">Pilih alasan...</option>
+                  <option value="Barang palsu / tidak sesuai deskripsi">Barang palsu / tidak sesuai deskripsi</option>
+                  <option value="Konten atau barang terlarang">Konten atau barang terlarang</option>
+                  <option value="Indikasi penipuan">Indikasi penipuan</option>
+                  <option value="Harga atau foto menyesatkan">Harga atau foto menyesatkan</option>
+                </select>
+              </div>
+              <div>
+                <label for="deskripsi_laporan">Detail Tambahan (opsional)</label>
+                <textarea id="deskripsi_laporan" name="deskripsi" rows="2" maxlength="1000" placeholder="Jelaskan singkat kendala atau pelanggaran..."></textarea>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-outline btn-sm">Kirim Laporan</button>
+              </div>
+            </form>
+          </details>
+        </section>
+      <?php endif; ?>
+
       <?php if (count($produkTokoLain) > 0): ?>
         <section class="mt-20">
           <h3>Produk Lain dari <?= e($produk['toko']) ?></h3>

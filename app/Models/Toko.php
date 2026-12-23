@@ -39,11 +39,19 @@ class Toko extends BaseModel
         $stmt = $this->db->prepare('SELECT foto_ktp FROM toko WHERE id_toko = ? LIMIT 1');
         $stmt->execute([$idToko]);
         $path = (string) ($stmt->fetchColumn() ?: '');
-        if ($path !== '' && str_starts_with($path, 'uploads/ktp/')) {
+        if ($path === '') {
+            return;
+        }
+
+        $full = null;
+        if (str_starts_with($path, 'storage/ktp/')) {
+            $full = BASE_PATH . '/' . $path;
+        } elseif (str_starts_with($path, 'uploads/ktp/')) {
             $full = BASE_PATH . '/public/' . $path;
-            if (is_file($full)) {
-                @unlink($full);
-            }
+        }
+
+        if ($full !== null && is_file($full)) {
+            @unlink($full);
         }
     }
 

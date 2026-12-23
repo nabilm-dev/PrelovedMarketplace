@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\Chat;
 use App\Models\Keranjang;
 use App\Models\Produk;
 use App\Models\User;
@@ -106,6 +107,21 @@ class KeranjangController
 
         if (!$isi && $isiSemua) {
             $isi = $isiSemua;
+        }
+
+        if ($isi) {
+            $checkoutProdIds = array_map(fn(array $b): int => (int) $b['produk']['id'], $isi);
+            $acceptedOffers  = (new Chat())->getAcceptedOffersForProducts((int) $_SESSION['user_id'], $checkoutProdIds);
+            foreach ($isi as &$baris) {
+                $pid        = (int) $baris['produk']['id'];
+                $hargaAsli  = (int) $baris['produk']['harga'];
+                $hargaNego  = $acceptedOffers[$pid] ?? 0;
+                if ($hargaNego > 0 && $hargaNego < $hargaAsli) {
+                    $baris['produk']['harga'] = $hargaNego;
+                    $baris['subtotal']        = $hargaNego * (int) $baris['qty'];
+                }
+            }
+            unset($baris);
         }
 
         $tokoIdsCheckout = array_unique(array_map(

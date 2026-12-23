@@ -2,21 +2,81 @@
 
 namespace App\Models;
 
+use App\Core\Database;
+
 class Keranjang
 {
+    private ?array $cache = null;
+
+    private function userId(): int
+    {
+        return function_exists('is_logged_in') && is_logged_in()
+            ? (int) ($_SESSION['user_id'] ?? 0)
+            : 0;
+    }
+
     private function sesi(): array
     {
         if (!isset($_SESSION['keranjang']) || !is_array($_SESSION['keranjang'])) {
             $_SESSION['keranjang'] = [];
         }
-        return $_SESSION['keranjang'];
+
+        $uid = $this->userId();
+        if ($uid <= 0) {
+            return $_SESSION['keranjang'];
+        }
+
+        if ($this->cache !== null) {
+            return $this->cache;
+        }
+
+        $db = Database::getInstance();
+        if (!empty($_SESSION['keranjang'])) {
+            $ins = $db->getConnection()->prepare(
+                'INSERT INTO keranjang (user_id, produk_id, qty) VALUES (?, ?, 1)
+                 ON DUPLICATE KEY UPDATE qty = qty'
+            );
+            foreach (array_keys($_SESSION['keranjang']) as $pid) {
+                $pidInt = (int) $pid;
+                if ($pidInt > 0) {
+                    $ins->execute([$uid, $pidInt]);
+                }
+            }
+        }
+
+        $rows = $db->fetchAll(
+            'SELECT produk_id, qty FROM keranjang WHERE user_id = ? ORDER BY id_keranjang ASC',
+            [$uid]
+        );
+
+        $map = [];
+        foreach ($rows as $row) {
+            $map[(int) $row['produk_id']] = max(1, (int) $row['qty']);
+        }
+
+        $_SESSION['keranjang'] = $map;
+        $this->cache           = $map;
+        return $map;
     }
 
     public function tambah(int $id, int $qty = 1): void
     {
+        if ($id <= 0) {
+            return;
+        }
         $this->sesi();
+
+        $uid = $this->userId();
+        if ($uid > 0) {
+            Database::getInstance()->getConnection()->prepare(
+                'INSERT INTO keranjang (user_id, produk_id, qty) VALUES (?, ?, 1)
+                 ON DUPLICATE KEY UPDATE qty = 1'
+            )->execute([$uid, $id]);
+        }
+
         // Barang preloved stoknya 1 per item
         $_SESSION['keranjang'][$id] = 1;
+        $this->cache = null;
     }
 
     public function setQty(int $id, int $qty): void
@@ -26,7 +86,7 @@ class Keranjang
             return;
         }
         if ($qty < 1) {
-            unset($_SESSION['keranjang'][$id]);
+            $this->hapus($id);
             return;
         }
         $_SESSION['keranjang'][$id] = 1;
@@ -35,13 +95,26 @@ class Keranjang
     public function hapus(int $id): void
     {
         $this->sesi();
+        $uid = $this->userId();
+        if ($uid > 0) {
+            Database::getInstance()->delete(
+                'DELETE FROM keranjang WHERE user_id = ? AND produk_id = ?',
+                [$uid, $id]
+            );
+        }
         unset($_SESSION['keranjang'][$id]);
+        $this->cache = null;
     }
 
     public function kosongkan(): void
     {
         $this->sesi();
+        $uid = $this->userId();
+        if ($uid > 0) {
+            Database::getInstance()->delete('DELETE FROM keranjang WHERE user_id = ?', [$uid]);
+        }
         $_SESSION['keranjang'] = [];
+        $this->cache           = [];
     }
 
     public function ids(): array

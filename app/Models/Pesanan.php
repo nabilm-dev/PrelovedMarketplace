@@ -338,21 +338,45 @@ class Pesanan
 
         $pdo->beginTransaction();
         try {
-            $pdo->prepare("UPDATE pesanan SET status = 'dibatalkan' WHERE id_pesanan = ?")->execute([$id]);
+            $upd = $pdo->prepare(
+                "UPDATE pesanan SET status = 'dibatalkan'
+                 WHERE id_pesanan = ? AND status IN ('menunggu_pembayaran', 'dibayar', 'diproses')"
+            );
+            $upd->execute([$id]);
+            if ($upd->rowCount() === 0) {
+                $pdo->rollBack();
+                return;
+            }
+
             $pdo->prepare(
                 "UPDATE produk p
                  INNER JOIN pesanan_item pi ON pi.produk_id = p.id_produk
                  SET p.status = 'aktif'
                  WHERE pi.pesanan_id = ? AND p.status = 'terjual'"
             )->execute([$id]);
-            $pdo->prepare("INSERT INTO pesanan_timeline (pesanan_id, status, catatan) VALUES (?, 'dibatalkan', ?)")
-                ->execute([$id, 'Pesanan dibatalkan. Dana dikembalikan ke pembeli.']);
 
-            if ($pesanan['metode_bayar'] !== 'cod') {
+            $cekBayar = $pdo->prepare('SELECT status, status_escrow FROM pembayaran WHERE pesanan_id = ? LIMIT 1');
+            $cekBayar->execute([$id]);
+            $bayar = $cekBayar->fetch();
+
+            $sudahBayar = $pesanan['metode_bayar'] !== 'cod'
+                && $bayar
+                && ($bayar['status'] === 'terverifikasi' || $bayar['status_escrow'] === 'tertahan');
+
+            $catatanBatal = $sudahBayar
+                ? 'Pesanan dibatalkan. Dana dikembalikan ke pembeli.'
+                : 'Pesanan dibatalkan.';
+
+            $pdo->prepare("INSERT INTO pesanan_timeline (pesanan_id, status, catatan) VALUES (?, 'dibatalkan', ?)")
+                ->execute([$id, $catatanBatal]);
+
+            if ($sudahBayar) {
                 $pdo->prepare('UPDATE users SET saldo = saldo + ? WHERE id_user = ?')
                     ->execute([(int) $pesanan['total'], (int) $pesanan['pembeli_id']]);
-                $pdo->prepare("UPDATE pembayaran SET status = 'dikembalikan', status_escrow = 'direfund' WHERE pesanan_id = ?")->execute([$id]);
-                $pdo->prepare("UPDATE escrow_ledger SET status = 'dikembalikan' WHERE pesanan_id = ? AND tipe = 'dana_masuk'")->execute([$id]);
+                $pdo->prepare("UPDATE pembayaran SET status = 'dikembalikan', status_escrow = 'direfund' WHERE pesanan_id = ?")
+                    ->execute([$id]);
+                $pdo->prepare("UPDATE escrow_ledger SET status = 'dikembalikan' WHERE pesanan_id = ? AND tipe = 'dana_masuk'")
+                    ->execute([$id]);
                 $pdo->prepare(
                     "INSERT INTO escrow_ledger (pesanan_id, tipe, nominal, status, catatan) VALUES (?, 'refund', ?, 'dikembalikan', 'Refund pembatalan ke Saldo Narahika pembeli')"
                 )->execute([$id, (int) $pesanan['total']]);

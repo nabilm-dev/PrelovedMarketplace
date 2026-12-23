@@ -638,7 +638,8 @@ class Produk
         $affected = $this->db()->update(
             "UPDATE produk SET
                 kategori_id = ?, judul = ?, ukuran = ?, kondisi = ?, harga = ?, berat_gram = ?,
-                lokasi = ?, provinsi = ?, kota = ?, bisa_nego = ?, metode = ?, deskripsi = ?
+                lokasi = ?, provinsi = ?, kota = ?, bisa_nego = ?, metode = ?, deskripsi = ?,
+                status = 'menunggu', alasan_tolak = NULL, divalidasi_oleh = NULL, divalidasi_at = NULL
              WHERE id_produk = ? AND user_id = ? AND status NOT IN ('terjual', 'dihapus')",
             [
                 $data['kategori_id'],

@@ -74,19 +74,19 @@ Harus muncul **19 tabel**, **3 user**, **1 toko**, dan **8 kategori** (produk aw
 | `produk` | `Produk` + `status` sebagai `statusValidasi` |
 | `produk_foto` | `FotoProduk` |
 | `keranjang` | Keranjang belanja |
-| `wishlist` | Daftar simpan barang |
+| `wishlist` | `Wishlist` |
 | `pesanan` | `Pesanan` |
 | `pesanan_item` | Detail item pesanan |
 | `pembayaran` | `Pembayaran` + `status_escrow` |
-| `escrow_ledger` | Riwayat tahan / cair / refund dana escrow |
+| `escrow_ledger` | `EscrowLedger` (riwayat tahan / cair / refund dana escrow) |
 | `pengiriman` | `Pengiriman` (`kurir`, `no_resi`, `status`) |
-| `pesanan_timeline` | Riwayat perubahan status pesanan |
+| `pesanan_timeline` | `PesananTimeline` (riwayat perubahan status pesanan) |
 | `retur` | `Retur` |
 | `ulasan` | `Ulasan` |
 | `chat` | `PesanChat` + `harga_tawaran`, `status_tawaran` |
-| `laporan` | Pengelolaan sengketa |
+| `laporan` | `Laporan` (pengelolaan laporan & sengketa) |
 | `penarikan_saldo` | `PenarikanSaldo` |
-| `notifikasi` | Notifikasi ke user |
+| `notifikasi` | `Notifikasi` |
 
 ---
 

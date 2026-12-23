@@ -167,7 +167,10 @@ function upload_gambar(array $file, string $folder, int $maxBytes = 2097152): ?s
         throw new \RuntimeException('Format file harus gambar JPG, PNG, atau WEBP yang valid.');
     }
 
-    $dir = BASE_PATH . '/public/uploads/' . $folder;
+    $isPrivate = ($folder === 'ktp');
+    $dir       = $isPrivate
+        ? BASE_PATH . '/storage/' . $folder
+        : BASE_PATH . '/public/uploads/' . $folder;
     if (!is_dir($dir)) {
         mkdir($dir, 0775, true);
     }
@@ -177,7 +180,7 @@ function upload_gambar(array $file, string $folder, int $maxBytes = 2097152): ?s
         throw new \RuntimeException('Gagal menyimpan file.');
     }
 
-    return 'uploads/' . $folder . '/' . $nama;
+    return ($isPrivate ? 'storage/' : 'uploads/') . $folder . '/' . $nama;
 }
 
 function upload_media_retur(array $file, string $folder = 'retur', int $maxImageBytes = 5242880, int $maxVideoBytes = 26214400): ?string

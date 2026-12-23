@@ -72,6 +72,10 @@ class PenarikanSaldo extends BaseModel
 
     public function tarik(int $tokoId, int $jumlah, string $bank, string $noRekening, string $namaRekening): void
     {
+        if (trim($bank) === '' || trim($noRekening) === '' || trim($namaRekening) === '') {
+            throw new \RuntimeException('Data rekening pencairan belum lengkap.');
+        }
+
         $this->db->beginTransaction();
         try {
             $upd = $this->db->prepare('UPDATE toko SET saldo = saldo - ? WHERE id_toko = ? AND saldo >= ?');
@@ -87,9 +91,9 @@ class PenarikanSaldo extends BaseModel
             $ins->execute([
                 $tokoId,
                 $jumlah,
-                $bank !== '' ? $bank : 'BCA',
-                $noRekening !== '' ? $noRekening : '-',
-                $namaRekening !== '' ? $namaRekening : '-',
+                trim($bank),
+                trim($noRekening),
+                trim($namaRekening),
             ]);
 
             $this->db->commit();

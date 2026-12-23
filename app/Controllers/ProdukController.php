@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Keranjang;
+use App\Models\Laporan;
 use App\Models\Produk;
 use App\Models\Toko;
 use App\Models\User;
@@ -330,7 +331,16 @@ class ProdukController
 
         $produkModel->updateListing($produkId, $userId, $payload);
 
-        $_SESSION['flash_success'] = 'Data barang berhasil diperbarui.';
+        foreach ((new User())->getActiveAdminIds() as $adminId) {
+            simpan_notifikasi(
+                $adminId,
+                'Validasi Ulang Barang',
+                "Produk \"{$payload['judul']}\" diperbarui penjual dan menunggu validasi admin.",
+                '/admin'
+            );
+        }
+
+        $_SESSION['flash_success'] = 'Data barang berhasil diperbarui dan menunggu validasi admin.';
         redirect('/profil/penjual');
     }
 
@@ -420,5 +430,75 @@ class ProdukController
         }
 
         redirect('/profil/penjual');
+    }
+
+    public function laporkanAction(): void
+    {
+        require_login();
+        require_post_csrf('/');
+
+        $userId    = (int) $_SESSION['user_id'];
+        $tipe      = (string) ($_POST['tipe'] ?? 'produk');
+        $targetId  = (int) ($_POST['target_id'] ?? 0);
+        $alasan    = trim((string) ($_POST['alasan'] ?? ''));
+        $deskripsi = trim((string) ($_POST['deskripsi'] ?? ''));
+
+        $backUrl = $tipe === 'toko'
+            ? '/toko/detail?id=' . $targetId
+            : '/produk/detail?id=' . $targetId;
+
+        if (!in_array($tipe, ['produk', 'toko'], true) || $targetId <= 0) {
+            $_SESSION['flash_error'] = 'Target laporan tidak valid.';
+            redirect('/');
+        }
+
+        if (mb_strlen($alasan) < 3 || mb_strlen($alasan) > 100) {
+            $_SESSION['flash_error'] = 'Alasan laporan wajib diisi (3-100 karakter).';
+            redirect($backUrl);
+        }
+
+        if ($tipe === 'produk') {
+            $target = (new Produk())->findBasic($targetId);
+            if (!$target) {
+                $_SESSION['flash_error'] = 'Produk tidak ditemukan.';
+                redirect('/');
+            }
+            if ((int) $target['user_id'] === $userId) {
+                $_SESSION['flash_error'] = 'Kamu tidak bisa melaporkan produk milikmu sendiri.';
+                redirect($backUrl);
+            }
+            $labelTarget = $target['judul'];
+        } else {
+            $target = (new Toko())->findById($targetId);
+            if (!$target) {
+                $_SESSION['flash_error'] = 'Toko tidak ditemukan.';
+                redirect('/');
+            }
+            if ((int) $target['user_id'] === $userId) {
+                $_SESSION['flash_error'] = 'Kamu tidak bisa melaporkan tokomu sendiri.';
+                redirect($backUrl);
+            }
+            $labelTarget = $target['nama_toko'];
+        }
+
+        $laporanModel = new Laporan();
+        if ($laporanModel->hasRecentPending($userId, $tipe, $targetId)) {
+            $_SESSION['flash_error'] = 'Kamu sudah memiliki laporan yang sedang diproses untuk item ini.';
+            redirect($backUrl);
+        }
+
+        $laporanModel->create($userId, $tipe, $targetId, $alasan, mb_substr($deskripsi, 0, 1000));
+
+        foreach ((new User())->getActiveAdminIds() as $adminId) {
+            simpan_notifikasi(
+                $adminId,
+                'Laporan Baru Masuk',
+                "Ada laporan {$tipe} \"{$labelTarget}\" ({$alasan}).",
+                '/admin'
+            );
+        }
+
+        $_SESSION['flash_success'] = 'Laporan berhasil dikirim dan akan ditinjau oleh admin.';
+        redirect($backUrl);
     }
 }

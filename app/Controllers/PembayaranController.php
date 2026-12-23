@@ -85,9 +85,9 @@ class PembayaranController
         }
 
         if ($aksi === 'batal') {
-            $_SESSION['keranjang'] = [];
+            $keranjangModel = new \App\Models\Keranjang();
             foreach ($checkout['items'] as $baris) {
-                $_SESSION['keranjang'][(int) $baris['produk']['id']] = (int) $baris['qty'];
+                $keranjangModel->tambah((int) $baris['produk']['id'], (int) $baris['qty']);
             }
             unset($_SESSION['checkout']);
             redirect('/keranjang');
@@ -144,9 +144,9 @@ class PembayaranController
 
         if ($aksi === 'batal') {
             if ($checkout !== null) {
-                $_SESSION['keranjang'] = [];
+                $keranjangModel = new \App\Models\Keranjang();
                 foreach ($checkout['items'] as $baris) {
-                    $_SESSION['keranjang'][(int) $baris['produk']['id']] = (int) $baris['qty'];
+                    $keranjangModel->tambah((int) $baris['produk']['id'], (int) $baris['qty']);
                 }
                 unset($_SESSION['checkout']);
             }
@@ -401,11 +401,14 @@ class PembayaranController
             redirect('/pembayaran/status?nomor=' . urlencode($nomor));
         }
 
-        $returModel->approveAndRefund(
+        if (!$returModel->approveAndRefund(
             $retur,
             (string) ($retur['catatan_admin'] ?: 'Barang retur telah diterima kembali.'),
             (int) ($retur['diproses_oleh'] ?: $userId)
-        );
+        )) {
+            $_SESSION['flash_error'] = 'Retur sudah diproses sebelumnya.';
+            redirect('/pembayaran/status?nomor=' . urlencode($nomor));
+        }
 
         $pesanBuyer = $retur['metode_bayar'] !== 'cod'
             ? "Barang retur pesanan {$nomor} sudah diterima penjual. Dana " . rupiah((int) $retur['total']) . ' dikembalikan ke Saldo Narahika kamu.'

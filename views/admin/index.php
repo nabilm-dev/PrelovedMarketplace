@@ -73,7 +73,8 @@ require dirname(__DIR__) . '/partials/header.php';
                               <div><small class="text-muted" style="display:block;margin-bottom:4px;">Logo Toko</small><a href="<?= e(url($t['logo'])) ?>" data-lightbox><img src="<?= e(url($t['logo'])) ?>" alt="Logo" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);" /></a></div>
                             <?php endif; ?>
                             <?php if (!empty($t['foto_ktp'])): ?>
-                              <div><small class="text-muted" style="display:block;margin-bottom:4px;">Foto KTP (klik untuk perbesar)</small><a href="<?= e(url($t['foto_ktp'])) ?>" data-lightbox><img src="<?= e(url($t['foto_ktp'])) ?>" alt="KTP" style="width:130px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);" /></a></div>
+                              <?php $ktpUrl = url('admin/ktp', ['toko_id' => (int) $t['id_toko']]); ?>
+                              <div><small class="text-muted" style="display:block;margin-bottom:4px;">Foto KTP (klik untuk perbesar)</small><a href="<?= e($ktpUrl) ?>" data-lightbox><img src="<?= e($ktpUrl) ?>" alt="KTP" style="width:130px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);" /></a></div>
                             <?php endif; ?>
                           </div>
                           <div><strong><?= e($t['nama_toko']) ?></strong><br /><small><?= e($t['deskripsi'] ?? '-') ?></small></div>
@@ -319,6 +320,67 @@ require dirname(__DIR__) . '/partials/header.php';
                 <button type="submit" class="btn-danger btn-sm" style="padding:2px 6px;font-size:11px;" title="Hapus kategori">&times;</button>
               </form>
             <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+      </section>
+
+      <!-- 6. Kelola Laporan -->
+      <section class="panel">
+        <h3>6. Laporan Pengguna &amp; Produk (<?= count($pendingLaporan ?? []) ?>)</h3>
+        <?php if (empty($pendingLaporan)): ?>
+          <p class="mb-0 text-muted"><em>Tidak ada laporan yang menunggu peninjauan.</em></p>
+        <?php else: ?>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Pelapor</th><th>Target</th><th>Alasan &amp; Status</th><th>Aksi</th></tr>
+              </thead>
+              <tbody>
+                <?php foreach ($pendingLaporan as $lap): ?>
+                  <tr>
+                    <td>
+                      <strong><?= e($lap['pelapor']) ?></strong><br />
+                      <small class="text-muted"><?= e($lap['email_pelapor']) ?></small>
+                    </td>
+                    <td>
+                      <span class="badge"><?= e(ucfirst($lap['tipe'])) ?></span><br />
+                      <strong><?= e($lap['target_nama']) ?></strong>
+                    </td>
+                    <td>
+                      <strong><?= e($lap['alasan']) ?></strong>
+                      <?php if (!empty($lap['deskripsi'])): ?>
+                        <br /><small class="text-muted"><?= e($lap['deskripsi']) ?></small>
+                      <?php endif; ?>
+                      <br /><span class="badge badge-warn"><?= e(ucfirst($lap['status'])) ?></span>
+                    </td>
+                    <td>
+                      <div class="row-actions" style="gap:6px;flex-wrap:wrap;">
+                        <?php if (($lap['status'] ?? '') === 'baru'): ?>
+                          <form action="<?= e(url('aksi/admin/laporan')) ?>" method="POST">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="id_laporan" value="<?= (int) $lap['id_laporan'] ?>" />
+                            <input type="hidden" name="aksi" value="proses" />
+                            <button type="submit" class="btn-outline btn-sm">Tinjau</button>
+                          </form>
+                        <?php endif; ?>
+                        <form action="<?= e(url('aksi/admin/laporan')) ?>" method="POST">
+                          <?= csrf_field() ?>
+                          <input type="hidden" name="id_laporan" value="<?= (int) $lap['id_laporan'] ?>" />
+                          <input type="hidden" name="aksi" value="selesai" />
+                          <button type="submit" class="btn-sm">Selesaikan</button>
+                        </form>
+                        <form action="<?= e(url('aksi/admin/laporan')) ?>" method="POST">
+                          <?= csrf_field() ?>
+                          <input type="hidden" name="id_laporan" value="<?= (int) $lap['id_laporan'] ?>" />
+                          <input type="hidden" name="aksi" value="tolak" />
+                          <button type="submit" class="btn-danger btn-sm">Tolak</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
           </div>
         <?php endif; ?>
       </section>
