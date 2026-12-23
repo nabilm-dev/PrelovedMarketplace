@@ -63,7 +63,7 @@ require dirname(__DIR__) . '/partials/header.php';
         <div class="stack" style="gap:12px;">
           <div class="galeri-utama galeri-slider-wrap" id="galeri-slider-wrap">
             <?php if ($sudahLogin && (int) $_SESSION['user_id'] !== (int) $produk['user_id']): ?>
-              <button type="button" title="Laporkan produk ini" aria-label="Laporkan produk ini" onclick="event.stopPropagation();document.getElementById('modal-laporan').style.display='flex';" style="position:absolute;top:12px;left:12px;z-index:4;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,0.28);background:rgba(15,23,42,0.72);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(6px);">
+              <button type="button" title="Laporkan produk ini" aria-label="Laporkan produk ini" onclick="event.stopPropagation();var m=document.getElementById('modal-laporan');if(m.parentNode!==document.body){document.body.appendChild(m);}m.style.display='flex';" style="position:absolute;top:12px;left:12px;z-index:4;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,0.28);background:rgba(15,23,42,0.72);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(6px);">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
               </button>
             <?php endif; ?>
