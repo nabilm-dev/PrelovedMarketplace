@@ -8,13 +8,16 @@ Marketplace barang preloved berbasis **PHP 8.3 (MVC Native)** dengan sistem **Re
 
 ```text
 app/
+  Contracts/       MetodeBayarInterface
   Controllers/     Logika per fitur (Admin, Auth, Chat, Dashboard, Home, Keranjang, Pembayaran, Produk, Profil, Seller)
-  Core/            Database (PDO singleton)
+  Core/            Database (PDO singleton), BaseModel
   Helpers/         helpers.php (CSRF, flash, upload, view, url), data.php (ongkir, kurir, provinsi, QRIS SVG)
-  Models/          User, Produk, Toko, Pesanan, Keranjang, Wishlist, Retur, Ulasan, Chat, PenarikanSaldo, Notifikasi
-  Services/        AuthService
+  Models/          User, Produk, Kategori, Toko, Pesanan, Keranjang, Wishlist, Retur, Ulasan, Chat, Laporan, PenarikanSaldo, Notifikasi
+  Services/        AuthService, Payment/ (QrisPayment, EwalletPayment, TransferPayment)
 database/          database.sql (schema lengkap + data awal)
+docs/diagrams/     Diagram UML (.drawio & .png)
 public/            Document root: index.php (front controller) + assets/ + uploads/
+storage/ktp/       Penyimpanan privat foto KTP penjual (hanya diakses admin lewat /admin/ktp)
 views/             Tampilan per halaman, dirender lewat view()
 .env.example       Contoh konfigurasi environment
 ```
@@ -52,7 +55,7 @@ Semua request masuk ke `public/index.php`, dicocokkan dengan tabel `$routes`, di
    - Balas pesan & terima/tolak tawaran nego di `/chat`, isi **Nomor Resi** saat mengirim pesanan di `/pembayaran/status`, dan tarik saldo hasil penjualan di `/seller/saldo`.
 
 3. **Admin**
-   - Kelola verifikasi pengajuan toko baru, validasi barang baru sebelum tampil di katalog, serta proses pengajuan retur/sengketa (refund ke Saldo Narahika pembeli) di `/admin`.
+   - Khusus moderasi & verifikasi (dipisahkan dari alur belanja pembeli/penjual): kelola verifikasi toko baru (akses foto KTP privat via `/admin/ktp`), validasi barang baru, proses retur/sengketa, penarikan saldo penjual, kategori, dan laporan produk/pengguna di `/admin`.
 
 ### Ringkasan Tahapan Status Pesanan (Escrow)
 
@@ -74,12 +77,12 @@ Semua request masuk ke `public/index.php`, dicocokkan dengan tabel `$routes`, di
 | `/wishlist`, `/keranjang` | Wishlist & keranjang belanja |
 | `/keranjang/checkout` → `/keranjang/ringkasan` | Alamat, ongkir, & ringkasan pesanan |
 | `/pembayaran` → `/pembayaran/status` | Pilih metode bayar, instruksi, & lacak/retur pesanan |
-| `/profil/pembeli`, `/profil/penjual`, `/profil/edit`, `/profil/riwayat`, `/profil/rating` | Profil, riwayat transaksi, & ulasan |
+| `/profil/pembeli`, `/profil/penjual`, `/profil/edit`, `/profil/alamat`, `/profil/riwayat`, `/profil/rating` | Profil, alamat, riwayat transaksi, & ulasan |
 | `/seller/daftar`, `/seller/saldo` | Pendaftaran toko & penarikan saldo |
 | `/chat` | Pesan & negosiasi harga |
-| `/admin` | Panel verifikasi toko, validasi produk, & sengketa retur |
+| `/admin`, `/admin/ktp` | Panel verifikasi toko, validasi produk, retur, laporan, saldo, kategori, & akses KTP privat |
 
-Aksi `POST` memakai awalan `/aksi/...` (wishlist, keranjang, checkout, bayar, status-pesanan, retur, chat, produk/hapus, jadi-penjual, tarik-saldo, admin).
+Aksi `POST` memakai awalan `/aksi/...` (wishlist, keranjang, checkout, bayar, status-pesanan, retur, laporan, chat, profil/nama, produk/hapus, jadi-penjual, tarik-saldo, admin/*).
 
 ---
 
