@@ -214,8 +214,12 @@ class AuthController
             redirect('/login');
         }
 
-        $state = bin2hex(random_bytes(16));
+        $nonce = bin2hex(random_bytes(16));
+        $ts    = (string) time();
+        $sig   = hash_hmac('sha256', $nonce . '.' . $ts, $cfg['client_secret']);
+        $state = $nonce . '.' . $ts . '.' . $sig;
         $_SESSION['oauth_state'] = $state;
+        session_write_close();
 
         $query = http_build_query([
             'client_id'     => $cfg['client_id'],
@@ -240,10 +244,19 @@ class AuthController
 
         $code  = (string) ($_GET['code'] ?? '');
         $state = (string) ($_GET['state'] ?? '');
-        $harap = $_SESSION['oauth_state'] ?? '';
+        $harap = (string) ($_SESSION['oauth_state'] ?? '');
         unset($_SESSION['oauth_state']);
 
-        if ($code === '' || $harap === '' || !hash_equals($harap, $state)) {
+        $stateValid = ($harap !== '' && hash_equals($harap, $state));
+        if (!$stateValid && substr_count($state, '.') === 2) {
+            [$nonce, $ts, $sig] = explode('.', $state, 3);
+            if ($nonce !== '' && ctype_digit($ts) && abs(time() - (int) $ts) <= 600) {
+                $expectedSig = hash_hmac('sha256', $nonce . '.' . $ts, $cfg['client_secret']);
+                $stateValid  = hash_equals($expectedSig, $sig);
+            }
+        }
+
+        if ($code === '' || !$stateValid) {
             $this->googleError('Sesi login Google tidak valid. Coba lagi.');
         }
 
