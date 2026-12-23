@@ -62,6 +62,11 @@ require dirname(__DIR__) . '/partials/header.php';
       <div class="detail-grid">
         <div class="stack" style="gap:12px;">
           <div class="galeri-utama galeri-slider-wrap" id="galeri-slider-wrap">
+            <?php if ($sudahLogin && (int) $_SESSION['user_id'] !== (int) $produk['user_id']): ?>
+              <button type="button" title="Laporkan produk ini" aria-label="Laporkan produk ini" onclick="event.stopPropagation();document.getElementById('modal-laporan').style.display='flex';" style="position:absolute;top:12px;left:12px;z-index:4;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,0.28);background:rgba(15,23,42,0.72);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(6px);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </button>
+            <?php endif; ?>
             <?php if ($jumlahFoto > 0): ?>
               <div class="galeri-slider" id="galeri-slider">
                 <?php foreach ($fotoList as $idx => $fotoPath): ?>
@@ -204,10 +209,13 @@ require dirname(__DIR__) . '/partials/header.php';
       </section>
 
       <?php if ($sudahLogin && (int) $_SESSION['user_id'] !== (int) $produk['user_id']): ?>
-        <section class="panel mt-20">
-          <details>
-            <summary style="cursor:pointer;font-weight:600;color:var(--text-soft);font-size:14px;">Laporkan Produk Ini</summary>
-            <form action="<?= e(url('aksi/laporan')) ?>" method="POST" class="stack mt-12" style="gap:10px;max-width:520px;">
+        <div id="modal-laporan" style="display:none;position:fixed;inset:0;z-index:9990;background:rgba(2,6,23,0.72);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none';">
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:var(--shadow-lg);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <h3 style="margin:0;">Laporkan Produk</h3>
+              <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('modal-laporan').style.display='none';">&times;</button>
+            </div>
+            <form action="<?= e(url('aksi/laporan')) ?>" method="POST" class="stack" style="gap:10px;">
               <?= csrf_field() ?>
               <input type="hidden" name="tipe" value="produk" />
               <input type="hidden" name="target_id" value="<?= (int) $produk['id'] ?>" />
@@ -223,14 +231,15 @@ require dirname(__DIR__) . '/partials/header.php';
               </div>
               <div>
                 <label for="deskripsi_laporan">Detail Tambahan (opsional)</label>
-                <textarea id="deskripsi_laporan" name="deskripsi" rows="2" maxlength="1000" placeholder="Jelaskan singkat kendala atau pelanggaran..."></textarea>
+                <textarea id="deskripsi_laporan" name="deskripsi" rows="3" maxlength="1000" placeholder="Jelaskan singkat kendala atau pelanggaran..."></textarea>
               </div>
-              <div>
-                <button type="submit" class="btn btn-outline btn-sm">Kirim Laporan</button>
+              <div class="row-actions" style="justify-content:flex-end;gap:8px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modal-laporan').style.display='none';">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm">Kirim Laporan</button>
               </div>
             </form>
-          </details>
-        </section>
+          </div>
+        </div>
       <?php endif; ?>
 
       <?php if (count($produkTokoLain) > 0): ?>
