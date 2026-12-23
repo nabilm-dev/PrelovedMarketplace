@@ -1693,14 +1693,14 @@ html.dark .strip-kartu.hijau {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 28px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .galeri-utama {
   position: relative;
-  flex: 1;
-  min-height: 420px;
-  height: 100%;
+  height: 420px;
+  min-height: 360px;
+  max-height: 440px;
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--surface-2);
@@ -3531,17 +3531,18 @@ html.dark .nrk-tracking-map .leaflet-tile-pane {
 
 /* Galeri Slider Foto Produk */
 .detail-grid > .stack:first-child {
-  align-self: stretch;
-  height: 100%;
+  align-self: start;
+  height: auto;
 }
 .galeri-slider-wrap {
   position: relative;
   overflow: hidden;
   padding: 0;
   display: block;
-  flex: 1;
-  height: 100%;
-  min-height: 440px;
+  flex: none;
+  height: 420px;
+  min-height: 360px;
+  max-height: 440px;
 }
 @media (max-width: 900px) {
   .galeri-slider-wrap {
@@ -3587,8 +3588,10 @@ html.dark .nrk-tracking-map .leaflet-tile-pane {
   position: relative;
   z-index: 1;
   inset: auto;
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
   display: block;
   user-select: none;
