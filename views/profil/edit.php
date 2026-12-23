@@ -55,7 +55,8 @@ require dirname(__DIR__) . '/partials/header.php';
         <?php
         $avatarAction  = url('aksi/profil/foto');
         $avatarField   = 'foto_profil';
-        $avatarSrc     = $profil['foto'] !== '' ? url($profil['foto']) : '';
+        $fotoTampil    = $profil['foto'] !== '' ? $profil['foto'] : (string) ($toko['logo'] ?? '');
+        $avatarSrc     = $fotoTampil !== '' ? url($fotoTampil) : '';
         $avatarInitial = mb_strtoupper(mb_substr((string) ($profil['nama'] ?? 'U'), 0, 1));
         $avatarTitle   = 'Ganti Foto Profil';
         require dirname(__DIR__) . '/partials/avatar_uploader.php';

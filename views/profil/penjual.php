@@ -234,7 +234,6 @@ require dirname(__DIR__) . '/partials/header.php';
           <section class="panel mb-0">
             <div class="seller-sec-head">
               <h3 style="margin:0;">Informasi Toko &amp; Rekening</h3>
-              <a class="btn btn-outline btn-sm" href="<?= e(url('seller/saldo')) ?>">Kelola Saldo</a>
             </div>
             <p style="font-size:13.5px;margin-bottom:12px;"><?= !empty($toko['deskripsi']) ? e($toko['deskripsi']) : '<em class="text-muted">Belum ada deskripsi toko.</em>' ?></p>
             <div class="panel-soft" style="padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
@@ -247,10 +246,13 @@ require dirname(__DIR__) . '/partials/header.php';
               </div>
               <a class="btn btn-outline btn-sm" style="flex-shrink:0;" href="<?= e(url('profil/alamat')) ?>">Edit Alamat</a>
             </div>
-            <div class="panel-soft" style="padding:12px 14px;">
-              <small style="display:block;margin-bottom:4px;">Rekening Pencairan</small>
-              <strong><?= e($toko['bank'] ?? '-') ?> &middot; <?= e($toko['no_rekening'] ?? '-') ?></strong>
-              <small style="display:block;">a.n. <?= e($toko['nama_rekening'] ?? '-') ?></small>
+            <div class="panel-soft" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div>
+                <small style="display:block;margin-bottom:4px;">Rekening Pencairan</small>
+                <strong><?= e($toko['bank'] ?? '-') ?> &middot; <?= e($toko['no_rekening'] ?? '-') ?></strong>
+                <small style="display:block;">a.n. <?= e($toko['nama_rekening'] ?? '-') ?></small>
+              </div>
+              <a class="btn btn-outline btn-sm" style="flex-shrink:0;" href="<?= e(url('seller/saldo')) ?>">Kelola Saldo</a>
             </div>
           </section>
         </div>
