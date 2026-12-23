@@ -73,8 +73,10 @@ class ProdukController
         }
 
         $produkModel = new Produk();
+        $toko        = is_logged_in() ? (new Toko())->findByUserId((int) $_SESSION['user_id']) : null;
         view('produk.posting', [
             'title'          => 'Posting Barang',
+            'toko'           => $toko,
             'daftarKategori' => $produkModel->kategori(),
             'daftarUkuran'   => $produkModel->ukuran(),
             'ukuranMap'      => $produkModel->ukuranMap(),
@@ -360,10 +362,15 @@ class ProdukController
         $deskripsi = trim((string) ($_POST['deskripsi'] ?? ''));
         $harga     = (int) ($_POST['harga'] ?? 0);
         $bisaNego  = isset($_POST['bisa_nego']) ? 1 : 0;
+        $provinsi  = trim((string) ($_POST['provinsi'] ?? ''));
+        $kota      = trim((string) ($_POST['kota'] ?? ''));
         $lokasi    = trim((string) ($_POST['lokasi'] ?? ''));
+        if ($lokasi === '' && ($kota !== '' || $provinsi !== '')) {
+            $lokasi = trim(implode(', ', array_filter([$kota, $provinsi])));
+        }
         $metode    = trim((string) ($_POST['metode'] ?? ''));
 
-        $old = compact('judul', 'kategori', 'ukuran', 'berat', 'kondisi', 'deskripsi', 'harga', 'bisaNego', 'lokasi', 'metode');
+        $old = compact('judul', 'kategori', 'ukuran', 'berat', 'kondisi', 'deskripsi', 'harga', 'bisaNego', 'provinsi', 'kota', 'lokasi', 'metode');
 
         if (mb_strlen($judul) < 3 || mb_strlen($judul) > 150) {
             $kembali('Judul barang harus 3-150 karakter.');
@@ -386,16 +393,25 @@ class ProdukController
         if ($harga < 1000) {
             $kembali('Harga minimal Rp1.000.');
         }
-        if (mb_strlen($lokasi) < 3 || mb_strlen($lokasi) > 150) {
-            $kembali('Lokasi barang wajib diisi (minimal 3 karakter).');
+        if ($provinsi !== '' || $kota !== '') {
+            if (!in_array($provinsi, daftarProvinsi(), true)) {
+                $kembali('Pilih provinsi asal barang yang valid.');
+            }
+            if ($kota === '' || mb_strlen($kota) > 100) {
+                $kembali('Pilih kota / kabupaten asal barang.');
+            }
+            $lokasi = mb_substr($kota . ', ' . $provinsi, 0, 150);
+        } else {
+            if (mb_strlen($lokasi) < 3 || mb_strlen($lokasi) > 150) {
+                $kembali('Lokasi barang wajib diisi (minimal 3 karakter).');
+            }
+            $bagian   = array_map('trim', explode(',', $lokasi));
+            $provinsi = count($bagian) > 1 ? array_pop($bagian) : $fallbackProvinsi;
+            $kota     = $bagian ? implode(', ', $bagian) : ($fallbackKota !== '' ? $fallbackKota : $lokasi);
         }
         if (!in_array($metode, ['kirim', 'cod', 'keduanya'], true)) {
             $kembali('Pilih metode penyerahan.');
         }
-
-        $bagian   = array_map('trim', explode(',', $lokasi));
-        $provinsi = count($bagian) > 1 ? array_pop($bagian) : $fallbackProvinsi;
-        $kota     = $bagian ? implode(', ', $bagian) : ($fallbackKota !== '' ? $fallbackKota : $lokasi);
 
         return [
             'kategori_id' => $kategoriMap[$kategori],

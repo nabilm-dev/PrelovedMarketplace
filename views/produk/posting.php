@@ -170,8 +170,26 @@ require dirname(__DIR__) . '/partials/header.php';
             </div>
 
             <div class="form-group">
-              <label for="lokasi">Lokasi Barang</label>
-              <input type="text" id="lokasi" name="lokasi" value="<?= e($old['lokasi'] ?? '') ?>" placeholder="Contoh: Bandung, Jawa Barat" maxlength="150" required />
+              <?php
+              $provOld = (string) ($old['provinsi'] ?? ($toko['provinsi'] ?? ''));
+              $kotaOld = (string) ($old['kota'] ?? ($toko['kota'] ?? ''));
+              ?>
+              <label for="produk_provinsi">Provinsi Barang</label>
+              <select id="produk_provinsi" name="provinsi" required>
+                <option value="">-- Pilih Provinsi --</option>
+                <?php foreach (daftarProvinsi() as $prov): ?>
+                  <option value="<?= e($prov) ?>" <?= $provOld === $prov ? 'selected' : '' ?>><?= e($prov) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="produk_kota">Kota / Kabupaten Barang</label>
+              <select id="produk_kota" name="kota" data-current="<?= e($kotaOld) ?>" required>
+                <option value=""><?= $kotaOld !== '' ? e($kotaOld) : '-- Pilih Kota / Kabupaten --' ?></option>
+                <?php if ($kotaOld !== ''): ?>
+                  <option value="<?= e($kotaOld) ?>" selected><?= e($kotaOld) ?></option>
+                <?php endif; ?>
+              </select>
             </div>
           </div>
 
@@ -619,6 +637,11 @@ require dirname(__DIR__) . '/partials/header.php';
       btnBatal1.addEventListener('click', tutupCrop);
       btnBatal2.addEventListener('click', tutupCrop);
     })();
+  </script>
+
+  <script src="<?= e(url('assets/js/wilayah.js')) ?>?v=3"></script>
+  <script>
+    initWilayahDropdowns({ provId: 'produk_provinsi', kotaId: 'produk_kota', kecId: false, kelId: false });
   </script>
 
 <?php require dirname(__DIR__) . '/partials/footer.php'; ?>

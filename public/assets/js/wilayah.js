@@ -90,11 +90,12 @@
   window.initWilayahDropdowns = function (cfg) {
     var provEl = document.getElementById(cfg.provId || 'provinsi');
     var kotaEl = document.getElementById(cfg.kotaId || 'kota');
-    var kecEl  = document.getElementById(cfg.kecId  || 'kecamatan');
-    var kelEl  = document.getElementById(cfg.kelId  || 'kelurahan');
-    if (!provEl || !kotaEl || !kecEl || !kelEl) return;
+    var kecEl  = cfg.kecId !== false ? document.getElementById(cfg.kecId || 'kecamatan') : null;
+    var kelEl  = cfg.kelId !== false ? document.getElementById(cfg.kelId || 'kelurahan') : null;
+    if (!provEl || !kotaEl) return;
 
     function onKecChange(initKel) {
+      if (!kecEl || !kelEl) return;
       var opt = kecEl.options ? kecEl.options[kecEl.selectedIndex] : null;
       var id  = opt ? opt.getAttribute('data-id') : '';
       kelEl.innerHTML = '<option value="">-- Memuat Kelurahan / Desa... --</option>';
@@ -112,10 +113,11 @@
     }
 
     function onKotaChange(initKec, initKel) {
+      if (!kecEl) return;
       var opt = kotaEl.options ? kotaEl.options[kotaEl.selectedIndex] : null;
       var id  = opt ? opt.getAttribute('data-id') : '';
       kecEl.innerHTML = '<option value="">-- Memuat Kecamatan... --</option>';
-      kelEl.innerHTML = '<option value="">-- Pilih Kelurahan / Desa --</option>';
+      if (kelEl) kelEl.innerHTML = '<option value="">-- Pilih Kelurahan / Desa --</option>';
       if (!id) {
         kecEl.innerHTML = '<option value="">-- Pilih Kecamatan --</option>';
         return;
@@ -127,7 +129,7 @@
         })
         .catch(function () {
           kecEl = fallbackToText(kecEl, 'Nama kecamatan');
-          kelEl = fallbackToText(kelEl, 'Nama kelurahan / desa');
+          if (kelEl) kelEl = fallbackToText(kelEl, 'Nama kelurahan / desa');
         });
     }
 
@@ -135,8 +137,8 @@
       var provName = String(provEl.value || '').trim().toUpperCase();
       var provId = PROV_IDS[provName] || '';
       kotaEl.innerHTML = '<option value="">-- Memuat Kota / Kabupaten... --</option>';
-      kecEl.innerHTML  = '<option value="">-- Pilih Kecamatan --</option>';
-      kelEl.innerHTML  = '<option value="">-- Pilih Kelurahan / Desa --</option>';
+      if (kecEl) kecEl.innerHTML = '<option value="">-- Pilih Kecamatan --</option>';
+      if (kelEl) kelEl.innerHTML = '<option value="">-- Pilih Kelurahan / Desa --</option>';
       if (!provId) {
         kotaEl.innerHTML = '<option value="">-- Pilih Kota / Kabupaten --</option>';
         return;
@@ -148,32 +150,34 @@
         })
         .catch(function () {
           kotaEl = fallbackToText(kotaEl, 'Nama kota / kabupaten');
-          kecEl  = fallbackToText(kecEl, 'Nama kecamatan');
-          kelEl  = fallbackToText(kelEl, 'Nama kelurahan / desa');
+          if (kecEl) kecEl = fallbackToText(kecEl, 'Nama kecamatan');
+          if (kelEl) kelEl = fallbackToText(kelEl, 'Nama kelurahan / desa');
         });
     }
 
     provEl.addEventListener('change', function () {
       kotaEl.setAttribute('data-current', '');
-      kecEl.setAttribute('data-current', '');
-      kelEl.setAttribute('data-current', '');
+      if (kecEl) kecEl.setAttribute('data-current', '');
+      if (kelEl) kelEl.setAttribute('data-current', '');
       onProvChange('', '', '');
     });
     kotaEl.addEventListener('change', function () {
-      kecEl.setAttribute('data-current', '');
-      kelEl.setAttribute('data-current', '');
+      if (kecEl) kecEl.setAttribute('data-current', '');
+      if (kelEl) kelEl.setAttribute('data-current', '');
       onKotaChange('', '');
     });
-    kecEl.addEventListener('change', function () {
-      kelEl.setAttribute('data-current', '');
-      onKecChange('');
-    });
+    if (kecEl) {
+      kecEl.addEventListener('change', function () {
+        if (kelEl) kelEl.setAttribute('data-current', '');
+        onKecChange('');
+      });
+    }
 
     if (provEl.value) {
       onProvChange(
         kotaEl.getAttribute('data-current') || '',
-        kecEl.getAttribute('data-current')  || '',
-        kelEl.getAttribute('data-current')  || ''
+        kecEl ? (kecEl.getAttribute('data-current') || '') : '',
+        kelEl ? (kelEl.getAttribute('data-current') || '') : ''
       );
     }
   };

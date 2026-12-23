@@ -112,8 +112,27 @@ require dirname(__DIR__) . '/partials/header.php';
           </div>
 
           <div class="form-group">
-            <label for="lokasi">Lokasi Barang</label>
-            <input type="text" id="lokasi" name="lokasi" value="<?= e($produk['lokasi'] ?? '') ?>" maxlength="150" required />
+            <?php
+            $provProd = (string) ($produk['provinsi'] ?? '');
+            $kotaProd = (string) ($produk['kota'] ?? '');
+            ?>
+            <label for="produk_provinsi">Provinsi Barang</label>
+            <select id="produk_provinsi" name="provinsi" required>
+              <option value="">-- Pilih Provinsi --</option>
+              <?php foreach (daftarProvinsi() as $prov): ?>
+                <option value="<?= e($prov) ?>" <?= $provProd === $prov ? 'selected' : '' ?>><?= e($prov) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="produk_kota">Kota / Kabupaten Barang</label>
+            <select id="produk_kota" name="kota" data-current="<?= e($kotaProd) ?>" required>
+              <option value=""><?= $kotaProd !== '' ? e($kotaProd) : '-- Pilih Kota / Kabupaten --' ?></option>
+              <?php if ($kotaProd !== ''): ?>
+                <option value="<?= e($kotaProd) ?>" selected><?= e($kotaProd) ?></option>
+              <?php endif; ?>
+            </select>
           </div>
 
           <div class="form-group" style="grid-column:1 / -1;">
@@ -140,5 +159,10 @@ require dirname(__DIR__) . '/partials/header.php';
       </div>
     </form>
   </main>
+
+  <script src="<?= e(url('assets/js/wilayah.js')) ?>?v=3"></script>
+  <script>
+    initWilayahDropdowns({ provId: 'produk_provinsi', kotaId: 'produk_kota', kecId: false, kelId: false });
+  </script>
 
 <?php require dirname(__DIR__) . '/partials/footer.php'; ?>
