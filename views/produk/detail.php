@@ -142,6 +142,8 @@ require dirname(__DIR__) . '/partials/header.php';
               <button type="button" class="btn-outline btn-lg btn-block" disabled>
                 <?= $statusProduk === 'terjual' ? 'Barang Sudah Terjual' : 'Barang Belum Tersedia' ?>
               </button>
+            <?php elseif (is_role('admin')): ?>
+              <p class="pesan mb-0" style="text-align:center;">Mode Admin — Hanya untuk peninjauan produk.</p>
             <?php else: ?>
               <div class="row-actions" style="gap:10px;">
                 <form action="<?= e(url('aksi/wishlist')) ?>" method="POST" style="flex:1;">

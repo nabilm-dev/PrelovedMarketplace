@@ -46,9 +46,9 @@ Semua akun demo memakai password: `password123`
 
 | Role | Email | Keterangan |
 |---|---|---|
-| Pembeli (`buyer`) | `buyer@example.com` | Akun pembeli |
-| Penjual (`seller`) | `seller@example.com` | Pemilik **Toko Narahika** (sudah terverifikasi) |
-| Admin (`admin`) | `admin@example.com` | Admin panel (`/admin`) — **ganti password saat online** |
+| Pembeli (`buyer`) | `buyer@narahika.web.id` | Akun pembeli |
+| Penjual (`seller`) | `seller@narahika.web.id` | Pemilik **Toko Narahika** (sudah terverifikasi) |
+| Admin (`admin`) | `admin@narahika.web.id` | Admin panel (`/admin`) — **ganti password saat online** |
 
 ---
 

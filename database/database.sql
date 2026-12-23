@@ -6,7 +6,7 @@
 -- (id_user, id_toko, id_produk, id_pesanan, dst.)
 --
 -- Data awal:
---   - 1 akun admin (admin@example.com / password123)
+--   - 1 akun admin (admin@narahika.web.id / password123)
 --   - 8 master kategori
 --   - Tabel transaksi & toko dikosongkan
 -- ============================================================
@@ -500,7 +500,7 @@ CREATE TABLE notifikasi (
 INSERT INTO users (nama, email, password, role, no_hp, provinsi, kota) VALUES
   (
     'Pembeli Narahika',
-    'buyer@example.com',
+    'buyer@narahika.web.id',
     '$2y$10$8DqmxxLLDn0zVFkZ0uGoNOFhHxZyZaXR93E8yxI1q6hyflgDSLkeK',
     'buyer',
     '081234567890',
@@ -509,7 +509,7 @@ INSERT INTO users (nama, email, password, role, no_hp, provinsi, kota) VALUES
   ),
   (
     'Penjual Narahika',
-    'seller@example.com',
+    'seller@narahika.web.id',
     '$2y$10$8DqmxxLLDn0zVFkZ0uGoNOFhHxZyZaXR93E8yxI1q6hyflgDSLkeK',
     'seller',
     '081298765432',
@@ -518,7 +518,7 @@ INSERT INTO users (nama, email, password, role, no_hp, provinsi, kota) VALUES
   ),
   (
     'Admin Narahika',
-    'admin@example.com',
+    'admin@narahika.web.id',
     '$2y$10$8DqmxxLLDn0zVFkZ0uGoNOFhHxZyZaXR93E8yxI1q6hyflgDSLkeK',
     'admin',
     '081200000000',
@@ -526,8 +526,8 @@ INSERT INTO users (nama, email, password, role, no_hp, provinsi, kota) VALUES
     'Kota Bandung'
   );
 
-SET @seller_id = (SELECT id_user FROM users WHERE email = 'seller@example.com');
-SET @admin_id  = (SELECT id_user FROM users WHERE email = 'admin@example.com');
+SET @seller_id = (SELECT id_user FROM users WHERE email = 'seller@narahika.web.id');
+SET @admin_id  = (SELECT id_user FROM users WHERE email = 'admin@narahika.web.id');
 
 INSERT INTO toko (
   user_id, nama_toko, slug, deskripsi, provinsi, kota,

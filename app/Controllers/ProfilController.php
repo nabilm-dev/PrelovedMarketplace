@@ -103,6 +103,10 @@ class ProfilController
 
     public function alamat(): void
     {
+        if (is_role('admin')) {
+            redirect('/admin');
+        }
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->simpanAlamat();
             return;
@@ -290,6 +294,10 @@ class ProfilController
 
     public function riwayat(): void
     {
+        if (is_role('admin')) {
+            redirect('/admin');
+        }
+
         $sudahLogin    = is_logged_in();
         $role          = $_SESSION['role'] ?? 'buyer';
         $adalahPenjual = $sudahLogin && $role === 'seller';
@@ -329,6 +337,10 @@ class ProfilController
 
     public function rating(): void
     {
+        if (is_role('admin')) {
+            redirect('/admin');
+        }
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->simpanRating();
             return;

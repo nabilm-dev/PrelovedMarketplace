@@ -64,6 +64,21 @@ function require_role(string ...$roles): void
     }
 }
 
+function block_admin_shopping(bool $isAjax = false): void
+{
+    if (!is_role('admin')) {
+        return;
+    }
+    if ($isAjax) {
+        header('Content-Type: application/json; charset=utf-8');
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'Akun admin tidak dapat melakukan pembelian.']);
+        exit;
+    }
+    $_SESSION['flash_error'] = 'Akun admin tidak dapat melakukan pembelian atau transaksi.';
+    redirect('/admin');
+}
+
 function require_post_csrf(string $redirectTo = '/'): void
 {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {

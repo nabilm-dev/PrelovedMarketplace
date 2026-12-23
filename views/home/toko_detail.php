@@ -148,17 +148,19 @@ require dirname(__DIR__) . '/partials/header.php';
               </a>
               <span class="kartu-kondisi"><?= e($produk['kondisi']) ?></span>
 
-              <form class="kartu-wishlist" action="<?= e(url('aksi/wishlist')) ?>" method="POST">
-                <?= csrf_field() ?>
-                <input type="hidden" name="aksi" value="wishlist" />
-                <input type="hidden" name="id" value="<?= $id ?>" />
-                <button type="submit"
-                  class="<?= $disimpan ? 'disimpan' : '' ?>"
-                  aria-label="<?= $disimpan ? 'Hapus dari wishlist' : 'Simpan ke wishlist' ?>"
-                  title="<?= $disimpan ? 'Hapus dari wishlist' : 'Simpan ke wishlist' ?>">
-                  <?= $disimpan ? '&#9829;' : '&#9825;' ?>
-                </button>
-              </form>
+              <?php if (!is_role('admin')): ?>
+                <form class="kartu-wishlist" action="<?= e(url('aksi/wishlist')) ?>" method="POST">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="aksi" value="wishlist" />
+                  <input type="hidden" name="id" value="<?= $id ?>" />
+                  <button type="submit"
+                    class="<?= $disimpan ? 'disimpan' : '' ?>"
+                    aria-label="<?= $disimpan ? 'Hapus dari wishlist' : 'Simpan ke wishlist' ?>"
+                    title="<?= $disimpan ? 'Hapus dari wishlist' : 'Simpan ke wishlist' ?>">
+                    <?= $disimpan ? '&#9829;' : '&#9825;' ?>
+                  </button>
+                </form>
+              <?php endif; ?>
             </div>
 
             <div class="kartu-isi">
@@ -178,18 +180,20 @@ require dirname(__DIR__) . '/partials/header.php';
               <div class="kartu-aksi">
                 <a class="btn btn-outline btn-sm" href="<?= e($urlDetail) ?>">Detail</a>
 
-                <form action="<?= e(url('aksi/wishlist')) ?>" method="POST">
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="aksi" value="cart" />
-                  <input type="hidden" name="id" value="<?= $id ?>" />
-                  <input type="hidden" name="qty" value="1" />
-                  <button type="submit" class="btn-sm" aria-label="Tambah ke keranjang" title="Tambah ke keranjang">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
-                      <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
-                    </svg>
-                  </button>
-                </form>
+                <?php if (!is_role('admin')): ?>
+                  <form action="<?= e(url('aksi/wishlist')) ?>" method="POST">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="aksi" value="cart" />
+                    <input type="hidden" name="id" value="<?= $id ?>" />
+                    <input type="hidden" name="qty" value="1" />
+                    <button type="submit" class="btn-sm" aria-label="Tambah ke keranjang" title="Tambah ke keranjang">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                      </svg>
+                    </button>
+                  </form>
+                <?php endif; ?>
               </div>
             </div>
           </article>

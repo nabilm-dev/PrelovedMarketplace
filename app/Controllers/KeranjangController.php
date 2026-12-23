@@ -13,6 +13,7 @@ class KeranjangController
     public function index(): void
     {
         require_login();
+        block_admin_shopping();
 
         $produkModel    = new Produk();
         $keranjangModel = new Keranjang();
@@ -47,6 +48,7 @@ class KeranjangController
     public function action(): void
     {
         require_login();
+        block_admin_shopping();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirect('/keranjang');
@@ -85,6 +87,7 @@ class KeranjangController
     public function checkout(): void
     {
         require_login();
+        block_admin_shopping();
 
         $produkModel    = new Produk();
         $keranjangModel = new Keranjang();

@@ -36,8 +36,10 @@ require dirname(__DIR__) . '/partials/header.php';
         <p>Perbarui data akun pribadi kamu.</p>
       </div>
       <div class="row-actions" style="gap:8px;">
-        <a class="btn btn-outline" href="<?= e(url('profil/alamat')) ?>">Edit Alamat</a>
-        <a class="btn btn-outline" href="<?= e(url('profil/' . ($adalahPenjual ? 'penjual' : 'pembeli'))) ?>">Kembali ke Profil</a>
+        <?php if (!is_role('admin')): ?>
+          <a class="btn btn-outline" href="<?= e(url('profil/alamat')) ?>">Edit Alamat</a>
+        <?php endif; ?>
+        <a class="btn btn-outline" href="<?= e(is_role('admin') ? url('admin') : url('profil/' . ($adalahPenjual ? 'penjual' : 'pembeli'))) ?>"><?= is_role('admin') ? 'Kembali ke Panel Admin' : 'Kembali ke Profil' ?></a>
       </div>
     </div>
 

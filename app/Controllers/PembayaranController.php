@@ -15,6 +15,7 @@ class PembayaranController
     public function index(): void
     {
         require_login();
+        block_admin_shopping();
         $saldoUser = (new User())->getSaldo((int) ($_SESSION['user_id'] ?? 0));
         view('pembayaran.pembayaran', [
             'title'     => 'Pembayaran',
@@ -67,6 +68,7 @@ class PembayaranController
     public function pilihMetode(): void
     {
         require_login();
+        block_admin_shopping();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirect('/pembayaran');
@@ -129,6 +131,7 @@ class PembayaranController
     public function bayar(): void
     {
         require_login();
+        block_admin_shopping();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirect('/pembayaran');

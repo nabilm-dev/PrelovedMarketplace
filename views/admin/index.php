@@ -19,6 +19,7 @@ require dirname(__DIR__) . '/partials/header.php';
         <p>Verifikasi pendaftaran penjual, validasi produk baru, dan kelola pengajuan retur.</p>
       </div>
       <div class="row-actions" style="gap:8px;">
+        <a class="btn btn-outline" href="<?= e(url('profil/edit')) ?>">Edit Akun</a>
         <a class="btn btn-outline" href="<?= e(url('/')) ?>">Beranda</a>
         <a class="btn btn-outline" href="<?= e(url('logout')) ?>" style="color:var(--danger);border-color:var(--danger-line);">Keluar</a>
       </div>

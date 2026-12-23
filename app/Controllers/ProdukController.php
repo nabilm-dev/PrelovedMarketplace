@@ -41,10 +41,7 @@ class ProdukController
     public function wishlist(): void
     {
         require_login();
-
-        $produkModel    = new Produk();
-        $wishlistModel  = new Wishlist();
-        $keranjangModel = new Keranjang();
+        block_admin_shopping();
 
         $wishlistIds    = $wishlistModel->ids();
         $produkByIdMap  = [];
@@ -206,6 +203,7 @@ class ProdukController
         }
 
         require_login();
+        block_admin_shopping($isAjax);
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirect('/');
