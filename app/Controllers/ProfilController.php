@@ -139,9 +139,11 @@ class ProfilController
         $kelurahan = trim((string) ($_POST['kelurahan'] ?? ''));
         $kodePos   = trim((string) ($_POST['kode_pos'] ?? ''));
 
+        $alamatBersih = (string) preg_replace('/^(?:(?:Kec\.|Kel\.\/Desa)\s+[^,]+(?:,\s*)?)+/i', '', $alamat);
         if ($kelurahan !== '') {
-            $alamatBersih = (string) preg_replace('/^Kel\.\/Desa\s+[^,]+(?:,\s*)?/i', '', $alamat);
-            $alamat       = $alamatBersih !== '' ? ('Kel./Desa ' . $kelurahan . ', ' . $alamatBersih) : ('Kel./Desa ' . $kelurahan);
+            $alamat = $alamatBersih !== '' ? ('Kel./Desa ' . $kelurahan . ', ' . $alamatBersih) : ('Kel./Desa ' . $kelurahan);
+        } else {
+            $alamat = $alamatBersih !== '' ? $alamatBersih : $alamat;
         }
 
         if ($provinsi !== '' && !in_array($provinsi, daftarProvinsi(), true)) {

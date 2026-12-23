@@ -205,14 +205,16 @@ require dirname(__DIR__) . '/partials/header.php';
         </section>
 
         <!-- Pesanan Terbaru & Info Toko -->
-        <div class="grid-2" style="align-items:start;margin-bottom:18px;">
-          <section class="panel mb-0">
+        <div class="grid-2" style="align-items:stretch;margin-bottom:18px;">
+          <section class="panel mb-0" style="height:100%;display:flex;flex-direction:column;">
             <div class="seller-sec-head">
               <h3 style="margin:0;">Pesanan Terbaru Masuk</h3>
               <a href="<?= e(url('profil/riwayat', ['peran' => 'penjual'])) ?>"><small>Lihat Semua</small></a>
             </div>
             <?php if (!$pesananTerbaru): ?>
-              <p class="mb-0 text-muted"><em>Belum ada pesanan masuk ke tokomu.</em></p>
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px 0;">
+                <p class="mb-0 text-muted"><em>Belum ada pesanan masuk ke tokomu.</em></p>
+              </div>
             <?php else: ?>
               <div class="stack" style="gap:10px;">
                 <?php foreach ($pesananTerbaru as $ps): ?>
@@ -231,7 +233,7 @@ require dirname(__DIR__) . '/partials/header.php';
             <?php endif; ?>
           </section>
 
-          <section class="panel mb-0">
+          <section class="panel mb-0" style="height:100%;">
             <div class="seller-sec-head">
               <h3 style="margin:0;">Informasi Toko &amp; Rekening</h3>
             </div>
