@@ -208,40 +208,6 @@ require dirname(__DIR__) . '/partials/header.php';
         </ul>
       </section>
 
-      <?php if ($sudahLogin && (int) $_SESSION['user_id'] !== (int) $produk['user_id']): ?>
-        <div id="modal-laporan" style="display:none;position:fixed;inset:0;z-index:9990;background:rgba(2,6,23,0.72);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none';">
-          <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:var(--shadow-lg);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-              <h3 style="margin:0;">Laporkan Produk</h3>
-              <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('modal-laporan').style.display='none';">&times;</button>
-            </div>
-            <form action="<?= e(url('aksi/laporan')) ?>" method="POST" class="stack" style="gap:10px;">
-              <?= csrf_field() ?>
-              <input type="hidden" name="tipe" value="produk" />
-              <input type="hidden" name="target_id" value="<?= (int) $produk['id'] ?>" />
-              <div>
-                <label for="alasan_laporan">Alasan Laporan</label>
-                <select id="alasan_laporan" name="alasan" required>
-                  <option value="">Pilih alasan...</option>
-                  <option value="Barang palsu / tidak sesuai deskripsi">Barang palsu / tidak sesuai deskripsi</option>
-                  <option value="Konten atau barang terlarang">Konten atau barang terlarang</option>
-                  <option value="Indikasi penipuan">Indikasi penipuan</option>
-                  <option value="Harga atau foto menyesatkan">Harga atau foto menyesatkan</option>
-                </select>
-              </div>
-              <div>
-                <label for="deskripsi_laporan">Detail Tambahan (opsional)</label>
-                <textarea id="deskripsi_laporan" name="deskripsi" rows="3" maxlength="1000" placeholder="Jelaskan singkat kendala atau pelanggaran..."></textarea>
-              </div>
-              <div class="row-actions" style="justify-content:flex-end;gap:8px;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modal-laporan').style.display='none';">Batal</button>
-                <button type="submit" class="btn btn-primary btn-sm">Kirim Laporan</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      <?php endif; ?>
-
       <?php if (count($produkTokoLain) > 0): ?>
         <section class="mt-20">
           <h3>Produk Lain dari <?= e($produk['toko']) ?></h3>
@@ -271,6 +237,40 @@ require dirname(__DIR__) . '/partials/header.php';
       <?php endif; ?>
     <?php endif; ?>
   </main>
+
+  <?php if ($produk !== null && $sudahLogin && (int) $_SESSION['user_id'] !== (int) $produk['user_id']): ?>
+    <div id="modal-laporan" style="display:none;position:fixed;inset:0;z-index:9990;background:rgba(2,6,23,0.72);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none';">
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:var(--shadow-lg);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <h3 style="margin:0;">Laporkan Produk</h3>
+          <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('modal-laporan').style.display='none';">&times;</button>
+        </div>
+        <form action="<?= e(url('aksi/laporan')) ?>" method="POST" class="stack" style="gap:10px;">
+          <?= csrf_field() ?>
+          <input type="hidden" name="tipe" value="produk" />
+          <input type="hidden" name="target_id" value="<?= (int) $produk['id'] ?>" />
+          <div>
+            <label for="alasan_laporan">Alasan Laporan</label>
+            <select id="alasan_laporan" name="alasan" required>
+              <option value="">Pilih alasan...</option>
+              <option value="Barang palsu / tidak sesuai deskripsi">Barang palsu / tidak sesuai deskripsi</option>
+              <option value="Konten atau barang terlarang">Konten atau barang terlarang</option>
+              <option value="Indikasi penipuan">Indikasi penipuan</option>
+              <option value="Harga atau foto menyesatkan">Harga atau foto menyesatkan</option>
+            </select>
+          </div>
+          <div>
+            <label for="deskripsi_laporan">Detail Tambahan (opsional)</label>
+            <textarea id="deskripsi_laporan" name="deskripsi" rows="3" maxlength="1000" placeholder="Jelaskan singkat kendala atau pelanggaran..."></textarea>
+          </div>
+          <div class="row-actions" style="justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('modal-laporan').style.display='none';">Batal</button>
+            <button type="submit" class="btn btn-primary btn-sm">Kirim Laporan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  <?php endif; ?>
 
   <?php if ($jumlahFoto > 1): ?>
     <script>
