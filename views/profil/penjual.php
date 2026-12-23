@@ -147,7 +147,6 @@ require dirname(__DIR__) . '/partials/header.php';
           <div class="row-actions">
             <a class="btn btn-primary btn-sm" href="<?= e(url('toko/detail', ['id' => $idToko])) ?>">Lihat Etalase Toko</a>
             <a class="btn btn-outline btn-sm" href="<?= e(url('profil/edit')) ?>">Edit Akun</a>
-            <a class="btn btn-outline btn-sm" href="<?= e(url('profil/alamat')) ?>">Edit Alamat</a>
             <a class="btn btn-outline btn-sm" href="<?= e(url('logout')) ?>" style="color:var(--danger);border-color:var(--danger-line);">Keluar</a>
           </div>
         </section>
@@ -238,12 +237,15 @@ require dirname(__DIR__) . '/partials/header.php';
               <a class="btn btn-outline btn-sm" href="<?= e(url('seller/saldo')) ?>">Kelola Saldo</a>
             </div>
             <p style="font-size:13.5px;margin-bottom:12px;"><?= !empty($toko['deskripsi']) ? e($toko['deskripsi']) : '<em class="text-muted">Belum ada deskripsi toko.</em>' ?></p>
-            <div class="panel-soft" style="padding:12px 14px;margin-bottom:10px;">
-              <small style="display:block;margin-bottom:4px;">Alamat Pickup &amp; Kontak</small>
-              <strong><?= e(!empty($toko['alamat_pickup']) ? $toko['alamat_pickup'] : ($lokasi !== '' ? $lokasi : '-')) ?></strong>
-              <?php if (!empty($toko['no_hp'])): ?>
-                <small style="display:block;">HP/WA: <?= e($toko['no_hp']) ?></small>
-              <?php endif; ?>
+            <div class="panel-soft" style="padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div>
+                <small style="display:block;margin-bottom:4px;">Alamat Pickup &amp; Kontak</small>
+                <strong><?= e(!empty($toko['alamat_pickup']) ? $toko['alamat_pickup'] : ($lokasi !== '' ? $lokasi : '-')) ?></strong>
+                <?php if (!empty($toko['no_hp'])): ?>
+                  <small style="display:block;">HP/WA: <?= e($toko['no_hp']) ?></small>
+                <?php endif; ?>
+              </div>
+              <a class="btn btn-outline btn-sm" style="flex-shrink:0;" href="<?= e(url('profil/alamat')) ?>">Edit Alamat</a>
             </div>
             <div class="panel-soft" style="padding:12px 14px;">
               <small style="display:block;margin-bottom:4px;">Rekening Pencairan</small>
