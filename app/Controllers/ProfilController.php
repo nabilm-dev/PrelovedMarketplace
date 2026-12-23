@@ -294,6 +294,30 @@ class ProfilController
         redirect('/profil/pembeli');
     }
 
+    public function updateNama(): void
+    {
+        require_login();
+        require_post_csrf('/profil/pembeli');
+
+        $userId = (int) $_SESSION['user_id'];
+        $nama   = trim((string) ($_POST['nama'] ?? ''));
+        $bio    = trim((string) ($_POST['bio'] ?? ''));
+
+        if (mb_strlen($nama) < 2 || mb_strlen($nama) > 100) {
+            $_SESSION['flash_error'] = 'Nama lengkap harus 2-100 karakter.';
+            redirect('/profil/pembeli');
+        }
+
+        (new User())->updateNameAndBio($userId, $nama, $bio !== '' ? mb_substr($bio, 0, 300) : null);
+        $_SESSION['nama'] = $nama;
+        if (isset($_SESSION['user']) && is_array($_SESSION['user'])) {
+            $_SESSION['user']['nama'] = $nama;
+        }
+
+        $_SESSION['flash_success'] = 'Nama & bio profil berhasil diperbarui.';
+        redirect('/profil/pembeli');
+    }
+
     public function riwayat(): void
     {
         if (is_role('admin')) {

@@ -102,6 +102,10 @@ require dirname(__DIR__) . '/partials/header.php';
                         <label for="modal_nama_toko">Nama Toko</label>
                         <input type="text" id="modal_nama_toko" name="nama_toko" value="<?= e($namaToko) ?>" minlength="3" maxlength="100" required />
                       </div>
+                      <div class="form-group">
+                        <label for="modal_nama_pemilik">Nama Akun (Pemilik)</label>
+                        <input type="text" id="modal_nama_pemilik" name="nama_pemilik" value="<?= e((string) ($_SESSION['nama'] ?? '')) ?>" minlength="2" maxlength="100" required />
+                      </div>
                       <div class="form-group mb-0">
                         <label for="modal_deskripsi_toko">Deskripsi Toko</label>
                         <textarea id="modal_deskripsi_toko" name="deskripsi" rows="3" maxlength="500"><?= e((string) ($toko['deskripsi'] ?? '')) ?></textarea>

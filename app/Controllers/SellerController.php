@@ -259,15 +259,20 @@ class SellerController
             redirect($redirectTo);
         }
 
-        $namaToko  = trim((string) ($_POST['nama_toko'] ?? ''));
-        $deskripsi = trim((string) ($_POST['deskripsi'] ?? ''));
-        $noHp      = trim((string) ($_POST['no_hp'] ?? ''));
-        $provinsi  = (string) ($toko['provinsi'] ?? '');
-        $kota      = (string) ($toko['kota'] ?? '');
-        $alamat    = (string) ($toko['alamat_pickup'] ?? '');
+        $namaToko    = trim((string) ($_POST['nama_toko'] ?? ''));
+        $namaPemilik = trim((string) ($_POST['nama_pemilik'] ?? ''));
+        $deskripsi   = trim((string) ($_POST['deskripsi'] ?? ''));
+        $noHp        = trim((string) ($_POST['no_hp'] ?? ''));
+        $provinsi    = (string) ($toko['provinsi'] ?? '');
+        $kota        = (string) ($toko['kota'] ?? '');
+        $alamat      = (string) ($toko['alamat_pickup'] ?? '');
 
         if (mb_strlen($namaToko) < 3 || mb_strlen($namaToko) > 100) {
             $_SESSION['flash_error'] = 'Nama toko harus 3 sampai 100 karakter.';
+            redirect($redirectTo);
+        }
+        if ($namaPemilik !== '' && (mb_strlen($namaPemilik) < 2 || mb_strlen($namaPemilik) > 100)) {
+            $_SESSION['flash_error'] = 'Nama akun pemilik harus 2 sampai 100 karakter.';
             redirect($redirectTo);
         }
 
@@ -293,6 +298,13 @@ class SellerController
                 'alamat_pickup' => $alamat !== '' ? $alamat : (string) ($toko['alamat_pickup'] ?? ''),
                 'no_hp'         => $noHp !== '' ? $noHp : (string) ($toko['no_hp'] ?? ''),
             ]);
+            if ($namaPemilik !== '') {
+                (new User())->updateName($userId, $namaPemilik);
+                $_SESSION['nama'] = $namaPemilik;
+                if (isset($_SESSION['user']) && is_array($_SESSION['user'])) {
+                    $_SESSION['user']['nama'] = $namaPemilik;
+                }
+            }
             $_SESSION['flash_success'] = 'Profil toko berhasil diperbarui.';
         } catch (\Throwable $e) {
             error_log('SellerController::updateToko error: ' . $e->getMessage());

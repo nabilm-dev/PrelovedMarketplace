@@ -42,9 +42,9 @@ require dirname(__DIR__) . '/partials/header.php';
             <div class="toko-banner-info">
               <div class="toko-banner-title-row">
                 <h1 style="margin:0;"><?= e($profil['nama']) ?></h1>
-                <a href="<?= e(url('profil/edit')) ?>" class="btn-icon-edit" style="text-decoration:none;color:var(--text);" title="Edit nama &amp; akun" aria-label="Edit nama dan akun">
+                <button type="button" id="btn-edit-nama-buyer" class="btn-icon-edit" title="Edit nama &amp; bio" aria-label="Edit nama dan bio" onclick="var m=document.getElementById('buyer-edit-modal');if(m.parentNode!==document.body){document.body.appendChild(m);}m.style.display='flex';">
                   <svg width="14" height="14" style="display:block;width:14px;height:14px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                </a>
+                </button>
                 <span class="badge badge-brand">Pembeli</span>
               </div>
               <p style="margin:4px 0 0;">
@@ -186,5 +186,31 @@ require dirname(__DIR__) . '/partials/header.php';
       </section>
     <?php endif; ?>
   </main>
+
+  <?php if ($sudahLogin && $profil !== null): ?>
+    <div id="buyer-edit-modal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.68);align-items:center;justify-content:center;padding:20px;" onclick="if(event.target===this)this.style.display='none';">
+      <div class="panel" style="max-width:440px;width:100%;position:relative;margin:0;">
+        <div class="page-head" style="margin-bottom:14px;">
+          <h3 style="margin:0;">Edit Nama &amp; Bio</h3>
+          <button type="button" aria-label="Tutup" onclick="document.getElementById('buyer-edit-modal').style.display='none';" style="background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;">&times;</button>
+        </div>
+        <form action="<?= e(url('aksi/profil/nama')) ?>" method="POST" class="stack">
+          <?= csrf_field() ?>
+          <div class="form-group">
+            <label for="modal_nama_buyer">Nama Lengkap</label>
+            <input type="text" id="modal_nama_buyer" name="nama" value="<?= e($profil['nama']) ?>" minlength="2" maxlength="100" required />
+          </div>
+          <div class="form-group mb-0">
+            <label for="modal_bio_buyer">Bio Singkat</label>
+            <textarea id="modal_bio_buyer" name="bio" rows="3" maxlength="300" placeholder="Ceritakan singkat tentang kamu..."><?= e((string) ($profil['bio'] ?? '')) ?></textarea>
+          </div>
+          <div class="row-actions" style="justify-content:flex-end;margin-top:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('buyer-edit-modal').style.display='none';">Batal</button>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  <?php endif; ?>
 
 <?php require dirname(__DIR__) . '/partials/footer.php'; ?>

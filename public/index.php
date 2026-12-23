@@ -147,6 +147,7 @@ $routes = [
     'aksi/toko/update'        => [\App\Controllers\SellerController::class, 'updateToko'],
     'aksi/toko/rekening'      => [\App\Controllers\SellerController::class, 'updateRekening'],
     'aksi/profil/foto'        => [\App\Controllers\ProfilController::class, 'updateFoto'],
+    'aksi/profil/nama'        => [\App\Controllers\ProfilController::class, 'updateNama'],
     'aksi/toko/foto'          => [\App\Controllers\SellerController::class, 'updateFotoToko'],
     'aksi/chat'               => [\App\Controllers\ChatController::class, 'kirim'],
     'aksi/chat/tawaran'       => [\App\Controllers\ChatController::class, 'responTawaran'],

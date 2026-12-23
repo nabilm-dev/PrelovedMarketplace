@@ -169,6 +169,18 @@ class User extends BaseModel
             ->execute([$foto, $userId]);
     }
 
+    public function updateName(int $userId, string $nama): void
+    {
+        $this->db->prepare('UPDATE users SET nama = ? WHERE id_user = ?')
+            ->execute([$nama, $userId]);
+    }
+
+    public function updateNameAndBio(int $userId, string $nama, ?string $bio): void
+    {
+        $this->db->prepare('UPDATE users SET nama = ?, bio = ? WHERE id_user = ?')
+            ->execute([$nama, $bio, $userId]);
+    }
+
     public function findActiveId(int $userId): bool
     {
         $stmt = $this->db->prepare("SELECT id_user FROM users WHERE id_user = ? AND status = 'aktif' LIMIT 1");
