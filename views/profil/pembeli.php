@@ -53,7 +53,6 @@ require dirname(__DIR__) . '/partials/header.php';
 
           <div class="row-actions">
             <a class="btn btn-primary btn-sm" href="<?= e(url('profil/edit')) ?>">Edit Akun</a>
-            <a class="btn btn-outline btn-sm" href="<?= e(url('profil/alamat')) ?>">Edit Alamat</a>
             <a class="btn btn-outline btn-sm" href="<?= e(url('profil/riwayat', ['peran' => 'pembeli'])) ?>">Riwayat Pembelian</a>
             <?php if (!$adalahPenjual && $role !== 'admin'): ?>
               <a class="btn btn-outline btn-sm" href="<?= e(url('seller/daftar')) ?>">Daftar Jadi Penjual</a>
