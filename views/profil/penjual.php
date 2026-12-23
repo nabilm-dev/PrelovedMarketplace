@@ -346,10 +346,6 @@ require dirname(__DIR__) . '/partials/header.php';
           </div>
         <?php endif; ?>
       </section>
-
-      <?php if ($adalahPemilikToko): ?>
-        <?php require dirname(__DIR__) . '/partials/notifikasi.php'; ?>
-      <?php endif; ?>
     <?php endif; ?>
   </main>
 

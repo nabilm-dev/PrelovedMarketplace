@@ -30,17 +30,12 @@ class ProfilController
             $pesananTerbaru  = array_slice($pesananModel->getHistory($uid, 'pembeli'), 0, 5);
         }
 
-        $notifikasiTerbaru = $sudahLogin ? ambil_notifikasi_terbaru((int) $_SESSION['user_id'], 8, true) : [];
-
         view('profil.pembeli', [
-            'title'             => 'Profil Pembeli',
-            'profil'            => $profil,
-            'stats'             => $stats,
-            'ulasanDiberikan'   => $ulasanDiberikan,
-            'pesananTerbaru'    => $pesananTerbaru,
-            'notifikasiTerbaru' => $notifikasiTerbaru,
-            'notifHeaderList'   => array_slice($notifikasiTerbaru, 0, 5),
-            'jumlahNotifUnread' => 0,
+            'title'           => 'Profil Pembeli',
+            'profil'          => $profil,
+            'stats'           => $stats,
+            'ulasanDiberikan' => $ulasanDiberikan,
+            'pesananTerbaru'  => $pesananTerbaru,
         ]);
     }
 
@@ -75,18 +70,13 @@ class ProfilController
             }
         }
 
-        $notifikasiTerbaru = $sudahLogin ? ambil_notifikasi_terbaru($userId, 8, true) : [];
-
         view('profil.penjual', [
-            'title'             => 'Profil Penjual',
-            'toko'              => $toko,
-            'produkToko'        => $produkToko,
-            'ulasanPembeli'     => $ulasanPembeli,
-            'pesananPenjual'    => $pesananPenjual,
-            'transaksiSelesai'  => $transaksiSelesai,
-            'notifikasiTerbaru' => $notifikasiTerbaru,
-            'notifHeaderList'   => array_slice($notifikasiTerbaru, 0, 5),
-            'jumlahNotifUnread' => 0,
+            'title'            => 'Profil Penjual',
+            'toko'             => $toko,
+            'produkToko'       => $produkToko,
+            'ulasanPembeli'    => $ulasanPembeli,
+            'pesananPenjual'   => $pesananPenjual,
+            'transaksiSelesai' => $transaksiSelesai,
         ]);
     }
 
