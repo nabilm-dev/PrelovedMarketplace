@@ -362,7 +362,7 @@ require dirname(__DIR__) . '/partials/header.php';
         }
       }
 
-      // Polling chat real-time tiap 2 detik saat tab aktif + kirim pesan tanpa refresh
+      // Polling chat real-time tiap 4 detik saat tab aktif + kirim pesan tanpa refresh
       var pollUrl = msgBox ? msgBox.getAttribute('data-poll-url') : '';
       var lastSig = msgBox ? (msgBox.getAttribute('data-initial-sig') || '') : '';
       var polling = false;
@@ -391,7 +391,7 @@ require dirname(__DIR__) . '/partials/header.php';
       if (msgBox && pollUrl) {
         setInterval(function () {
           if (!document.hidden) pollNow();
-        }, 2000);
+        }, 4000);
       }
 
       var formKirim = document.getElementById('form-kirim-chat');

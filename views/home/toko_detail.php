@@ -141,7 +141,7 @@ require dirname(__DIR__) . '/partials/header.php';
             <div class="kartu-foto">
               <a href="<?= e($urlDetail) ?>" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
                 <?php if (!empty($produk['foto_utama'])): ?>
-                  <img src="<?= e(url($produk['foto_utama'])) ?>" alt="<?= e($produk['judul']) ?>" />
+                  <img src="<?= e(url($produk['foto_utama'])) ?>" alt="<?= e($produk['judul']) ?>" loading="lazy" decoding="async" />
                 <?php else: ?>
                   <span>Belum ada foto</span>
                 <?php endif; ?>

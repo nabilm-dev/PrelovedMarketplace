@@ -77,7 +77,7 @@ require dirname(__DIR__) . '/partials/header.php';
                       </video>
                     <?php else: ?>
                       <div class="galeri-slide-bg" style="background-image: url('<?= e(url($fotoPath)) ?>');" aria-hidden="true"></div>
-                      <img src="<?= e(url($fotoPath)) ?>" alt="<?= e($produk['judul']) ?> - Foto <?= $idx + 1 ?>" data-lightbox style="cursor:zoom-in;" title="Geser atau klik untuk perbesar" draggable="false" />
+                      <img src="<?= e(url($fotoPath)) ?>" alt="<?= e($produk['judul']) ?> - Foto <?= $idx + 1 ?>" data-lightbox style="cursor:zoom-in;" title="Geser atau klik untuk perbesar" draggable="false" <?= $idx > 0 ? 'loading="lazy" ' : '' ?>decoding="async" />
                     <?php endif; ?>
                   </div>
                 <?php endforeach; ?>
@@ -226,7 +226,7 @@ require dirname(__DIR__) . '/partials/header.php';
                 <div class="kartu-foto">
                   <a href="<?= e($urlLain) ?>" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
                     <?php if (!empty($lain['foto_utama'])): ?>
-                      <img src="<?= e(url($lain['foto_utama'])) ?>" alt="<?= e($lain['judul']) ?>" />
+                      <img src="<?= e(url($lain['foto_utama'])) ?>" alt="<?= e($lain['judul']) ?>" loading="lazy" decoding="async" />
                     <?php else: ?>
                       <span>Belum ada foto</span>
                     <?php endif; ?>

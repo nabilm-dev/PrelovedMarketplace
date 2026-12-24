@@ -341,9 +341,7 @@ header.situs {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.97);
   border-bottom: 1px solid var(--line);
   box-shadow: var(--shadow-xs);
 }
@@ -1301,7 +1299,7 @@ tbody tr:hover {
   padding: 16px 18px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(4px);
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
@@ -3580,8 +3578,8 @@ html.dark .nrk-tracking-map .leaflet-tile-pane {
   inset: -24px;
   background-size: cover;
   background-position: center;
-  filter: blur(22px) brightness(0.62);
-  transform: scale(1.08);
+  filter: blur(12px) brightness(0.58);
+  transform: scale(1.06);
   z-index: 0;
 }
 .galeri-slider-wrap .galeri-slide img {
