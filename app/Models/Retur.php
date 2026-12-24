@@ -124,7 +124,7 @@ class Retur extends BaseModel
                         ->execute([$danaPenjual, (int) $retur['toko_id']]);
                 }
 
-                $nominalRefund = max(0, (int) $retur['subtotal'] - (int) ($retur['biaya_layanan'] ?? 0));
+                $nominalRefund = (int) $retur['subtotal'];
 
                 $this->db->prepare('UPDATE users SET saldo = saldo + ? WHERE id_user = ?')
                     ->execute([$nominalRefund, (int) $retur['pembeli_id']]);
@@ -136,7 +136,7 @@ class Retur extends BaseModel
                     ->execute([$pesananId]);
 
                 $this->db->prepare(
-                    "INSERT INTO escrow_ledger (pesanan_id, tipe, nominal, status, catatan) VALUES (?, 'refund', ?, 'dikembalikan', 'Refund retur (harga barang dikurangi biaya layanan) ke Saldo Narahika pembeli')"
+                    "INSERT INTO escrow_ledger (pesanan_id, tipe, nominal, status, catatan) VALUES (?, 'refund', ?, 'dikembalikan', 'Refund harga barang (retur) ke Saldo Narahika pembeli')"
                 )->execute([$pesananId, $nominalRefund]);
             }
 
