@@ -356,17 +356,25 @@ require dirname(__DIR__) . '/partials/header.php';
         var pesan = pesanTambahan || '';
         var valid = [];
         var adaDitolak = false;
+        var adaKebesaran = false;
 
         Array.from(files || []).forEach(function (f) {
-          if (allowedTypes.indexOf(f.type) !== -1) {
-            valid.push(f);
-          } else {
+          if (allowedTypes.indexOf(f.type) === -1) {
             adaDitolak = true;
+            return;
           }
+          var maxSize = f.type.indexOf('video/') === 0 ? 25 * 1024 * 1024 : 5 * 1024 * 1024;
+          if (f.size > maxSize) {
+            adaKebesaran = true;
+            return;
+          }
+          valid.push(f);
         });
 
         if (adaDitolak) {
           pesan = 'Sebagian file dilewati karena format harus JPG, PNG, WEBP, MP4, WEBM, atau MOV.';
+        } else if (adaKebesaran) {
+          pesan = 'Sebagian file dilewati karena ukuran melebihi batas (foto maks. 5 MB, video maks. 25 MB).';
         }
 
         var sisa = 8 - fileList.length;

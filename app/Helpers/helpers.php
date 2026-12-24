@@ -200,11 +200,20 @@ function upload_gambar(array $file, string $folder, int $maxBytes = 2097152): ?s
 
 function upload_media_retur(array $file, string $folder = 'retur', int $maxImageBytes = 5242880, int $maxVideoBytes = 26214400): ?string
 {
-    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+    $err = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($err === UPLOAD_ERR_NO_FILE) {
         return null;
     }
-    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-        throw new \RuntimeException('Upload bukti gagal (pastikan ukuran file tidak melebihi batas server).');
+    if ($err !== UPLOAD_ERR_OK) {
+        $maxIni = ini_get('upload_max_filesize') ?: 'batas server';
+        $pesanErr = match ($err) {
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => "Ukuran file melebihi batas server (maks. {$maxIni}).",
+            UPLOAD_ERR_PARTIAL => 'File hanya terunggah sebagian. Silakan coba lagi.',
+            UPLOAD_ERR_NO_TMP_DIR => 'Folder sementara server tidak tersedia.',
+            UPLOAD_ERR_CANT_WRITE => 'Server gagal menulis file upload.',
+            default => "Upload file gagal (kode error {$err}).",
+        };
+        throw new \RuntimeException($pesanErr);
     }
     if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
         throw new \RuntimeException('Sumber file upload tidak valid.');
@@ -216,7 +225,8 @@ function upload_media_retur(array $file, string $folder = 'retur', int $maxImage
 
     if (isset($imgMap[$mime])) {
         if (($file['size'] ?? 0) > $maxImageBytes) {
-            throw new \RuntimeException('Ukuran foto bukti maksimal 5 MB.');
+            $mb = (int) round($maxImageBytes / 1048576);
+            throw new \RuntimeException("Ukuran foto maksimal {$mb} MB.");
         }
         if (@getimagesize($file['tmp_name']) === false) {
             throw new \RuntimeException('File gambar tidak valid.');
@@ -224,11 +234,12 @@ function upload_media_retur(array $file, string $folder = 'retur', int $maxImage
         $ext = $imgMap[$mime];
     } elseif (isset($videoMap[$mime])) {
         if (($file['size'] ?? 0) > $maxVideoBytes) {
-            throw new \RuntimeException('Ukuran video bukti maksimal 25 MB.');
+            $mb = (int) round($maxVideoBytes / 1048576);
+            throw new \RuntimeException("Ukuran video maksimal {$mb} MB.");
         }
         $ext = $videoMap[$mime];
     } else {
-        throw new \RuntimeException('Format bukti harus gambar (JPG, PNG, WEBP) atau video (MP4, WEBM, MOV).');
+        throw new \RuntimeException('Format file harus gambar (JPG, PNG, WEBP) atau video (MP4, WEBM, MOV).');
     }
 
     $dir = BASE_PATH . '/public/uploads/' . $folder;
@@ -238,7 +249,7 @@ function upload_media_retur(array $file, string $folder = 'retur', int $maxImage
 
     $nama = bin2hex(random_bytes(16)) . '.' . $ext;
     if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $nama)) {
-        throw new \RuntimeException('Gagal menyimpan file bukti retur.');
+        throw new \RuntimeException('Gagal menyimpan file yang diunggah.');
     }
 
     return 'uploads/' . $folder . '/' . $nama;
