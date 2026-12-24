@@ -43,6 +43,10 @@ class ProdukController
         require_login();
         block_admin_shopping();
 
+        $produkModel    = new Produk();
+        $wishlistModel  = new Wishlist();
+        $keranjangModel = new Keranjang();
+
         $wishlistIds    = $wishlistModel->ids();
         $produkByIdMap  = [];
         foreach ($produkModel->findByIds($wishlistIds) as $item) {
