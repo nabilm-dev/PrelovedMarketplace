@@ -46,10 +46,10 @@ class Laporan extends BaseModel
                         WHEN l.tipe = 'produk' THEN (
                             SELECT pf.path FROM produk_foto pf
                             WHERE pf.produk_id = p.id_produk
-                            ORDER BY pf.urutan ASC, pf.id_foto ASC LIMIT 1
+                            ORDER BY pf.urutan ASC, pf.id_produk_foto ASC LIMIT 1
                         )
                         WHEN l.tipe = 'toko' THEN t.logo
-                        ELSE ut.foto_profil
+                        ELSE ut.foto
                     END AS target_foto,
                     p.harga AS target_harga
              FROM laporan l
