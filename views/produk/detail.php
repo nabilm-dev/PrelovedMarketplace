@@ -71,8 +71,14 @@ require dirname(__DIR__) . '/partials/header.php';
               <div class="galeri-slider" id="galeri-slider">
                 <?php foreach ($fotoList as $idx => $fotoPath): ?>
                   <div class="galeri-slide">
-                    <div class="galeri-slide-bg" style="background-image: url('<?= e(url($fotoPath)) ?>');" aria-hidden="true"></div>
-                    <img src="<?= e(url($fotoPath)) ?>" alt="<?= e($produk['judul']) ?> - Foto <?= $idx + 1 ?>" data-lightbox style="cursor:zoom-in;" title="Geser atau klik untuk perbesar" draggable="false" />
+                    <?php if (is_video_path($fotoPath)): ?>
+                      <video controls preload="metadata" playsinline style="width:100%;height:100%;object-fit:contain;background:#000;position:relative;z-index:1;">
+                        <source src="<?= e(url($fotoPath)) ?>" />
+                      </video>
+                    <?php else: ?>
+                      <div class="galeri-slide-bg" style="background-image: url('<?= e(url($fotoPath)) ?>');" aria-hidden="true"></div>
+                      <img src="<?= e(url($fotoPath)) ?>" alt="<?= e($produk['judul']) ?> - Foto <?= $idx + 1 ?>" data-lightbox style="cursor:zoom-in;" title="Geser atau klik untuk perbesar" draggable="false" />
+                    <?php endif; ?>
                   </div>
                 <?php endforeach; ?>
               </div>

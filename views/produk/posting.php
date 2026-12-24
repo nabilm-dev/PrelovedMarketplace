@@ -44,13 +44,13 @@ require dirname(__DIR__) . '/partials/header.php';
         <?= csrf_field() ?>
 
         <section class="panel">
-          <h3>1. Foto Barang</h3>
-          <p><small>Unggah 1&ndash;8 foto (JPG, PNG, WEBP, maks. 5 MB/foto). Seret foto untuk mengunggah atau mengurutkan (foto pertama akan menjadi sampul).</small></p>
+          <h3>1. Foto &amp; Video Barang</h3>
+          <p><small>Unggah 1&ndash;8 media (foto JPG/PNG/WEBP maks. 5 MB atau video MP4/WEBM/MOV maks. 25 MB). Wajib minimal 1 foto untuk sampul katalog. Seret untuk mengunggah atau mengurutkan.</small></p>
           <div class="form-group mb-0">
-            <div id="dropzone-foto" tabindex="0" role="button" aria-label="Area seret dan lepas foto barang" style="border:2px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;background:var(--surface-2);cursor:pointer;transition:border-color .15s,background-color .15s;">
-              <div style="font-weight:600;margin-bottom:4px;">Seret &amp; lepas foto ke sini, atau klik untuk memilih</div>
-              <div style="font-size:13px;color:var(--muted);">Mendukung JPG, PNG, WEBP (maks. 8 foto, masing-masing maks. 5 MB)</div>
-              <input type="file" id="foto" name="foto[]" accept="image/jpeg, image/png, image/webp" multiple required style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
+            <div id="dropzone-foto" tabindex="0" role="button" aria-label="Area seret dan lepas foto atau video barang" style="border:2px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;background:var(--surface-2);cursor:pointer;transition:border-color .15s,background-color .15s;">
+              <div style="font-weight:600;margin-bottom:4px;">Seret &amp; lepas foto/video ke sini, atau klik untuk memilih</div>
+              <div style="font-size:13px;color:var(--muted);">Mendukung JPG, PNG, WEBP (maks. 5 MB) &amp; MP4, WEBM, MOV (maks. 25 MB) &middot; total maks. 8 file</div>
+              <input type="file" id="foto" name="foto[]" accept="image/jpeg, image/png, image/webp, video/mp4, video/webm, video/quicktime" multiple required style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
             </div>
             <div id="foto-info" style="font-size:13px;color:var(--muted);margin-top:8px;"></div>
             <div id="preview-foto" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;"></div>
@@ -344,7 +344,7 @@ require dirname(__DIR__) . '/partials/header.php';
       var zoom = 1;
       var offsetX = 0, offsetY = 0;
       var dragging = false, startX = 0, startY = 0;
-      var allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      var allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'video/quicktime'];
 
       function syncInputFiles() {
         var dt = new DataTransfer();
@@ -366,15 +366,15 @@ require dirname(__DIR__) . '/partials/header.php';
         });
 
         if (adaDitolak) {
-          pesan = 'Sebagian file dilewati karena bukan JPG, PNG, atau WEBP.';
+          pesan = 'Sebagian file dilewati karena format harus JPG, PNG, WEBP, MP4, WEBM, atau MOV.';
         }
 
         var sisa = 8 - fileList.length;
         if (sisa <= 0 && valid.length > 0) {
-          pesan = 'Maksimal 8 foto per barang.';
+          pesan = 'Maksimal 8 foto/video per barang.';
         } else if (valid.length > sisa) {
           valid = valid.slice(0, sisa);
-          pesan = 'Maksimal 8 foto per barang. Kelebihan foto tidak ditambahkan.';
+          pesan = 'Maksimal 8 foto/video per barang. Kelebihan file tidak ditambahkan.';
         }
 
         fileList = fileList.concat(valid);
@@ -382,26 +382,35 @@ require dirname(__DIR__) . '/partials/header.php';
         renderPreview();
 
         if (fotoInfo) {
-          fotoInfo.textContent = pesan || (fileList.length > 0 ? fileList.length + '/8 foto dipilih. Seret kartu foto untuk mengatur urutan sampul.' : '');
+          fotoInfo.textContent = pesan || (fileList.length > 0 ? fileList.length + '/8 media dipilih. Seret kartu untuk mengatur urutan (foto pertama menjadi sampul).' : '');
         }
       }
 
       function renderPreview() {
         previewBox.innerHTML = '';
+        var firstImgIdx = fileList.findIndex(function (f) { return f.type.indexOf('video/') !== 0; });
         fileList.forEach(function (file, idx) {
+          var isVideo = file.type.indexOf('video/') === 0;
           var url = URL.createObjectURL(file);
           var card = document.createElement('div');
           card.setAttribute('draggable', 'true');
           card.setAttribute('data-idx', String(idx));
           card.style.cssText = 'width:128px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px;cursor:grab;';
+          var mediaHtml = isVideo
+            ? '<video src="' + url + '" muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>' +
+              '<span class="badge" style="position:absolute;top:4px;left:4px;font-size:10px;padding:2px 6px;background:rgba(15,23,42,0.85);color:#fff;">Video</span>'
+            : '<img src="' + url + '" style="width:100%;height:100%;object-fit:cover;" />' +
+              (idx === firstImgIdx ? '<span class="badge badge-brand" style="position:absolute;top:4px;left:4px;font-size:10px;padding:2px 6px;">Sampul</span>' : '');
+          var actionHtml = isVideo
+            ? '<button type="button" class="btn-danger btn-sm" style="flex:1;padding:4px 8px;font-size:12px;" data-hapus="' + idx + '">Hapus</button>'
+            : '<button type="button" class="btn btn-outline btn-sm" style="flex:1;padding:4px 6px;font-size:12px;" data-crop="' + idx + '">Crop</button>' +
+              '<button type="button" class="btn-danger btn-sm" style="padding:4px 8px;font-size:12px;" data-hapus="' + idx + '">&times;</button>';
           card.innerHTML =
             '<div style="position:relative;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#0b1120;pointer-events:none;">' +
-              '<img src="' + url + '" style="width:100%;height:100%;object-fit:cover;" />' +
-              (idx === 0 ? '<span class="badge badge-brand" style="position:absolute;top:4px;left:4px;font-size:10px;padding:2px 6px;">Sampul</span>' : '') +
+              mediaHtml +
             '</div>' +
             '<div style="display:flex;gap:4px;">' +
-              '<button type="button" class="btn btn-outline btn-sm" style="flex:1;padding:4px 6px;font-size:12px;" data-crop="' + idx + '">Crop</button>' +
-              '<button type="button" class="btn-danger btn-sm" style="padding:4px 8px;font-size:12px;" data-hapus="' + idx + '">&times;</button>' +
+              actionHtml +
             '</div>';
           previewBox.appendChild(card);
         });
@@ -562,7 +571,7 @@ require dirname(__DIR__) . '/partials/header.php';
           syncInputFiles();
           renderPreview();
           if (fotoInfo) {
-            fotoInfo.textContent = fileList.length > 0 ? fileList.length + '/8 foto dipilih. Seret kartu foto untuk mengatur urutan sampul.' : '';
+            fotoInfo.textContent = fileList.length > 0 ? fileList.length + '/8 media dipilih. Seret kartu untuk mengatur urutan (foto pertama menjadi sampul).' : '';
           }
         }
       });

@@ -142,13 +142,13 @@ class ProdukController
         }
 
         if (count($fotoList) < 1 || count($fotoList) > 8) {
-            $kembali('Unggah 1 sampai 8 foto barang.');
+            $kembali('Unggah 1 sampai 8 foto/video barang.');
         }
 
         $uploadedPaths = [];
         try {
             foreach ($fotoList as $f) {
-                $path = upload_gambar($f, 'produk', 5 * 1024 * 1024);
+                $path = upload_media_retur($f, 'produk', 5 * 1024 * 1024, 25 * 1024 * 1024);
                 if ($path !== null) {
                     $uploadedPaths[] = $path;
                 }
@@ -160,6 +160,29 @@ class ProdukController
                 }
             }
             $kembali($e->getMessage());
+        }
+
+        // Pastikan minimal ada 1 foto untuk sampul katalog (urutkan foto pertama ke indeks 0)
+        $firstImageIdx = null;
+        foreach ($uploadedPaths as $idx => $p) {
+            if (!is_video_path($p)) {
+                $firstImageIdx = $idx;
+                break;
+            }
+        }
+        if ($firstImageIdx === null) {
+            foreach ($uploadedPaths as $p) {
+                if (is_file(BASE_PATH . '/public/' . $p)) {
+                    @unlink(BASE_PATH . '/public/' . $p);
+                }
+            }
+            $kembali('Unggah minimal 1 foto barang sebagai sampul katalog.');
+        }
+        if ($firstImageIdx > 0) {
+            $cover = $uploadedPaths[$firstImageIdx];
+            unset($uploadedPaths[$firstImageIdx]);
+            array_unshift($uploadedPaths, $cover);
+            $uploadedPaths = array_values($uploadedPaths);
         }
 
         if ($produkModel->hasRecentDuplicate((int) $toko['id_toko'], $payload['judul'], (int) $payload['harga'])) {
