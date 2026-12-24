@@ -305,6 +305,13 @@ require dirname(__DIR__) . '/partials/header.php';
             void slider.offsetWidth;
             slider.classList.remove('is-dragging');
           }
+          slider.querySelectorAll('video').forEach(function (v) {
+            var slide = v.closest('.galeri-slide');
+            var slides = Array.prototype.slice.call(slider.children);
+            if (slides.indexOf(slide) !== current && !v.paused) {
+              v.pause();
+            }
+          });
           syncUI();
         }
 
@@ -361,11 +368,15 @@ require dirname(__DIR__) . '/partials/header.php';
           }
         }
 
-        slider.addEventListener('mousedown', function (e) { startDrag(e.pageX); });
+        slider.addEventListener('mousedown', function (e) {
+          if (e.target && e.target.closest('video')) return;
+          startDrag(e.pageX);
+        });
         window.addEventListener('mousemove', function (e) { moveDrag(e.pageX); });
         window.addEventListener('mouseup', endDrag);
 
         slider.addEventListener('touchstart', function (e) {
+          if (e.target && e.target.closest('video')) return;
           if (e.touches.length === 1) startDrag(e.touches[0].clientX);
         }, { passive: true });
         slider.addEventListener('touchmove', function (e) {
