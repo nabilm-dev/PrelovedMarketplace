@@ -181,6 +181,13 @@ require dirname(__DIR__) . '/partials/header.php';
               <div class="summary-row total"><span>Total Dibayar</span><span><?= rupiah((int) $pesanan['total']) ?></span></div>
               <div class="summary-row"><span>Komisi Narahika (5%)</span><span>&minus;<?= rupiah((int) $pesanan['komisi']) ?></span></div>
               <div class="summary-row"><span>Dana Penjual</span><strong><?= rupiah(pesananDanaPenjual($pesanan)) ?></strong></div>
+              <?php if (!empty($pesanan['retur_id']) && ($pesanan['retur_status'] ?? '') !== 'ditolak'): ?>
+                <div class="summary-row" style="border-top:1px solid var(--line);padding-top:8px;margin-top:4px;">
+                  <span>Dana Diretur ke Pembeli</span>
+                  <strong style="color:var(--brand);"><?= rupiah((int) $pesanan['subtotal']) ?></strong>
+                </div>
+                <small class="text-muted" style="display:block;margin-top:6px;">Retur hanya mengembalikan harga barang (ongkir ekspedisi &amp; biaya layanan tidak dikembalikan).</small>
+              <?php endif; ?>
             <?php endif; ?>
           </section>
 
@@ -209,7 +216,7 @@ require dirname(__DIR__) . '/partials/header.php';
               </form>
             <?php elseif ($pesanan['status'] === 'dikirim'): ?>
               <?php if ($isBuyer || $adalahAdmin): ?>
-                <form action="<?= e(url('aksi/status-pesanan')) ?>" method="POST" onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?');">
+                <form action="<?= e(url('aksi/status-pesanan')) ?>" method="POST" onsubmit="return confirm('Konfirmasi barang sudah diterima dan sesuai? Dana akan diteruskan ke penjual.');">
                   <?= csrf_field() ?>
                   <input type="hidden" name="aksi" value="terima" />
                   <input type="hidden" name="nomor" value="<?= e($pesanan['nomor']) ?>" />
@@ -313,11 +320,11 @@ require dirname(__DIR__) . '/partials/header.php';
                   <?php else: ?>
                     <strong>Info Dana (Escrow):</strong>
                     <?php if ($pesanan['retur_status'] === 'diterima'): ?>
-                      Dana telah dikembalikan ke <strong>Saldo Narahika (Dompet Narahika)</strong> pembeli (tidak dicairkan ke saldo toko / dipotong dari saldo toko), dan barang dikembalikan ke penjual.
+                      Dana harga barang sebesar <strong><?= rupiah((int) $pesanan['subtotal']) ?></strong> telah dikembalikan ke <strong>Saldo Narahika</strong> pembeli (ongkir &amp; biaya layanan tidak termasuk), dan barang dikembalikan ke penjual.
                     <?php elseif ($pesanan['retur_status'] === 'ditolak'): ?>
                       Pengajuan retur ditolak, dana tetap diproses sesuai status pesanan normal.
                     <?php else: ?>
-                      Dana ditahan di Rekening Bersama (Escrow) Narahika. Jika retur disetujui admin, dana dikembalikan ke <strong>Saldo Narahika (Dompet Narahika)</strong> pembeli (tidak masuk ke saldo toko) dan barang dikembalikan ke penjual.
+                      Dana ditahan di Rekening Bersama (Escrow) Narahika. Jika retur selesai, dana harga barang sebesar <strong><?= rupiah((int) $pesanan['subtotal']) ?></strong> dikembalikan ke <strong>Saldo Narahika</strong> pembeli (ongkir ekspedisi &amp; biaya layanan tidak termasuk).
                     <?php endif; ?>
                   <?php endif; ?>
                 </small>
