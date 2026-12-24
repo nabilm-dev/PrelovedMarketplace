@@ -65,6 +65,17 @@ class Produk
             $params[] = $kategori;
         }
 
+        $kondisi = trim((string) ($filter['kondisi'] ?? ''));
+        if ($kondisi !== '') {
+            $kodeKondisi = array_key_exists($kondisi, self::LABEL_KONDISI)
+                ? $kondisi
+                : (array_search($kondisi, self::LABEL_KONDISI, true) ?: '');
+            if ($kodeKondisi !== '') {
+                $where[]  = 'p.kondisi = ?';
+                $params[] = $kodeKondisi;
+            }
+        }
+
         $hargaMin = (int) ($filter['harga_min'] ?? 0);
         if ($hargaMin > 0) {
             $where[]  = 'p.harga >= ?';

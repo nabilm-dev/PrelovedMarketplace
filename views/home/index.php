@@ -63,9 +63,36 @@ require dirname(__DIR__) . '/partials/header.php';
         <p>
           <strong><?= (int) $totalHasil ?></strong> produk ditemukan
           <?php if ($q !== ''): ?>untuk &ldquo;<?= e($q) ?>&rdquo;<?php endif; ?>
+          <?php if (!empty($kondisi)): ?>&middot; kondisi <strong><?= e($kondisi) ?></strong><?php endif; ?>
           &middot; halaman <?= (int) $halaman ?> dari <?= (int) $totalHalaman ?>
         </p>
       </div>
+      <?php if (!empty($daftarKondisi) || !empty($daftarUrutan)): ?>
+        <div class="row-actions" style="gap:8px;flex-wrap:wrap;align-items:center;" aria-label="Filter dan Urutkan">
+          <?php if (!empty($daftarKondisi)): ?>
+            <div class="row-actions" style="gap:6px;flex-wrap:wrap;" aria-label="Filter Kondisi">
+              <a class="kategori-item <?= empty($kondisi) ? 'aktif' : '' ?>" style="padding:5px 12px;font-size:12.5px;"
+                href="<?= e(query_url(['kondisi' => '', 'hal' => ''])) ?>">Semua Kondisi</a>
+              <?php foreach ($daftarKondisi as $kNama): ?>
+                <a class="kategori-item <?= ($kondisi ?? '') === $kNama ? 'aktif' : '' ?>" style="padding:5px 12px;font-size:12.5px;"
+                  href="<?= e(query_url(['kondisi' => $kNama, 'hal' => ''])) ?>"><?= e($kNama) ?></a>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
+          <?php if (!empty($daftarUrutan)): ?>
+            <form method="GET" action="<?= e(url('/')) ?>" style="margin:0;">
+              <?php if ($q !== ''): ?><input type="hidden" name="q" value="<?= e($q) ?>" /><?php endif; ?>
+              <?php if ($kategori !== ''): ?><input type="hidden" name="kategori" value="<?= e($kategori) ?>" /><?php endif; ?>
+              <?php if (!empty($kondisi)): ?><input type="hidden" name="kondisi" value="<?= e($kondisi) ?>" /><?php endif; ?>
+              <select name="urutan" aria-label="Urutkan produk" onchange="this.form.submit()" style="padding:5px 10px;font-size:12.5px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;">
+                <?php foreach ($daftarUrutan as $uKey => $uLabel): ?>
+                  <option value="<?= e($uKey) ?>" <?= ($urutan ?? 'terbaru') === $uKey ? 'selected' : '' ?>><?= e($uLabel) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </form>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
     </div>
 
     <?php if (!empty($_SESSION['flash_error'])): ?>

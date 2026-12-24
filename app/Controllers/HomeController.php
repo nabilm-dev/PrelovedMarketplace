@@ -17,11 +17,16 @@ class HomeController
 
         $q              = trim((string) ($_GET['q'] ?? ''));
         $kategori       = (string) ($_GET['kategori'] ?? '');
+        $kondisi        = (string) ($_GET['kondisi'] ?? '');
         $urutan         = (string) ($_GET['urutan'] ?? 'terbaru');
         $daftarKategori = $produkModel->kategori();
+        $daftarKondisi  = $produkModel->kondisi();
 
         if (!in_array($kategori, $daftarKategori, true)) {
             $kategori = '';
+        }
+        if (!in_array($kondisi, $daftarKondisi, true)) {
+            $kondisi = '';
         }
 
         $daftarUrutan = [
@@ -38,7 +43,7 @@ class HomeController
         $filter = [
             'q'         => $q,
             'kategori'  => $kategori,
-            'kondisi'   => '',
+            'kondisi'   => $kondisi,
             'ukuran'    => '',
             'harga_min' => '',
             'harga_max' => '',
@@ -61,16 +66,18 @@ class HomeController
         $sudahLogin    = is_logged_in();
         $adalahPenjual = $sudahLogin && is_role('seller');
         $namaDepan     = $sudahLogin ? explode(' ', (string) ($_SESSION['nama'] ?? 'Akun'))[0] : '';
-        $adaCari       = $q !== '' || $kategori !== '';
+        $adaCari       = $q !== '' || $kategori !== '' || $kondisi !== '';
 
         view('home.index', [
             'q'               => $q,
             'kategori'        => $kategori,
+            'kondisi'         => $kondisi,
             'urutan'          => $urutan,
             'arahUrutan'      => $arahUrutan,
             'durasiMs'        => $durasiMs,
             'daftarUrutan'    => $daftarUrutan,
             'daftarKategori'  => $daftarKategori,
+            'daftarKondisi'   => $daftarKondisi,
             'produkTampil'    => $produkTampil,
             'totalHasil'      => $totalHasil,
             'totalHalaman'    => $totalHalaman,
@@ -161,7 +168,7 @@ class HomeController
         $filter = [
             'q'         => $q,
             'kategori'  => $kategori,
-            'kondisi'   => '',
+            'kondisi'   => $kondisi,
             'ukuran'    => '',
             'harga_min' => '',
             'harga_max' => '',
