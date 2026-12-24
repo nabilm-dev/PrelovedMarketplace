@@ -43,43 +43,6 @@ require dirname(__DIR__) . '/partials/header.php';
     </section>
     <?php endif; ?>
 
-    <?php if ($q !== '' && !empty($tokoCocok)): ?>
-      <section class="panel" style="margin-bottom:20px;">
-        <div class="seller-sec-head" style="margin-bottom:12px;">
-          <div>
-            <h3 style="margin:0;">Toko Terkait &ldquo;<?= e($q) ?>&rdquo; (<?= count($tokoCocok) ?>)</h3>
-            <small>Klik kunjungi untuk melihat etalase khusus toko tersebut.</small>
-          </div>
-          <a class="btn btn-outline btn-sm" href="<?= e(url('toko', ['q' => $q])) ?>">Lihat Semua Toko</a>
-        </div>
-        <div class="grid-toko">
-          <?php foreach (array_slice($tokoCocok, 0, 3) as $t):
-            $inisial = strtoupper(substr((string) ($t['nama_toko'] ?? 'T'), 0, 1));
-            $lokasi  = trim(($t['kota'] ?? '') . ($t['provinsi'] ? ', ' . $t['provinsi'] : ''));
-            $rating  = number_format((float) ($t['rating'] ?? 0), 1);
-          ?>
-            <article class="kartu-toko" style="background:var(--surface-2);">
-              <div class="kartu-toko-atas">
-                <?php if (!empty($t['logo'])): ?>
-                  <img class="toko-avatar-img" src="<?= e(url($t['logo'])) ?>" alt="<?= e($t['nama_toko']) ?>" loading="lazy" decoding="async" />
-                <?php else: ?>
-                  <div class="toko-avatar-inisial"><?= e($inisial) ?></div>
-                <?php endif; ?>
-                <div class="toko-meta">
-                  <h3><?= e($t['nama_toko']) ?></h3>
-                  <p class="toko-lokasi"><?= e($lokasi !== '' ? $lokasi : 'Indonesia') ?></p>
-                  <p class="toko-rating">&#9733; <?= e($rating) ?> (<?= (int) ($t['jumlah_ulasan'] ?? 0) ?> ulasan) &middot; <strong><?= (int) ($t['jumlah_produk'] ?? 0) ?></strong> produk</p>
-                </div>
-              </div>
-              <div class="kartu-toko-aksi">
-                <a class="tombol-utama" href="<?= e(url('toko/detail', ['id' => (int) $t['id_toko']])) ?>">Kunjungi Toko</a>
-              </div>
-            </article>
-          <?php endforeach; ?>
-        </div>
-      </section>
-    <?php endif; ?>
-
     <div id="katalog-live">
     <nav class="kategori-rail" aria-label="Kategori">
       <a class="kategori-item <?= $kategori === '' ? 'aktif' : '' ?>"

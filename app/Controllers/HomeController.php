@@ -62,7 +62,6 @@ class HomeController
         $adalahPenjual = $sudahLogin && is_role('seller');
         $namaDepan     = $sudahLogin ? explode(' ', (string) ($_SESSION['nama'] ?? 'Akun'))[0] : '';
         $adaCari       = $q !== '' || $kategori !== '';
-        $tokoCocok     = $q !== '' ? (new Toko())->searchVerified($q) : [];
 
         view('home.index', [
             'q'               => $q,
@@ -73,7 +72,6 @@ class HomeController
             'daftarUrutan'    => $daftarUrutan,
             'daftarKategori'  => $daftarKategori,
             'produkTampil'    => $produkTampil,
-            'tokoCocok'       => $tokoCocok,
             'totalHasil'      => $totalHasil,
             'totalHalaman'    => $totalHalaman,
             'halaman'         => $halaman,
