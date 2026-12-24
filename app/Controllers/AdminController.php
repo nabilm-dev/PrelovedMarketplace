@@ -367,9 +367,29 @@ class AdminController
 
         $statusBaru = $statusMap[$aksi];
         if ($model->updateStatus($laporanId, $statusBaru)) {
+            $infoTakedown = '';
+            if ($statusBaru === 'selesai' && ($laporan['tipe'] ?? '') === 'produk') {
+                $db    = \App\Core\Database::getInstance()->getConnection();
+                $stmtP = $db->prepare('SELECT id_produk, user_id, judul, status FROM produk WHERE id_produk = ? LIMIT 1');
+                $stmtP->execute([(int) $laporan['target_id']]);
+                $produkTarget = $stmtP->fetch();
+                if ($produkTarget && in_array($produkTarget['status'], ['aktif', 'menunggu'], true)) {
+                    $alasanTakedown = 'Diturunkan admin berdasarkan laporan: ' . (string) $laporan['alasan'];
+                    $db->prepare("UPDATE produk SET status = 'dihapus', alasan_tolak = ? WHERE id_produk = ?")
+                        ->execute([$alasanTakedown, (int) $produkTarget['id_produk']]);
+                    simpan_notifikasi(
+                        (int) $produkTarget['user_id'],
+                        'Produk Diturunkan Admin',
+                        "Produk \"{$produkTarget['judul']}\" telah diturunkan karena laporan ({$laporan['alasan']}).",
+                        '/profil/penjual'
+                    );
+                    $infoTakedown = ' Produk telah diturunkan dari katalog.';
+                }
+            }
+
             $pesan = match ($statusBaru) {
                 'diproses' => "Laporan {$laporan['tipe']} (#{$laporanId}) sedang ditinjau oleh admin.",
-                'selesai'  => "Laporan {$laporan['tipe']} (#{$laporanId}) telah ditindaklanjuti dan diselesaikan admin.",
+                'selesai'  => "Laporan {$laporan['tipe']} (#{$laporanId}) telah ditindaklanjuti dan diselesaikan admin.{$infoTakedown}",
                 default    => "Laporan {$laporan['tipe']} (#{$laporanId}) ditolak karena belum memenuhi ketentuan.",
             };
             simpan_notifikasi(
@@ -378,7 +398,7 @@ class AdminController
                 $pesan,
                 '/'
             );
-            $_SESSION['flash_success'] = "Status laporan #{$laporanId} diperbarui menjadi {$statusBaru}.";
+            $_SESSION['flash_success'] = "Status laporan #{$laporanId} diperbarui menjadi {$statusBaru}.{$infoTakedown}";
         } else {
             $_SESSION['flash_error'] = 'Laporan sudah selesai diproses sebelumnya.';
         }

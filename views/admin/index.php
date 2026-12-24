@@ -424,11 +424,11 @@ require dirname(__DIR__) . '/partials/header.php';
                             <button type="submit" class="btn-outline btn-sm">Tinjau</button>
                           </form>
                         <?php endif; ?>
-                        <form action="<?= e(url('aksi/admin/laporan')) ?>" method="POST">
+                        <form action="<?= e(url('aksi/admin/laporan')) ?>" method="POST" <?= $lap['tipe'] === 'produk' ? 'onsubmit="return confirm(\'Selesaikan laporan dan turunkan produk ini dari katalog?\');"' : '' ?>>
                           <?= csrf_field() ?>
                           <input type="hidden" name="id_laporan" value="<?= (int) $lap['id_laporan'] ?>" />
                           <input type="hidden" name="aksi" value="selesai" />
-                          <button type="submit" class="btn-sm">Selesaikan</button>
+                          <button type="submit" class="btn-sm"><?= $lap['tipe'] === 'produk' ? 'Turunkan &amp; Selesaikan' : 'Selesaikan' ?></button>
                         </form>
                         <form action="<?= e(url('aksi/admin/laporan')) ?>" method="POST">
                           <?= csrf_field() ?>
