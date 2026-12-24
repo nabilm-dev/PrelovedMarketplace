@@ -182,11 +182,16 @@ require dirname(__DIR__) . '/partials/header.php';
               <div class="summary-row"><span>Komisi Narahika (5%)</span><span>&minus;<?= rupiah((int) $pesanan['komisi']) ?></span></div>
               <div class="summary-row"><span>Dana Penjual</span><strong><?= rupiah(pesananDanaPenjual($pesanan)) ?></strong></div>
               <?php if (!empty($pesanan['retur_id']) && ($pesanan['retur_status'] ?? '') !== 'ditolak'): ?>
+                <?php $danaRetur = max(0, (int) $pesanan['subtotal'] - (int) $pesanan['biaya_layanan']); ?>
                 <div class="summary-row" style="border-top:1px solid var(--line);padding-top:8px;margin-top:4px;">
-                  <span>Dana Diretur ke Pembeli</span>
-                  <strong style="color:var(--brand);"><?= rupiah((int) $pesanan['subtotal']) ?></strong>
+                  <span>Potongan Biaya Layanan Retur</span>
+                  <span>&minus;<?= rupiah((int) $pesanan['biaya_layanan']) ?></span>
                 </div>
-                <small class="text-muted" style="display:block;margin-top:6px;">Retur hanya mengembalikan harga barang (ongkir ekspedisi &amp; biaya layanan tidak dikembalikan).</small>
+                <div class="summary-row">
+                  <span>Dana Diretur ke Pembeli</span>
+                  <strong style="color:var(--brand);"><?= rupiah($danaRetur) ?></strong>
+                </div>
+                <small class="text-muted" style="display:block;margin-top:6px;">Retur mengembalikan harga barang dikurangi biaya layanan (ongkir ekspedisi &amp; biaya layanan tidak dikembalikan).</small>
               <?php endif; ?>
             <?php endif; ?>
           </section>
@@ -319,12 +324,13 @@ require dirname(__DIR__) . '/partials/header.php';
                     <strong>Info Dana (COD):</strong> Transaksi COD tidak melalui Escrow Narahika. Jika retur disetujui, pengembalian dana tunai/transfer ke pembeli diselesaikan langsung antara penjual dan pembeli setelah barang retur diterima kembali.
                   <?php else: ?>
                     <strong>Info Dana (Escrow):</strong>
+                    <?php $danaRetur = max(0, (int) $pesanan['subtotal'] - (int) $pesanan['biaya_layanan']); ?>
                     <?php if ($pesanan['retur_status'] === 'diterima'): ?>
-                      Dana harga barang sebesar <strong><?= rupiah((int) $pesanan['subtotal']) ?></strong> telah dikembalikan ke <strong>Saldo Narahika</strong> pembeli (ongkir &amp; biaya layanan tidak termasuk), dan barang dikembalikan ke penjual.
+                      Dana sebesar <strong><?= rupiah($danaRetur) ?></strong> (subtotal barang dikurangi biaya layanan <?= rupiah((int) $pesanan['biaya_layanan']) ?>) telah dikembalikan ke <strong>Saldo Narahika</strong> pembeli (ongkir tidak termasuk), dan barang dikembalikan ke penjual.
                     <?php elseif ($pesanan['retur_status'] === 'ditolak'): ?>
                       Pengajuan retur ditolak, dana tetap diproses sesuai status pesanan normal.
                     <?php else: ?>
-                      Dana ditahan di Rekening Bersama (Escrow) Narahika. Jika retur selesai, dana harga barang sebesar <strong><?= rupiah((int) $pesanan['subtotal']) ?></strong> dikembalikan ke <strong>Saldo Narahika</strong> pembeli (ongkir ekspedisi &amp; biaya layanan tidak termasuk).
+                      Dana ditahan di Rekening Bersama (Escrow) Narahika. Jika retur selesai, dana sebesar <strong><?= rupiah($danaRetur) ?></strong> (subtotal barang dikurangi biaya layanan <?= rupiah((int) $pesanan['biaya_layanan']) ?>) dikembalikan ke <strong>Saldo Narahika</strong> pembeli (ongkir ekspedisi tidak termasuk).
                     <?php endif; ?>
                   <?php endif; ?>
                 </small>
