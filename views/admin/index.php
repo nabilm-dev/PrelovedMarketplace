@@ -379,15 +379,32 @@ require dirname(__DIR__) . '/partials/header.php';
                 <tr><th>Pelapor</th><th>Target</th><th>Alasan &amp; Status</th><th>Aksi</th></tr>
               </thead>
               <tbody>
-                <?php foreach ($pendingLaporan as $lap): ?>
+                <?php foreach ($pendingLaporan as $lapIdx => $lap):
+                  $lapTargetUrl = $lap['tipe'] === 'produk'
+                      ? url('produk/detail', ['id' => (int) $lap['target_id']])
+                      : ($lap['tipe'] === 'toko' ? url('toko/detail', ['id' => (int) $lap['target_id']]) : '');
+                  $lapFoto = (string) ($lap['target_foto'] ?? '');
+                  $lapIsVid = $lapFoto !== '' && is_video_path($lapFoto);
+                ?>
                   <tr>
                     <td>
                       <strong><?= e($lap['pelapor']) ?></strong><br />
                       <small class="text-muted"><?= e($lap['email_pelapor']) ?></small>
                     </td>
                     <td>
-                      <span class="badge"><?= e(ucfirst($lap['tipe'])) ?></span><br />
-                      <strong><?= e($lap['target_nama']) ?></strong>
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <?php if ($lapFoto !== '' && !$lapIsVid): ?>
+                          <img src="<?= e(url($lapFoto)) ?>" alt="<?= e($lap['target_nama']) ?>" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex-shrink:0;" />
+                        <?php endif; ?>
+                        <div>
+                          <span class="badge"><?= e(ucfirst($lap['tipe'])) ?></span><br />
+                          <?php if ($lapTargetUrl !== ''): ?>
+                            <a href="<?= e($lapTargetUrl) ?>" style="font-weight:600;"><?= e($lap['target_nama']) ?></a>
+                          <?php else: ?>
+                            <strong><?= e($lap['target_nama']) ?></strong>
+                          <?php endif; ?>
+                        </div>
+                      </div>
                     </td>
                     <td>
                       <strong><?= e($lap['alasan']) ?></strong>
@@ -398,6 +415,7 @@ require dirname(__DIR__) . '/partials/header.php';
                     </td>
                     <td>
                       <div class="row-actions" style="gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="bukaDetailAdmin('detail-laporan-<?= $lapIdx ?>', 'Detail Laporan')">Detail</button>
                         <?php if (($lap['status'] ?? '') === 'baru'): ?>
                           <form action="<?= e(url('aksi/admin/laporan')) ?>" method="POST">
                             <?= csrf_field() ?>
@@ -419,6 +437,50 @@ require dirname(__DIR__) . '/partials/header.php';
                           <button type="submit" class="btn-danger btn-sm">Tolak</button>
                         </form>
                       </div>
+                      <template id="detail-laporan-<?= $lapIdx ?>">
+                        <div class="stack" style="gap:12px;">
+                          <?php if ($lapFoto !== ''): ?>
+                            <div style="width:100%;height:220px;background:#0b1120;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;">
+                              <?php if ($lapIsVid): ?>
+                                <video controls preload="metadata" playsinline style="width:100%;height:100%;object-fit:contain;background:#000;">
+                                  <source src="<?= e(url($lapFoto)) ?>" />
+                                </video>
+                              <?php else: ?>
+                                <a href="<?= e(url($lapFoto)) ?>" data-lightbox style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+                                  <img src="<?= e(url($lapFoto)) ?>" alt="<?= e($lap['target_nama']) ?>" style="width:100%;height:100%;object-fit:contain;" />
+                                </a>
+                              <?php endif; ?>
+                            </div>
+                          <?php endif; ?>
+                          <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;" class="stack">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                              <strong><?= e($lap['target_nama']) ?></strong>
+                              <span class="badge"><?= e(ucfirst($lap['tipe'])) ?></span>
+                            </div>
+                            <?php if ($lap['tipe'] === 'produk' && !empty($lap['target_harga'])): ?>
+                              <strong style="color:var(--brand);"><?= rupiah((int) $lap['target_harga']) ?></strong>
+                            <?php endif; ?>
+                            <div style="border-top:1px solid var(--line);padding-top:8px;font-size:13px;">
+                              <small class="text-muted" style="display:block;">Pelapor</small>
+                              <strong><?= e($lap['pelapor']) ?></strong> (<?= e($lap['email_pelapor']) ?>)
+                            </div>
+                            <div style="border-top:1px solid var(--line);padding-top:8px;font-size:13px;">
+                              <small class="text-muted" style="display:block;">Alasan Laporan</small>
+                              <strong><?= e($lap['alasan']) ?></strong>
+                              <?php if (!empty($lap['deskripsi'])): ?>
+                                <br /><?= nl2br(e($lap['deskripsi'])) ?>
+                              <?php endif; ?>
+                            </div>
+                            <div style="border-top:1px solid var(--line);padding-top:8px;font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                              <span class="text-muted">Dilaporkan: <?= e(date('d M Y H:i', strtotime((string) $lap['created_at']))) ?></span>
+                              <span class="badge badge-warn"><?= e(ucfirst($lap['status'])) ?></span>
+                            </div>
+                          </div>
+                          <?php if ($lapTargetUrl !== ''): ?>
+                            <div><a class="btn btn-outline btn-sm" href="<?= e($lapTargetUrl) ?>">Buka Halaman <?= e(ucfirst($lap['tipe'])) ?> &rarr;</a></div>
+                          <?php endif; ?>
+                        </div>
+                      </template>
                     </td>
                   </tr>
                 <?php endforeach; ?>

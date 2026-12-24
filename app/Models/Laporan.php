@@ -41,7 +41,17 @@ class Laporan extends BaseModel
                         WHEN l.tipe = 'produk' THEN COALESCE(p.judul, CONCAT('Produk #', l.target_id))
                         WHEN l.tipe = 'toko' THEN COALESCE(t.nama_toko, CONCAT('Toko #', l.target_id))
                         ELSE COALESCE(ut.nama, CONCAT('Pengguna #', l.target_id))
-                    END AS target_nama
+                    END AS target_nama,
+                    CASE
+                        WHEN l.tipe = 'produk' THEN (
+                            SELECT pf.path FROM produk_foto pf
+                            WHERE pf.produk_id = p.id_produk
+                            ORDER BY pf.urutan ASC, pf.id_foto ASC LIMIT 1
+                        )
+                        WHEN l.tipe = 'toko' THEN t.logo
+                        ELSE ut.foto_profil
+                    END AS target_foto,
+                    p.harga AS target_harga
              FROM laporan l
              INNER JOIN users u ON u.id_user = l.pelapor_id
              LEFT JOIN produk p ON l.tipe = 'produk' AND p.id_produk = l.target_id
