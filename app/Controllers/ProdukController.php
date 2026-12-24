@@ -481,6 +481,11 @@ class ProdukController
         require_login();
         require_post_csrf('/');
 
+        if (is_role('admin')) {
+            $_SESSION['flash_error'] = 'Akun admin tidak dapat mengirim laporan.';
+            redirect('/');
+        }
+
         $userId    = (int) $_SESSION['user_id'];
         $tipe      = (string) ($_POST['tipe'] ?? 'produk');
         $targetId  = (int) ($_POST['target_id'] ?? 0);
