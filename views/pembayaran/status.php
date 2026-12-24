@@ -94,8 +94,20 @@ require dirname(__DIR__) . '/partials/header.php';
                   <strong><?= e($tracking['estimasi']) ?></strong>
                 </div>
                 <div>
-                  <small>Alamat Penerima</small>
-                  <strong><?= e((string) ($pesanan['alamat_tujuan'] ?? '-')) ?></strong>
+                  <small>Penerima &amp; Alamat</small>
+                  <?php
+                  $alamatRingkas = trim(implode(', ', array_filter([
+                      (string) ($pesanan['alamat'] ?? ''),
+                      (string) ($pesanan['kecamatan'] ?? ''),
+                      (string) ($pesanan['kota'] ?? ''),
+                      (string) ($pesanan['provinsi'] ?? ''),
+                  ])));
+                  $labelPenerima = trim((string) ($pesanan['nama_penerima'] ?? ''));
+                  $tampilTujuan  = $labelPenerima !== '' && $alamatRingkas !== ''
+                      ? ($labelPenerima . ' - ' . $alamatRingkas)
+                      : ($alamatRingkas !== '' ? $alamatRingkas : ($labelPenerima !== '' ? $labelPenerima : '-'));
+                  ?>
+                  <strong><?= e($tampilTujuan) ?></strong>
                 </div>
               </div>
 
