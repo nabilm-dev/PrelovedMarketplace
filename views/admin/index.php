@@ -144,24 +144,60 @@ require dirname(__DIR__) . '/partials/header.php';
                       </div>
                       <template id="detail-produk-<?= $idx ?>">
                         <div class="stack" style="gap:12px;">
-                          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                            <?php if ($fotos): ?>
-                              <?php foreach ($fotos as $fPath): ?>
-                                <?php if (is_video_path($fPath)): ?>
-                                  <video controls preload="metadata" playsinline style="width:160px;max-width:100%;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#000;">
-                                    <source src="<?= e(url($fPath)) ?>" />
+                          <?php if ($fotos): ?>
+                            <?php $fFirst = $fotos[0]; ?>
+                            <div data-admin-viewer>
+                              <div data-admin-stage style="width:100%;height:260px;background:#0b1120;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;">
+                                <?php if (is_video_path($fFirst)): ?>
+                                  <video controls preload="metadata" playsinline style="width:100%;height:100%;object-fit:contain;background:#000;">
+                                    <source src="<?= e(url($fFirst)) ?>" />
                                   </video>
                                 <?php else: ?>
-                                  <a href="<?= e(url($fPath)) ?>" data-lightbox><img src="<?= e(url($fPath)) ?>" alt="Foto" style="width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line);" /></a>
+                                  <a href="<?= e(url($fFirst)) ?>" data-lightbox style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+                                    <img src="<?= e(url($fFirst)) ?>" alt="Foto" style="width:100%;height:100%;object-fit:contain;" />
+                                  </a>
                                 <?php endif; ?>
-                              <?php endforeach; ?>
-                            <?php else: ?>
-                              <small class="text-muted">Tidak ada foto</small>
-                            <?php endif; ?>
+                              </div>
+                              <?php if (count($fotos) > 1): ?>
+                                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin-top:8px;">
+                                  <?php foreach ($fotos as $fIdx => $fPath): $fIsVid = is_video_path($fPath); $fUrl = url($fPath); ?>
+                                    <button type="button" onclick="pilihMediaAdmin(this)" data-src="<?= e($fUrl) ?>" data-type="<?= $fIsVid ? 'video' : 'image' ?>" style="position:relative;width:100%;aspect-ratio:1/1;padding:0;border-radius:8px;overflow:hidden;background:#0b1120;border:2px solid <?= $fIdx === 0 ? 'var(--brand)' : 'var(--line)' ?>;cursor:pointer;" aria-label="<?= $fIsVid ? 'Putar video' : 'Lihat foto' ?>">
+                                      <?php if ($fIsVid): ?>
+                                        <video src="<?= e($fUrl) ?>" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;pointer-events:none;"></video>
+                                        <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.38);pointer-events:none;">
+                                          <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                        </span>
+                                      <?php else: ?>
+                                        <img src="<?= e($fUrl) ?>" alt="Foto <?= $fIdx + 1 ?>" style="width:100%;height:100%;object-fit:cover;pointer-events:none;" />
+                                      <?php endif; ?>
+                                    </button>
+                                  <?php endforeach; ?>
+                                </div>
+                              <?php endif; ?>
+                            </div>
+                          <?php else: ?>
+                            <small class="text-muted">Tidak ada foto</small>
+                          <?php endif; ?>
+                          <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;" class="stack">
+                            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                              <strong style="font-size:15.5px;"><?= e($p['judul']) ?></strong>
+                              <strong style="color:var(--brand);font-size:15px;"><?= rupiah((int) $p['harga']) ?></strong>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                              <span class="badge badge-brand"><?= e($p['kategori']) ?></span>
+                              <span class="badge">Uk. <?= e($p['ukuran']) ?></span>
+                              <span class="badge"><?= e(labelKondisi((string) $p['kondisi'])) ?></span>
+                              <span class="badge"><?= (int) $p['berat_gram'] ?>g</span>
+                            </div>
+                            <div style="border-top:1px solid var(--line);padding-top:8px;font-size:13px;">
+                              <small class="text-muted" style="display:block;">Toko &amp; Lokasi</small>
+                              <strong><?= e($p['nama_toko']) ?></strong> (<?= e($p['penjual']) ?>) &middot; <?= e($p['lokasi']) ?>
+                            </div>
+                            <div style="border-top:1px solid var(--line);padding-top:8px;font-size:13px;">
+                              <small class="text-muted" style="display:block;">Deskripsi</small>
+                              <?= nl2br(e($p['deskripsi'] ?? '-')) ?>
+                            </div>
                           </div>
-                          <div><strong><?= e($p['judul']) ?></strong> &middot; <strong><?= rupiah((int) $p['harga']) ?></strong><br /><small><?= e($p['kategori']) ?> &middot; Uk. <?= e($p['ukuran']) ?> &middot; <?= e(labelKondisi((string) $p['kondisi'])) ?> &middot; <?= (int) $p['berat_gram'] ?>g</small></div>
-                          <div><small class="text-muted">Toko &amp; Lokasi:</small><br /><?= e($p['nama_toko']) ?> (<?= e($p['penjual']) ?>) &middot; <?= e($p['lokasi']) ?></div>
-                          <div><small class="text-muted">Deskripsi:</small><br /><?= nl2br(e($p['deskripsi'] ?? '-')) ?></div>
                         </div>
                       </template>
                     </td>
@@ -421,9 +457,50 @@ require dirname(__DIR__) . '/partials/header.php';
       body.innerHTML = tpl.innerHTML;
       modal.style.display = 'flex';
     }
+    function pilihMediaAdmin(btn) {
+      var viewer = btn.closest('[data-admin-viewer]');
+      if (!viewer) return;
+      var stage = viewer.querySelector('[data-admin-stage]');
+      if (!stage) return;
+      var src = btn.getAttribute('data-src') || '';
+      var type = btn.getAttribute('data-type') || 'image';
+
+      stage.querySelectorAll('video').forEach(function (v) { v.pause(); });
+      stage.innerHTML = '';
+
+      if (type === 'video') {
+        var v = document.createElement('video');
+        v.controls = true;
+        v.preload = 'metadata';
+        v.playsInline = true;
+        v.style.cssText = 'width:100%;height:100%;object-fit:contain;background:#000;';
+        var s = document.createElement('source');
+        s.src = src;
+        v.appendChild(s);
+        stage.appendChild(v);
+      } else {
+        var a = document.createElement('a');
+        a.href = src;
+        a.setAttribute('data-lightbox', '');
+        a.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;';
+        var img = document.createElement('img');
+        img.src = src;
+        img.alt = 'Foto';
+        img.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+        a.appendChild(img);
+        stage.appendChild(a);
+      }
+
+      viewer.querySelectorAll('button[data-src]').forEach(function (b) {
+        b.style.borderColor = (b === btn) ? 'var(--brand)' : 'var(--line)';
+      });
+    }
     function tutupDetailAdmin() {
       var modal = document.getElementById('admin-detail-modal');
-      if (modal) modal.style.display = 'none';
+      if (modal) {
+        modal.querySelectorAll('video').forEach(function (v) { v.pause(); });
+        modal.style.display = 'none';
+      }
     }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') tutupDetailAdmin();
