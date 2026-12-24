@@ -10,7 +10,7 @@ class Retur extends BaseModel
     public function getPending(): array
     {
         return $this->db->query(
-            "SELECT r.*, p.nomor, p.subtotal, p.ongkir, p.biaya_layanan, p.total, p.metode_bayar, u.nama AS pembeli,
+            "SELECT r.*, p.nomor, p.total, p.metode_bayar, u.nama AS pembeli,
                     t.nama_toko, u_penjual.nama AS penjual,
                     COALESCE((SELECT pi.judul FROM pesanan_item pi WHERE pi.pesanan_id = p.id_pesanan LIMIT 1), '-') AS barang,
                     (SELECT pi.foto_path FROM pesanan_item pi WHERE pi.pesanan_id = p.id_pesanan LIMIT 1) AS foto_barang
@@ -27,7 +27,7 @@ class Retur extends BaseModel
     public function findDetailById(int $idRetur): ?array
     {
         $stmt = $this->db->prepare(
-            "SELECT r.*, p.nomor, p.total, p.subtotal, p.ongkir, p.biaya_layanan, p.komisi, p.metode_bayar, p.status AS status_pesanan,
+            "SELECT r.*, p.nomor, p.total, p.subtotal, p.biaya_layanan, p.komisi, p.metode_bayar, p.status AS status_pesanan,
                     p.penjual_id, p.toko_id
              FROM retur r
              INNER JOIN pesanan p ON p.id_pesanan = r.pesanan_id
@@ -46,29 +46,20 @@ class Retur extends BaseModel
         )->execute([$pesananId, $pembeliId, $alasan, $deskripsi, $buktiPath]);
     }
 
-    public function hitungNominalRefund(array $retur, ?bool $overrideRefundOngkir = null): int
-    {
-        $refundOngkir = $overrideRefundOngkir ?? !empty($retur['refund_ongkir']);
-        return (int) $retur['subtotal'] + ($refundOngkir ? (int) ($retur['ongkir'] ?? 0) : 0);
-    }
-
-    public function approveReturn(int $idRetur, int $pesananId, string $catatan, int $adminId, bool $refundOngkir = false): void
+    public function approveReturn(int $idRetur, int $pesananId, string $catatan, int $adminId): void
     {
         $this->db->beginTransaction();
         try {
             $this->db->prepare(
-                "UPDATE retur SET status = 'diproses', refund_ongkir = ?, catatan_admin = ?, diproses_oleh = ?, diproses_at = NOW()
+                "UPDATE retur SET status = 'diproses', catatan_admin = ?, diproses_oleh = ?, diproses_at = NOW()
                  WHERE id_retur = ? AND status = 'diajukan'"
-            )->execute([$refundOngkir ? 1 : 0, $catatan, $adminId, $idRetur]);
+            )->execute([$catatan, $adminId, $idRetur]);
 
             $this->db->prepare("UPDATE pesanan SET status = 'retur' WHERE id_pesanan = ?")
                 ->execute([$pesananId]);
 
-            $catatanTimeline = $refundOngkir
-                ? 'Retur disetujui admin (kesalahan penjual — ongkir ikut dikembalikan). Menunggu pembeli mengirim barang kembali ke penjual.'
-                : 'Retur disetujui admin. Menunggu pembeli mengirim barang kembali ke penjual.';
             $this->db->prepare("INSERT INTO pesanan_timeline (pesanan_id, status, catatan) VALUES (?, 'retur', ?)")
-                ->execute([$pesananId, $catatanTimeline]);
+                ->execute([$pesananId, 'Retur disetujui admin. Menunggu pembeli mengirim barang kembali ke penjual.']);
 
             $this->db->commit();
         } catch (\Throwable $e) {
@@ -96,17 +87,15 @@ class Retur extends BaseModel
         }
     }
 
-    public function approveAndRefund(array $retur, string $catatan, int $adminId, ?bool $overrideRefundOngkir = null): bool
+    public function approveAndRefund(array $retur, string $catatan, int $adminId): bool
     {
-        $refundOngkir = $overrideRefundOngkir ?? !empty($retur['refund_ongkir']);
-
         $this->db->beginTransaction();
         try {
             $updRetur = $this->db->prepare(
-                "UPDATE retur SET status = 'diterima', refund_ongkir = ?, catatan_admin = ?, diproses_oleh = ?, diproses_at = NOW()
+                "UPDATE retur SET status = 'diterima', catatan_admin = ?, diproses_oleh = ?, diproses_at = NOW()
                  WHERE id_retur = ? AND status = 'diproses'"
             );
-            $updRetur->execute([$refundOngkir ? 1 : 0, $catatan, $adminId, (int) $retur['id_retur']]);
+            $updRetur->execute([$catatan, $adminId, (int) $retur['id_retur']]);
 
             if ($updRetur->rowCount() === 0) {
                 $this->db->rollBack();
@@ -118,11 +107,8 @@ class Retur extends BaseModel
             $this->db->prepare("UPDATE pesanan SET status = 'retur' WHERE id_pesanan = ?")
                 ->execute([$pesananId]);
 
-            $catatanTimeline = $refundOngkir
-                ? 'Barang retur diterima kembali (kesalahan penjual). Harga barang dan ongkir dikembalikan ke pembeli.'
-                : 'Barang retur diterima kembali. Dana harga barang dikembalikan ke pembeli.';
             $this->db->prepare("INSERT INTO pesanan_timeline (pesanan_id, status, catatan) VALUES (?, 'retur', ?)")
-                ->execute([$pesananId, $catatanTimeline]);
+                ->execute([$pesananId, 'Barang retur diterima kembali. Dana dikembalikan ke pembeli.']);
 
             if ($retur['metode_bayar'] !== 'cod') {
                 // Cek ledger pencairan karena pesanan.status sudah berubah menjadi 'retur' saat approveReturn()
@@ -132,22 +118,13 @@ class Retur extends BaseModel
                 $cekCair->execute([$pesananId]);
                 $sudahCair = (int) $cekCair->fetchColumn() > 0;
 
-                $ongkir = (int) ($retur['ongkir'] ?? 0);
-                if (!empty($retur['toko_id'])) {
-                    $potongToko = 0;
-                    if ($sudahCair) {
-                        $potongToko += max(0, (int) $retur['subtotal'] - (int) $retur['komisi']);
-                    }
-                    if ($refundOngkir && $ongkir > 0) {
-                        $potongToko += $ongkir;
-                    }
-                    if ($potongToko > 0) {
-                        $this->db->prepare('UPDATE toko SET saldo = GREATEST(0, CAST(saldo AS SIGNED) - ?) WHERE id_toko = ?')
-                            ->execute([$potongToko, (int) $retur['toko_id']]);
-                    }
+                if ($sudahCair && !empty($retur['toko_id'])) {
+                    $danaPenjual = max(0, (int) $retur['subtotal'] - (int) $retur['komisi']);
+                    $this->db->prepare('UPDATE toko SET saldo = GREATEST(0, CAST(saldo AS SIGNED) - ?) WHERE id_toko = ?')
+                        ->execute([$danaPenjual, (int) $retur['toko_id']]);
                 }
 
-                $nominalRefund = $this->hitungNominalRefund($retur, $refundOngkir);
+                $nominalRefund = (int) $retur['subtotal'];
 
                 $this->db->prepare('UPDATE users SET saldo = saldo + ? WHERE id_user = ?')
                     ->execute([$nominalRefund, (int) $retur['pembeli_id']]);
@@ -158,12 +135,9 @@ class Retur extends BaseModel
                 $this->db->prepare("UPDATE escrow_ledger SET status = 'dikembalikan' WHERE pesanan_id = ? AND tipe = 'dana_masuk'")
                     ->execute([$pesananId]);
 
-                $catatanLedger = $refundOngkir
-                    ? 'Refund retur (harga barang + ongkir — kesalahan penjual) ke Saldo Narahika pembeli'
-                    : 'Refund harga barang (retur) ke Saldo Narahika pembeli';
                 $this->db->prepare(
-                    "INSERT INTO escrow_ledger (pesanan_id, tipe, nominal, status, catatan) VALUES (?, 'refund', ?, 'dikembalikan', ?)"
-                )->execute([$pesananId, $nominalRefund, $catatanLedger]);
+                    "INSERT INTO escrow_ledger (pesanan_id, tipe, nominal, status, catatan) VALUES (?, 'refund', ?, 'dikembalikan', 'Refund harga barang (retur) ke Saldo Narahika pembeli')"
+                )->execute([$pesananId, $nominalRefund]);
             }
 
             $this->db->commit();

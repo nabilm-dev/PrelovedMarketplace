@@ -413,10 +413,8 @@ class PembayaranController
             redirect('/pembayaran/status?nomor=' . urlencode($nomor));
         }
 
-        $nominalRefund = $returModel->hitungNominalRefund($retur);
-        $labelRefund   = !empty($retur['refund_ongkir']) ? ' (harga barang + ongkir)' : ' (harga barang)';
         $pesanBuyer = $retur['metode_bayar'] !== 'cod'
-            ? "Barang retur pesanan {$nomor} sudah diterima penjual. Dana " . rupiah($nominalRefund) . "{$labelRefund} dikembalikan ke Saldo Narahika kamu."
+            ? "Barang retur pesanan {$nomor} sudah diterima penjual. Dana " . rupiah((int) $retur['subtotal']) . ' (harga barang) dikembalikan ke Saldo Narahika kamu.'
             : "Barang retur pesanan COD {$nomor} sudah diterima penjual. Silakan selesaikan pengembalian dana dengan penjual.";
 
         simpan_notifikasi(

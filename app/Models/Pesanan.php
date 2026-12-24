@@ -226,7 +226,7 @@ class Pesanan
                     t.alamat_pickup AS toko_alamat, t.no_hp AS toko_hp,
                     pg.kurir, pg.no_resi, pg.status AS status_kirim, pg.tanggal_kirim, pg.tanggal_terima,
                     pb.status AS status_bayar, pb.status_escrow,
-                    r.id_retur AS retur_id, r.status AS retur_status, r.refund_ongkir AS retur_refund_ongkir, r.alasan AS retur_alasan,
+                    r.id_retur AS retur_id, r.status AS retur_status, r.alasan AS retur_alasan,
                     r.deskripsi AS retur_deskripsi, r.bukti_path AS retur_bukti_path, r.catatan_admin AS retur_catatan_admin,
                     r.kurir_retur AS retur_kurir, r.resi_retur AS retur_resi, r.dikirim_retur_at AS retur_dikirim_at
              FROM pesanan p

@@ -373,7 +373,6 @@ CREATE TABLE retur (
   resi_retur       VARCHAR(100) NULL,
   dikirim_retur_at DATETIME NULL,
   status           ENUM('diajukan', 'diproses', 'diterima', 'ditolak') NOT NULL DEFAULT 'diajukan',
-  refund_ongkir    TINYINT(1) NOT NULL DEFAULT 0,
   catatan_admin   TEXT NULL,
   diproses_oleh   INT UNSIGNED NULL,
   diproses_at     DATETIME NULL,

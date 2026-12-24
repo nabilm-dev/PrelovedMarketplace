@@ -186,43 +186,23 @@ require dirname(__DIR__) . '/partials/header.php';
                 <div class="summary-row <?= !$adalahAdmin ? 'total' : '' ?>"><span>Dana Penjual</span><strong><?= rupiah(pesananDanaPenjual($pesanan)) ?></strong></div>
               <?php endif; ?>
               <?php if (!empty($pesanan['retur_id']) && ($pesanan['retur_status'] ?? '') !== 'ditolak'): ?>
-                <?php
-                  $returRefundOngkir = !empty($pesanan['retur_refund_ongkir']);
-                  $nominalRetur      = (int) $pesanan['subtotal'] + ($returRefundOngkir ? (int) $pesanan['ongkir'] : 0);
-                ?>
                 <?php if ($isBuyer || $adalahAdmin): ?>
-                  <?php if ($returRefundOngkir): ?>
-                    <div class="summary-row" style="border-top:1px solid var(--line);padding-top:8px;margin-top:4px;">
-                      <span>Biaya Layanan (tidak kembali)</span>
-                      <span>&minus;<?= rupiah((int) $pesanan['biaya_layanan']) ?></span>
-                    </div>
-                    <div class="summary-row">
-                      <span>Dana Diretur ke Pembeli</span>
-                      <strong style="color:var(--brand);"><?= rupiah($nominalRetur) ?></strong>
-                    </div>
-                    <small class="text-muted" style="display:block;margin-top:6px;">Retur kesalahan penjual: harga barang + ongkir dikembalikan (biaya layanan tidak dikembalikan).</small>
-                  <?php else: ?>
-                    <?php $potonganNonRefund = (int) $pesanan['ongkir'] + (int) $pesanan['biaya_layanan']; ?>
-                    <div class="summary-row" style="border-top:1px solid var(--line);padding-top:8px;margin-top:4px;">
-                      <span>Ongkir &amp; Layanan (tidak kembali)</span>
-                      <span>&minus;<?= rupiah($potonganNonRefund) ?></span>
-                    </div>
-                    <div class="summary-row">
-                      <span>Dana Diretur ke Pembeli</span>
-                      <strong style="color:var(--brand);"><?= rupiah($nominalRetur) ?></strong>
-                    </div>
-                    <small class="text-muted" style="display:block;margin-top:6px;">Retur mengembalikan 100% harga barang (ongkir ekspedisi &amp; biaya layanan tidak dikembalikan).</small>
-                  <?php endif; ?>
+                  <?php $potonganNonRefund = (int) $pesanan['ongkir'] + (int) $pesanan['biaya_layanan']; ?>
+                  <div class="summary-row" style="border-top:1px solid var(--line);padding-top:8px;margin-top:4px;">
+                    <span>Ongkir &amp; Layanan (tidak kembali)</span>
+                    <span>&minus;<?= rupiah($potonganNonRefund) ?></span>
+                  </div>
+                  <div class="summary-row">
+                    <span>Dana Diretur ke Pembeli</span>
+                    <strong style="color:var(--brand);"><?= rupiah((int) $pesanan['subtotal']) ?></strong>
+                  </div>
+                  <small class="text-muted" style="display:block;margin-top:6px;">Retur mengembalikan 100% harga barang (ongkir ekspedisi &amp; biaya layanan tidak dikembalikan).</small>
                 <?php else: ?>
                   <div class="summary-row" style="border-top:1px solid var(--line);padding-top:8px;margin-top:4px;">
                     <span>Status Dana Retur</span>
                     <strong style="color:var(--brand);">Dikembalikan ke Pembeli</strong>
                   </div>
-                  <?php if ($returRefundOngkir): ?>
-                    <small class="text-muted" style="display:block;margin-top:6px;">Retur kesalahan penjual: dana barang dikembalikan ke pembeli dan ongkir (<?= rupiah((int) $pesanan['ongkir']) ?>) dibebankan ke penjual.</small>
-                  <?php else: ?>
-                    <small class="text-muted" style="display:block;margin-top:6px;">Pesanan dalam proses retur: dana barang (<?= rupiah((int) $pesanan['subtotal']) ?>) dikembalikan ke pembeli dan tidak diteruskan ke penjual.</small>
-                  <?php endif; ?>
+                  <small class="text-muted" style="display:block;margin-top:6px;">Pesanan dalam proses retur: dana barang (<?= rupiah((int) $pesanan['subtotal']) ?>) dikembalikan ke pembeli dan tidak diteruskan ke penjual.</small>
                 <?php endif; ?>
               <?php endif; ?>
             <?php endif; ?>
@@ -356,19 +336,12 @@ require dirname(__DIR__) . '/partials/header.php';
                     <strong>Info Dana (COD):</strong> Transaksi COD tidak melalui Escrow Narahika. Jika retur disetujui, pengembalian dana tunai/transfer ke pembeli diselesaikan langsung antara penjual dan pembeli setelah barang retur diterima kembali.
                   <?php else: ?>
                     <strong>Info Dana (Escrow):</strong>
-                    <?php
-                      $returRefundOngkir = !empty($pesanan['retur_refund_ongkir']);
-                      $nominalRetur      = (int) $pesanan['subtotal'] + ($returRefundOngkir ? (int) $pesanan['ongkir'] : 0);
-                      $ketRetur          = $returRefundOngkir
-                          ? 'harga barang + ongkir (kesalahan penjual), biaya layanan tidak termasuk'
-                          : 'harga barang (ongkir & biaya layanan tidak termasuk)';
-                    ?>
                     <?php if ($pesanan['retur_status'] === 'diterima'): ?>
-                      Dana sebesar <strong><?= rupiah($nominalRetur) ?></strong> (<?= e($ketRetur) ?>) telah dikembalikan ke <strong>Saldo Narahika</strong> pembeli, dan barang dikembalikan ke penjual.
+                      Dana harga barang sebesar <strong><?= rupiah((int) $pesanan['subtotal']) ?></strong> telah dikembalikan ke <strong>Saldo Narahika</strong> pembeli (ongkir &amp; biaya layanan tidak termasuk), dan barang dikembalikan ke penjual.
                     <?php elseif ($pesanan['retur_status'] === 'ditolak'): ?>
                       Pengajuan retur ditolak, dana tetap diproses sesuai status pesanan normal.
                     <?php else: ?>
-                      Dana ditahan di Rekening Bersama (Escrow) Narahika. Jika retur selesai, dana sebesar <strong><?= rupiah($nominalRetur) ?></strong> (<?= e($ketRetur) ?>) dikembalikan ke <strong>Saldo Narahika</strong> pembeli.
+                      Dana ditahan di Rekening Bersama (Escrow) Narahika. Jika retur selesai, dana harga barang sebesar <strong><?= rupiah((int) $pesanan['subtotal']) ?></strong> dikembalikan ke <strong>Saldo Narahika</strong> pembeli (ongkir ekspedisi &amp; biaya layanan tidak termasuk).
                     <?php endif; ?>
                   <?php endif; ?>
                 </small>
