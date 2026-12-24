@@ -143,9 +143,10 @@ class AdminController
         require_post_csrf('/admin');
 
         $adminId = (int) $_SESSION['user_id'];
-        $returId = (int) ($_POST['retur_id'] ?? 0);
-        $aksi    = (string) ($_POST['aksi'] ?? '');
-        $catatan = trim((string) ($_POST['catatan_admin'] ?? ''));
+        $returId      = (int) ($_POST['retur_id'] ?? 0);
+        $aksi         = (string) ($_POST['aksi'] ?? '');
+        $catatan      = trim((string) ($_POST['catatan_admin'] ?? ''));
+        $refundOngkir = !empty($_POST['refund_ongkir']);
 
         $returModel = new Retur();
         $retur      = $returModel->findDetailById($returId);
@@ -157,32 +158,40 @@ class AdminController
 
         try {
             if ($aksi === 'setujui' && ($retur['status'] ?? '') === 'diajukan') {
-                $catatanFinal = $catatan !== '' ? $catatan : 'Retur disetujui. Silakan kirim barang kembali ke alamat penjual dan input nomor resi.';
-                $returModel->approveReturn((int) $retur['id_retur'], (int) $retur['pesanan_id'], $catatanFinal, $adminId);
+                $catatanFinal = $catatan !== '' ? $catatan : ($refundOngkir
+                    ? 'Retur disetujui (kesalahan penjual — ongkir ikut dikembalikan). Silakan kirim barang kembali ke alamat penjual dan input nomor resi.'
+                    : 'Retur disetujui. Silakan kirim barang kembali ke alamat penjual dan input nomor resi.');
+                $returModel->approveReturn((int) $retur['id_retur'], (int) $retur['pesanan_id'], $catatanFinal, $adminId, $refundOngkir);
 
+                $infoOngkirBuyer = $refundOngkir ? ' Karena kesalahan penjual, ongkos kirim juga akan dikembalikan.' : '';
+                $infoOngkirSeller = $refundOngkir ? ' Karena kesalahan penjual, ongkos kirim dibebankan ke penjual.' : '';
                 simpan_notifikasi(
                     (int) $retur['pembeli_id'],
                     'Retur Disetujui — Kirim Barang Balik',
-                    "Pengajuan retur pesanan {$retur['nomor']} disetujui admin. Silakan kirim barang kembali ke penjual dan isi kurir + nomor resi di halaman status pesanan.",
+                    "Pengajuan retur pesanan {$retur['nomor']} disetujui admin. Silakan kirim barang kembali ke penjual dan isi kurir + nomor resi di halaman status pesanan.{$infoOngkirBuyer}",
                     '/pembayaran/status?nomor=' . urlencode($retur['nomor'])
                 );
                 simpan_notifikasi(
                     (int) $retur['penjual_id'],
                     'Retur Disetujui — Menunggu Kirim Balik',
-                    "Retur pesanan {$retur['nomor']} disetujui admin. Pembeli diminta mengirim barang kembali ke alamat tokomu sebelum dana direfund.",
+                    "Retur pesanan {$retur['nomor']} disetujui admin. Pembeli diminta mengirim barang kembali ke alamat tokomu sebelum dana direfund.{$infoOngkirSeller}",
                     '/pembayaran/status?nomor=' . urlencode($retur['nomor'])
                 );
                 $_SESSION['flash_success'] = "Retur {$retur['nomor']} disetujui. Menunggu pembeli mengisi resi pengembalian.";
             } elseif ($aksi === 'selesai_retur' && ($retur['status'] ?? '') === 'diproses') {
                 $catatanFinal = $catatan !== '' ? $catatan : ((string) ($retur['catatan_admin'] ?: 'Barang retur diterima kembali, dana dikembalikan.'));
-                if (!$returModel->approveAndRefund($retur, $catatanFinal, $adminId)) {
+                if (!$returModel->approveAndRefund($retur, $catatanFinal, $adminId, $refundOngkir)) {
                     $_SESSION['flash_error'] = 'Retur sudah diproses sebelumnya.';
                     redirect('/admin');
                 }
 
+                $nominalRefund = $returModel->hitungNominalRefund($retur, $refundOngkir);
                 if ($retur['metode_bayar'] !== 'cod') {
-                    $pesanBuyer  = "Barang retur pesanan {$retur['nomor']} dikonfirmasi diterima. Dana sebesar " . rupiah((int) $retur['total']) . ' sudah masuk ke Saldo Narahika kamu.';
-                    $pesanSeller = "Retur pesanan {$retur['nomor']} selesai. Dana dikembalikan ke Saldo Narahika pembeli.";
+                    $labelRefund = $refundOngkir ? ' (harga barang + ongkir)' : ' (harga barang)';
+                    $pesanBuyer  = "Barang retur pesanan {$retur['nomor']} dikonfirmasi diterima. Dana sebesar " . rupiah($nominalRefund) . "{$labelRefund} sudah masuk ke Saldo Narahika kamu.";
+                    $pesanSeller = $refundOngkir
+                        ? "Retur pesanan {$retur['nomor']} selesai (kesalahan penjual). Harga barang dikembalikan ke pembeli dan ongkir " . rupiah((int) ($retur['ongkir'] ?? 0)) . ' dibebankan ke penjual.'
+                        : "Retur pesanan {$retur['nomor']} selesai. Dana dikembalikan ke Saldo Narahika pembeli.";
                 } else {
                     $pesanBuyer  = "Retur pesanan COD {$retur['nomor']} selesai. Pengembalian dana diselesaikan langsung dengan penjual.";
                     $pesanSeller = "Retur pesanan COD {$retur['nomor']} selesai. Pengembalian dana tunai/transfer diselesaikan langsung dengan pembeli.";

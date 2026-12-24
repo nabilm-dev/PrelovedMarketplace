@@ -199,10 +199,16 @@ require dirname(__DIR__) . '/partials/header.php';
                       <div class="row-actions" style="gap:6px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-outline btn-sm" onclick="bukaDetailAdmin('detail-retur-<?= $idx ?>', 'Detail Pengajuan Retur')">Detail</button>
                         <?php if (($r['status'] ?? '') === 'diajukan'): ?>
-                          <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST">
+                          <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST" style="display:flex;flex-direction:column;gap:4px;">
                             <?= csrf_field() ?>
                             <input type="hidden" name="retur_id" value="<?= (int) $r['id_retur'] ?>" />
                             <input type="hidden" name="aksi" value="setujui" />
+                            <?php if (($r['metode_bayar'] ?? '') !== 'cod'): ?>
+                              <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;font-weight:400;">
+                                <input type="checkbox" name="refund_ongkir" value="1" />
+                                Kesalahan penjual (kembalikan ongkir <?= rupiah((int) ($r['ongkir'] ?? 0)) ?>)
+                              </label>
+                            <?php endif; ?>
                             <button type="submit" class="btn-sm">Setujui Pengembalian</button>
                           </form>
                           <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST" class="row-actions" style="gap:6px;">
@@ -213,10 +219,16 @@ require dirname(__DIR__) . '/partials/header.php';
                             <button type="submit" class="btn-danger btn-sm">Tolak</button>
                           </form>
                         <?php else: ?>
-                          <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST">
+                          <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST" style="display:flex;flex-direction:column;gap:4px;">
                             <?= csrf_field() ?>
                             <input type="hidden" name="retur_id" value="<?= (int) $r['id_retur'] ?>" />
                             <input type="hidden" name="aksi" value="selesai_retur" />
+                            <?php if (($r['metode_bayar'] ?? '') !== 'cod'): ?>
+                              <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;font-weight:400;">
+                                <input type="checkbox" name="refund_ongkir" value="1" <?= !empty($r['refund_ongkir']) ? 'checked' : '' ?> />
+                                Kesalahan penjual (kembalikan ongkir <?= rupiah((int) ($r['ongkir'] ?? 0)) ?>)
+                              </label>
+                            <?php endif; ?>
                             <button type="submit" class="btn-sm">Barang Diterima &amp; Refund</button>
                           </form>
                         <?php endif; ?>
