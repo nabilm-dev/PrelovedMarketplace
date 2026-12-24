@@ -152,6 +152,8 @@ require dirname(__DIR__) . '/partials/header.php';
         <?php endif; ?>
       </section>
 
+      <?php require dirname(__DIR__) . '/partials/notifikasi.php'; ?>
+
       <section class="panel">
         <div class="page-head" style="margin-bottom:14px;">
           <h3>Ulasan yang Saya Berikan</h3>

@@ -331,6 +331,10 @@ require dirname(__DIR__) . '/partials/header.php';
         <?php endif; ?>
       </section>
 
+      <?php if ($adalahPemilikToko): ?>
+        <?php require dirname(__DIR__) . '/partials/notifikasi.php'; ?>
+      <?php endif; ?>
+
       <section class="panel">
         <h3>Ulasan Pembeli</h3>
         <?php if (count($ulasanPembeli) === 0): ?>
