@@ -255,12 +255,9 @@ require dirname(__DIR__) . '/partials/header.php';
                             <button type="submit" class="btn-danger btn-sm">Tolak</button>
                           </form>
                         <?php else: ?>
-                          <form action="<?= e(url('aksi/admin/retur')) ?>" method="POST">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="retur_id" value="<?= (int) $r['id_retur'] ?>" />
-                            <input type="hidden" name="aksi" value="selesai_retur" />
-                            <button type="submit" class="btn-sm">Barang Diterima &amp; Refund</button>
-                          </form>
+                          <small class="text-muted" style="font-style:italic;">
+                            <?= !empty($r['resi_retur']) ? 'Menunggu konfirmasi penjual' : 'Menunggu resi balik pembeli' ?>
+                          </small>
                         <?php endif; ?>
                       </div>
                       <template id="detail-retur-<?= $idx ?>">

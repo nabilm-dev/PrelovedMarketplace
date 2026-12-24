@@ -303,7 +303,7 @@ require dirname(__DIR__) . '/partials/header.php';
                         <br /><small class="text-muted">Dikirim pada <?= e(date('d M Y H:i', strtotime($pesanan['retur_dikirim_at']))) ?></small>
                       <?php endif; ?>
                     </div>
-                    <?php if ($isSeller || $adalahAdmin): ?>
+                    <?php if ($isSeller): ?>
                       <form action="<?= e(url('aksi/retur/terima')) ?>" method="POST" style="margin-top:10px;">
                         <?= csrf_field() ?>
                         <input type="hidden" name="nomor" value="<?= e($pesanan['nomor']) ?>" />
