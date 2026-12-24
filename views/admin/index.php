@@ -147,7 +147,13 @@ require dirname(__DIR__) . '/partials/header.php';
                           <div style="display:flex;flex-wrap:wrap;gap:8px;">
                             <?php if ($fotos): ?>
                               <?php foreach ($fotos as $fPath): ?>
-                                <a href="<?= e(url($fPath)) ?>" data-lightbox><img src="<?= e(url($fPath)) ?>" alt="Foto" style="width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line);" /></a>
+                                <?php if (is_video_path($fPath)): ?>
+                                  <video controls preload="metadata" playsinline style="width:160px;max-width:100%;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#000;">
+                                    <source src="<?= e(url($fPath)) ?>" />
+                                  </video>
+                                <?php else: ?>
+                                  <a href="<?= e(url($fPath)) ?>" data-lightbox><img src="<?= e(url($fPath)) ?>" alt="Foto" style="width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line);" /></a>
+                                <?php endif; ?>
                               <?php endforeach; ?>
                             <?php else: ?>
                               <small class="text-muted">Tidak ada foto</small>
