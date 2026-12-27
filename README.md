@@ -94,5 +94,5 @@ Aksi `POST` memakai awalan `/aksi/...` (wishlist, keranjang, checkout, bayar, st
 |---|---|---|---|
 | Nabil Maliqi Ramadhan | 2541655201028 | [@nabilm-dev](https://github.com/nabilm-dev) | Front-End, Back-End, Database & Diagram (Pemweb, PBO, Basis Data & ADBO) |
 | Kaka Muhamad Dahlan | 2541655201044 | [@KakaMuhamadDahlan](https://github.com/KakaMuhamadDahlan) | Diagram (Analisis & Desain Berorientasi Objek) |
-| Muhamad Rafi Fadhillah | 2541655201025 | [@rafifdhllh99](https://github.com/rafifdhllh99) | Database (Basis Data) |
+| Muhamad Rafi Fadhillah | 2541655201025 | [@rafifdhllh99](https://github.com/rafifdhllh99) | Database & Diagram (Basis Data & ADBO) |
 | Hildan Hendawan | 2541655201054 | [@hildanhendawan](https://github.com/hildanhendawan) | Diagram (Analisis & Desain Berorientasi Objek) |
