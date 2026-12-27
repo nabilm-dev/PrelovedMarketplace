@@ -4,6 +4,7 @@ namespace App\Services\Payment;
 
 use App\Contracts\MetodeBayarInterface;
 
+// OOP/PBO - Polymorphism: implementasi MetodeBayarInterface khusus QRIS
 class QrisPayment implements MetodeBayarInterface
 {
     public function proses(array $post, array $files, array &$checkout): string

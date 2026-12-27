@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Core\BaseModel;
 
+// OOP/PBO - Inheritance: mewarisi koneksi database ($this->db) dari BaseModel
 class PenarikanSaldo extends BaseModel
 {
     public function getByToko(int $tokoId): array

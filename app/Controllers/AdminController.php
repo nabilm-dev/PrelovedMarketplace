@@ -158,7 +158,10 @@ class AdminController
         try {
             if ($aksi === 'setujui' && ($retur['status'] ?? '') === 'diajukan') {
                 $catatanFinal = $catatan !== '' ? $catatan : 'Retur disetujui. Silakan kirim barang kembali ke alamat penjual dan input nomor resi.';
-                $returModel->approveReturn((int) $retur['id_retur'], (int) $retur['pesanan_id'], $catatanFinal, $adminId);
+                if (!$returModel->approveReturn((int) $retur['id_retur'], (int) $retur['pesanan_id'], $catatanFinal, $adminId)) {
+                    $_SESSION['flash_error'] = 'Retur sudah diproses sebelumnya.';
+                    redirect('/admin');
+                }
 
                 simpan_notifikasi(
                     (int) $retur['pembeli_id'],
@@ -173,37 +176,12 @@ class AdminController
                     '/pembayaran/status?nomor=' . urlencode($retur['nomor'])
                 );
                 $_SESSION['flash_success'] = "Retur {$retur['nomor']} disetujui. Menunggu pembeli mengisi resi pengembalian.";
-            } elseif ($aksi === 'selesai_retur' && ($retur['status'] ?? '') === 'diproses') {
-                $catatanFinal = $catatan !== '' ? $catatan : ((string) ($retur['catatan_admin'] ?: 'Barang retur diterima kembali, dana dikembalikan.'));
-                if (!$returModel->approveAndRefund($retur, $catatanFinal, $adminId)) {
-                    $_SESSION['flash_error'] = 'Retur sudah diproses sebelumnya.';
+            } elseif ($aksi === 'tolak' && in_array(($retur['status'] ?? ''), ['diajukan', 'diproses'], true)) {
+                $catatanFinal = $catatan !== '' ? $catatan : 'Bukti retur belum memenuhi syarat.';
+                if (!$returModel->reject($returId, $catatanFinal, $adminId)) {
+                    $_SESSION['flash_error'] = 'Retur sudah selesai diproses sebelumnya.';
                     redirect('/admin');
                 }
-
-                if ($retur['metode_bayar'] !== 'cod') {
-                    $pesanBuyer  = "Barang retur pesanan {$retur['nomor']} dikonfirmasi diterima. Dana sebesar " . rupiah((int) $retur['subtotal']) . ' (harga barang) sudah masuk ke Saldo Narahika kamu.';
-                    $pesanSeller = "Retur pesanan {$retur['nomor']} selesai. Dana dikembalikan ke Saldo Narahika pembeli.";
-                } else {
-                    $pesanBuyer  = "Retur pesanan COD {$retur['nomor']} selesai. Pengembalian dana diselesaikan langsung dengan penjual.";
-                    $pesanSeller = "Retur pesanan COD {$retur['nomor']} selesai. Pengembalian dana tunai/transfer diselesaikan langsung dengan pembeli.";
-                }
-
-                simpan_notifikasi(
-                    (int) $retur['pembeli_id'],
-                    'Retur Selesai & Refund Cair',
-                    $pesanBuyer,
-                    '/pembayaran/status?nomor=' . urlencode($retur['nomor'])
-                );
-                simpan_notifikasi(
-                    (int) $retur['penjual_id'],
-                    'Retur Pesanan Selesai',
-                    $pesanSeller,
-                    '/pembayaran/status?nomor=' . urlencode($retur['nomor'])
-                );
-                $_SESSION['flash_success'] = "Retur pesanan {$retur['nomor']} selesai dan dana telah direfund ke pembeli.";
-            } elseif ($aksi === 'tolak') {
-                $catatanFinal = $catatan !== '' ? $catatan : 'Bukti retur belum memenuhi syarat.';
-                $returModel->reject($returId, $catatanFinal, $adminId);
 
                 simpan_notifikasi(
                     (int) $retur['pembeli_id'],
@@ -218,6 +196,8 @@ class AdminController
                     '/pembayaran/status?nomor=' . urlencode($retur['nomor'])
                 );
                 $_SESSION['flash_success'] = "Retur pesanan {$retur['nomor']} ditolak.";
+            } else {
+                $_SESSION['flash_error'] = 'Aksi retur tidak valid untuk status saat ini.';
             }
         } catch (\Throwable $e) {
             error_log('AdminController::prosesRetur error: ' . $e->getMessage());

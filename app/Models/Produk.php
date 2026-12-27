@@ -397,38 +397,53 @@ class Produk
             return $items;
         }
 
-        $pivotIndex = intdiv($n, 2);
-        $pivot      = $items[$pivotIndex];
-        $left       = [];
-        $right      = [];
+        $pivot = $items[intdiv($n, 2)];
+        $left  = [];
+        $equal = [];
+        $right = [];
 
-        foreach ($items as $idx => $item) {
-            if ($idx === $pivotIndex) {
-                continue;
-            }
-            if ($this->compareProduk($item, $pivot, $urutan) < 0) {
+        foreach ($items as $item) {
+            $cmp = $this->compareProduk($item, $pivot, $urutan);
+            if ($cmp < 0) {
                 $left[] = $item;
-            } else {
+            } elseif ($cmp > 0) {
                 $right[] = $item;
+            } else {
+                $equal[] = $item;
             }
         }
 
         return array_merge(
             $this->quickSort($left, $urutan),
-            [$pivot],
+            $equal,
             $this->quickSort($right, $urutan)
         );
     }
 
     private function compareProduk(array $a, array $b, string $urutan): int
     {
-        return match ($urutan) {
+        $waktuA = (string) ($a['created_at'] ?? $a['tanggal'] ?? '');
+        $waktuB = (string) ($b['created_at'] ?? $b['tanggal'] ?? '');
+
+        $cmp = match ($urutan) {
             'termurah' => $a['harga'] <=> $b['harga'],
             'termahal' => $b['harga'] <=> $a['harga'],
             'rating'   => $b['rating_toko'] <=> $a['rating_toko'],
-            'nama'     => strcasecmp($a['judul'], $b['judul']),
-            default    => strcmp($b['tanggal'], $a['tanggal']),
+            'nama'     => strcasecmp((string) $a['judul'], (string) $b['judul']),
+            default    => strcmp($waktuB, $waktuA),
         };
+
+        if ($cmp !== 0) {
+            return $cmp;
+        }
+
+        // Pemecah seri deterministik agar urutan konsisten untuk kunci yang sama
+        $cmpWaktu = strcmp($waktuB, $waktuA);
+        if ($cmpWaktu !== 0) {
+            return $cmpWaktu;
+        }
+
+        return ((int) ($b['id'] ?? 0)) <=> ((int) ($a['id'] ?? 0));
     }
 
     private function attachPhotos(array $rows): array
@@ -478,6 +493,7 @@ class Produk
             'metode'      => self::LABEL_METODE[$row['metode']] ?? $row['metode'],
             'status'      => $row['status'] ?? 'aktif',
             'tanggal'     => substr((string) $row['created_at'], 0, 10),
+            'created_at'  => (string) $row['created_at'],
             'foto'        => count($fotoList),
             'foto_list'   => $fotoList,
             'foto_utama'  => $fotoList[0] ?? null,

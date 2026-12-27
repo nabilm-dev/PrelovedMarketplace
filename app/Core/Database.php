@@ -5,6 +5,7 @@ namespace App\Core;
 use PDO;
 use PDOException;
 
+// OOP/PBO - Encapsulation (Singleton): properti & constructor private agar hanya ada satu koneksi PDO
 class Database
 {
     private static ?Database $instance = null;

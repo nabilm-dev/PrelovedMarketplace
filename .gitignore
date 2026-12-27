@@ -29,3 +29,5 @@ storage/ktp/*
 !storage/ktp/.gitkeep
 
 ngrok.exe
+__pycache__/
+narahika-deploy.zip

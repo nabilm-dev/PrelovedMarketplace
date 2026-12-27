@@ -134,6 +134,9 @@ class Pesanan
                 );
                 foreach ($itemTervalid as $item) {
                     $updProd->execute([$item['id']]);
+                    if ($updProd->rowCount() === 0) {
+                        throw new \RuntimeException('Produk "' . $item['judul'] . '" sudah terjual atau tidak tersedia.');
+                    }
                     $insItem->execute([
                         $pesananId,
                         $item['id'],
@@ -257,7 +260,7 @@ class Pesanan
         return $row;
     }
 
-    public function kirim(array $pesanan, string $noResi = ''): void
+    public function kirim(array $pesanan, string $noResi = ''): bool
     {
         $pdo = $this->db()->getConnection();
         $id  = (int) $pesanan['id_pesanan'];
@@ -266,7 +269,15 @@ class Pesanan
 
         $pdo->beginTransaction();
         try {
-            $pdo->prepare("UPDATE pesanan SET status = 'dikirim' WHERE id_pesanan = ?")->execute([$id]);
+            $upd = $pdo->prepare(
+                "UPDATE pesanan SET status = 'dikirim'
+                 WHERE id_pesanan = ? AND status IN ('dibayar', 'diproses')"
+            );
+            $upd->execute([$id]);
+            if ($upd->rowCount() === 0) {
+                $pdo->rollBack();
+                return false;
+            }
             $pdo->prepare("UPDATE pengiriman SET status = 'dikirim', no_resi = ?, tanggal_kirim = NOW() WHERE pesanan_id = ?")
                 ->execute([$noResi !== '' ? $noResi : null, $id]);
             $pdo->prepare("INSERT INTO pesanan_timeline (pesanan_id, status, catatan) VALUES (?, 'dikirim', ?)")
@@ -280,13 +291,14 @@ class Pesanan
             );
 
             $pdo->commit();
+            return true;
         } catch (\Throwable $e) {
             $pdo->rollBack();
             throw $e;
         }
     }
 
-    public function selesai(array $pesanan): void
+    public function selesai(array $pesanan): bool
     {
         $pdo = $this->db()->getConnection();
         $id  = (int) $pesanan['id_pesanan'];
@@ -294,7 +306,15 @@ class Pesanan
 
         $pdo->beginTransaction();
         try {
-            $pdo->prepare("UPDATE pesanan SET status = 'selesai' WHERE id_pesanan = ?")->execute([$id]);
+            $upd = $pdo->prepare(
+                "UPDATE pesanan SET status = 'selesai'
+                 WHERE id_pesanan = ? AND status = 'dikirim'"
+            );
+            $upd->execute([$id]);
+            if ($upd->rowCount() === 0) {
+                $pdo->rollBack();
+                return false;
+            }
             $pdo->prepare("UPDATE pengiriman SET status = 'diterima', tanggal_terima = NOW() WHERE pesanan_id = ?")->execute([$id]);
             $pdo->prepare("INSERT INTO pesanan_timeline (pesanan_id, status, catatan) VALUES (?, 'selesai', ?)")
                 ->execute([$id, 'Barang diterima pembeli. Dana diteruskan ke penjual.']);
@@ -325,6 +345,7 @@ class Pesanan
             );
 
             $pdo->commit();
+            return true;
         } catch (\Throwable $e) {
             $pdo->rollBack();
             throw $e;

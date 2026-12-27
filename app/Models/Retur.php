@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Core\BaseModel;
 
+// OOP/PBO - Inheritance: mewarisi koneksi database ($this->db) dari BaseModel
 class Retur extends BaseModel
 {
 
@@ -46,14 +47,20 @@ class Retur extends BaseModel
         )->execute([$pesananId, $pembeliId, $alasan, $deskripsi, $buktiPath]);
     }
 
-    public function approveReturn(int $idRetur, int $pesananId, string $catatan, int $adminId): void
+    public function approveReturn(int $idRetur, int $pesananId, string $catatan, int $adminId): bool
     {
         $this->db->beginTransaction();
         try {
-            $this->db->prepare(
+            $upd = $this->db->prepare(
                 "UPDATE retur SET status = 'diproses', catatan_admin = ?, diproses_oleh = ?, diproses_at = NOW()
                  WHERE id_retur = ? AND status = 'diajukan'"
-            )->execute([$catatan, $adminId, $idRetur]);
+            );
+            $upd->execute([$catatan, $adminId, $idRetur]);
+
+            if ($upd->rowCount() === 0) {
+                $this->db->rollBack();
+                return false;
+            }
 
             $this->db->prepare("UPDATE pesanan SET status = 'retur' WHERE id_pesanan = ?")
                 ->execute([$pesananId]);
@@ -62,6 +69,7 @@ class Retur extends BaseModel
                 ->execute([$pesananId, 'Retur disetujui admin. Menunggu pembeli mengirim barang kembali ke penjual.']);
 
             $this->db->commit();
+            return true;
         } catch (\Throwable $e) {
             $this->db->rollBack();
             throw $e;
@@ -148,10 +156,13 @@ class Retur extends BaseModel
         }
     }
 
-    public function reject(int $idRetur, string $catatan, int $adminId): void
+    public function reject(int $idRetur, string $catatan, int $adminId): bool
     {
-        $this->db->prepare(
-            "UPDATE retur SET status = 'ditolak', catatan_admin = ?, diproses_oleh = ?, diproses_at = NOW() WHERE id_retur = ?"
-        )->execute([$catatan, $adminId, $idRetur]);
+        $stmt = $this->db->prepare(
+            "UPDATE retur SET status = 'ditolak', catatan_admin = ?, diproses_oleh = ?, diproses_at = NOW()
+             WHERE id_retur = ? AND status IN ('diajukan', 'diproses')"
+        );
+        $stmt->execute([$catatan, $adminId, $idRetur]);
+        return $stmt->rowCount() > 0;
     }
 }

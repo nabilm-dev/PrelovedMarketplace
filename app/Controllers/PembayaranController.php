@@ -191,6 +191,7 @@ class PembayaranController
         }
     }
 
+    // OOP/PBO - Polymorphism: mengembalikan handler berbeda lewat tipe kontrak yang sama (MetodeBayarInterface)
     private function resolveMetodeHandler(string $metode): ?MetodeBayarInterface
     {
         return match ($metode) {
@@ -240,11 +241,17 @@ class PembayaranController
                 $_SESSION['flash_error'] = 'Nomor resi pengiriman wajib diisi (minimal 4 karakter).';
                 redirect('/pembayaran/status?nomor=' . urlencode($nomor));
             }
-            $pesananModel->kirim($pesanan, $noResi);
-            $_SESSION['flash_success'] = 'Status pesanan diubah menjadi Dikirim.';
+            if ($pesananModel->kirim($pesanan, $noResi)) {
+                $_SESSION['flash_success'] = 'Status pesanan diubah menjadi Dikirim.';
+            } else {
+                $_SESSION['flash_error'] = 'Status pesanan sudah berubah atau tidak bisa dikirim.';
+            }
         } elseif ($aksi === 'terima' && ($adalahPembeli || $adalahAdmin) && $pesanan['status'] === 'dikirim') {
-            $pesananModel->selesai($pesanan);
-            $_SESSION['flash_success'] = 'Pesanan selesai. Terima kasih!';
+            if ($pesananModel->selesai($pesanan)) {
+                $_SESSION['flash_success'] = 'Pesanan selesai. Terima kasih!';
+            } else {
+                $_SESSION['flash_error'] = 'Pesanan sudah diselesaikan atau belum berstatus dikirim.';
+            }
         } elseif ($aksi === 'batal' && in_array($pesanan['status'], ['menunggu_pembayaran', 'dibayar', 'diproses'], true)) {
             $pesananModel->batal($pesanan);
             $_SESSION['flash_success'] = 'Pesanan berhasil dibatalkan.';
@@ -387,8 +394,8 @@ class PembayaranController
         $userId  = (int) $_SESSION['user_id'];
         $pesanan = $nomor !== '' ? (new Pesanan())->findByNomor($nomor) : null;
 
-        if ($pesanan === null || ((int) $pesanan['penjual_id'] !== $userId && !is_role('admin'))) {
-            $_SESSION['flash_error'] = 'Akses ditolak.';
+        if ($pesanan === null || (int) $pesanan['penjual_id'] !== $userId) {
+            $_SESSION['flash_error'] = 'Hanya penjual yang dapat mengonfirmasi barang retur diterima.';
             redirect('/profil/riwayat');
         }
 

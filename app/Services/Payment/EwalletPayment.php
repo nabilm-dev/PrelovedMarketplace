@@ -4,6 +4,7 @@ namespace App\Services\Payment;
 
 use App\Contracts\MetodeBayarInterface;
 
+// OOP/PBO - Polymorphism: implementasi MetodeBayarInterface khusus E-Wallet
 class EwalletPayment implements MetodeBayarInterface
 {
     private const DAFTAR_EWALLET = [

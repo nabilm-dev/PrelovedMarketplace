@@ -168,7 +168,7 @@ class HomeController
         $filter = [
             'q'         => $q,
             'kategori'  => $kategori,
-            'kondisi'   => $kondisi,
+            'kondisi'   => '',
             'ukuran'    => '',
             'harga_min' => '',
             'harga_max' => '',

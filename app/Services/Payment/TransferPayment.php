@@ -4,6 +4,7 @@ namespace App\Services\Payment;
 
 use App\Contracts\MetodeBayarInterface;
 
+// OOP/PBO - Polymorphism: implementasi MetodeBayarInterface khusus Transfer Bank
 class TransferPayment implements MetodeBayarInterface
 {
     private const DAFTAR_BANK = ['BCA', 'BRI', 'BNI', 'Mandiri', 'CIMB Niaga', 'Lainnya'];

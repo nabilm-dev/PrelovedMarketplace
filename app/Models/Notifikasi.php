@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Core\BaseModel;
 use PDO;
 
+// OOP/PBO - Inheritance: mewarisi koneksi database ($this->db) dari BaseModel
 class Notifikasi extends BaseModel
 {
 
