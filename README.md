@@ -2,6 +2,8 @@
 
 Marketplace barang preloved berbasis **PHP 8.3 (MVC Native)** dengan sistem **Rekening Bersama (Escrow)** untuk **Pembeli (Buyer)**, **Penjual (Seller)**, dan **Admin**.
 
+- **Video Demo Presentasi:** [Demo Presentasi Final Project Website Narahika](https://www.youtube.com/watch?v=k7TJ07p77Os)
+
 ---
 
 ## Struktur Proyek
@@ -52,7 +54,7 @@ Semua request masuk ke `public/index.php`, dicocokkan dengan tabel `$routes`, di
 2. **Penjual (Seller)**
    - Ajukan pendaftaran toko di `/seller/daftar` (mengunggah foto toko & KTP) hingga diverifikasi Admin.
    - Posting barang di `/produk/posting` (mendukung *drag & drop* 1–8 foto, atur urutan sampul, dan crop), serta edit/hapus barang dari `/profil/penjual`.
-   - Balas pesan & terima/tolak tawaran nego di `/chat`, isi **Nomor Resi** saat mengirim pesanan di `/pembayaran/status`, dan tarik saldo hasil penjualan di `/seller/saldo`.
+   - Balas pesan & terima/tolak tawaran nego di `/chat`, isi **Nomor Resi** saat mengirim pesanan di `/pembayaran/status`, konfirmasi barang retur diterima, dan tarik saldo hasil penjualan di `/seller/saldo`.
 
 3. **Admin**
    - Khusus moderasi & verifikasi (dipisahkan dari alur belanja pembeli/penjual): kelola verifikasi toko baru (akses foto KTP privat via `/admin/ktp`), validasi barang baru, proses retur/sengketa, penarikan saldo penjual, kategori, dan laporan produk/pengguna di `/admin`.
@@ -88,9 +90,9 @@ Aksi `POST` memakai awalan `/aksi/...` (wishlist, keranjang, checkout, bayar, st
 
 ## Tim / Kontributor
 
-| Nama | GitHub | Bagian / Mata Kuliah |
-|---|---|---|
-| Nabil Maliqi Ramadhan | [@nabilm-dev](https://github.com/nabilm-dev) | Front-End & Back-End (Pemweb & PBO) |
-| Kaka Muhamad Dahlan | [@KakaMuhamadDahlan](https://github.com/KakaMuhamadDahlan) | Diagram (Analisis & Desain Berorientasi Objek) |
-| Muhamad Rafi Fadhillah | [@rafifdhllh99](https://github.com/rafifdhllh99) | Database (Basis Data) |
-| Hildan Hendawan | [@hildanhendawan](https://github.com/hildanhendawan) | Diagram (Analisis & Desain Berorientasi Objek) |
+| Nama | NIM | GitHub | Bagian / Mata Kuliah |
+|---|---|---|---|
+| Nabil Maliqi Ramadhan | 2541655201028 | [@nabilm-dev](https://github.com/nabilm-dev) | Front-End & Back-End (Pemweb & PBO) |
+| Kaka Muhamad Dahlan | 2541655201044 | [@KakaMuhamadDahlan](https://github.com/KakaMuhamadDahlan) | Diagram (Analisis & Desain Berorientasi Objek) |
+| Muhamad Rafi Fadhillah | 2541655201025 | [@rafifdhllh99](https://github.com/rafifdhllh99) | Database (Basis Data) |
+| Hildan Hendawan | 2541655201054 | [@hildanhendawan](https://github.com/hildanhendawan) | Diagram (Analisis & Desain Berorientasi Objek) |
