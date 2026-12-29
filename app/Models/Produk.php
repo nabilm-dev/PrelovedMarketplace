@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-use App\Core\Database;
+use App\Core\BaseModel;
 
-class Produk
+// OOP/PBO - Inheritance: mewarisi koneksi database & helper db() dari BaseModel
+class Produk extends BaseModel
 {
     private const LABEL_KONDISI = [
         'like_new'   => 'Like New',
@@ -17,11 +18,6 @@ class Produk
         'cod'      => 'COD',
         'keduanya' => 'Kirim & COD',
     ];
-
-    private function db(): Database
-    {
-        return Database::getInstance();
-    }
 
     public function all(): array
     {

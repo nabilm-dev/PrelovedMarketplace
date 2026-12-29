@@ -2,15 +2,11 @@
 
 namespace App\Models;
 
-use App\Core\Database;
+use App\Core\BaseModel;
 
-class Pesanan
+// OOP/PBO - Inheritance: mewarisi koneksi database & helper db() dari BaseModel
+class Pesanan extends BaseModel
 {
-    private function db(): Database
-    {
-        return Database::getInstance();
-    }
-
     public function buatDariCheckout(int $pembeliId, array $checkout): string
     {
         $items = $checkout['items'] ?? [];

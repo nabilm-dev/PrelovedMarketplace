@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-use App\Core\Database;
+use App\Core\BaseModel;
 
-class Wishlist
+// OOP/PBO - Inheritance: mewarisi koneksi database & helper db() dari BaseModel
+class Wishlist extends BaseModel
 {
     private ?array $cache = null;
 
@@ -30,7 +31,7 @@ class Wishlist
             return $this->cache;
         }
 
-        $db = Database::getInstance();
+        $db = $this->db();
         if (!empty($_SESSION['wishlist'])) {
             $ins = $db->getConnection()->prepare(
                 'INSERT IGNORE INTO wishlist (user_id, produk_id) VALUES (?, ?)'
@@ -71,7 +72,7 @@ class Wishlist
 
         if ($posisi === false) {
             if ($uid > 0) {
-                Database::getInstance()->getConnection()->prepare(
+                $this->db->prepare(
                     'INSERT IGNORE INTO wishlist (user_id, produk_id) VALUES (?, ?)'
                 )->execute([$uid, $id]);
             }
@@ -81,7 +82,7 @@ class Wishlist
         }
 
         if ($uid > 0) {
-            Database::getInstance()->delete(
+            $this->db()->delete(
                 'DELETE FROM wishlist WHERE user_id = ? AND produk_id = ?',
                 [$uid, $id]
             );

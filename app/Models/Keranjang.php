@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-use App\Core\Database;
+use App\Core\BaseModel;
 
-class Keranjang
+// OOP/PBO - Inheritance: mewarisi koneksi database & helper db() dari BaseModel
+class Keranjang extends BaseModel
 {
     private ?array $cache = null;
 
@@ -30,7 +31,7 @@ class Keranjang
             return $this->cache;
         }
 
-        $db = Database::getInstance();
+        $db = $this->db();
         if (!empty($_SESSION['keranjang'])) {
             $ins = $db->getConnection()->prepare(
                 'INSERT INTO keranjang (user_id, produk_id, qty) VALUES (?, ?, 1)
@@ -68,7 +69,7 @@ class Keranjang
 
         $uid = $this->userId();
         if ($uid > 0) {
-            Database::getInstance()->getConnection()->prepare(
+            $this->db->prepare(
                 'INSERT INTO keranjang (user_id, produk_id, qty) VALUES (?, ?, 1)
                  ON DUPLICATE KEY UPDATE qty = 1'
             )->execute([$uid, $id]);
@@ -97,7 +98,7 @@ class Keranjang
         $this->sesi();
         $uid = $this->userId();
         if ($uid > 0) {
-            Database::getInstance()->delete(
+            $this->db()->delete(
                 'DELETE FROM keranjang WHERE user_id = ? AND produk_id = ?',
                 [$uid, $id]
             );
@@ -111,7 +112,7 @@ class Keranjang
         $this->sesi();
         $uid = $this->userId();
         if ($uid > 0) {
-            Database::getInstance()->delete('DELETE FROM keranjang WHERE user_id = ?', [$uid]);
+            $this->db()->delete('DELETE FROM keranjang WHERE user_id = ?', [$uid]);
         }
         $_SESSION['keranjang'] = [];
         $this->cache           = [];

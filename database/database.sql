@@ -6,9 +6,10 @@
 -- (id_user, id_toko, id_produk, id_pesanan, dst.)
 --
 -- Data awal:
---   - 1 akun admin (admin@narahika.web.id / password123)
+--   - 3 akun dummy: buyer, seller, admin (@narahika.web.id / password123)
+--   - 1 toko terverifikasi (Toko Narahika)
 --   - 8 master kategori
---   - Tabel transaksi & toko dikosongkan
+--   - Tabel transaksi dikosongkan
 -- ============================================================
 
 CREATE DATABASE IF NOT EXISTS narahika_db

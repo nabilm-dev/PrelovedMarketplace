@@ -13,4 +13,9 @@ abstract class BaseModel
     {
         $this->db = Database::getInstance()->getConnection();
     }
+
+    protected function db(): Database
+    {
+        return Database::getInstance();
+    }
 }
